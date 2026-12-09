@@ -41,7 +41,8 @@ def draw(frame, detections, zone, status, extra="", *, detail_zone=None, overlay
             continue
         x1, y1, x2, y2 = det["box"]
         color = COLORS[det["cls"]]
-        point = ((x1 + x2) // 2, min(h - 1, y2))
+        point_y = (y1 + y2) // 2 if det.get("boundary_anchor") == "center" else min(h - 1, y2)
+        point = ((x1 + x2) // 2, point_y)
         track_id = det.get("track_id")
         if overlay == "markers":
             radius = max(3, round(7 * scale))
@@ -56,6 +57,8 @@ def draw(frame, detections, zone, status, extra="", *, detail_zone=None, overlay
         cv2.rectangle(output, (x1, y1), (x2, y2), color, max(1, round(3 * scale)))
         if det["in_zone"]:
             cv2.circle(output, ((x1 + x2) // 2, min(h - 1, y2)), max(2, round(4 * scale)), ZONE_COLOR, -1)
+        if det.get("boundary_anchor") == "center":
+            cv2.circle(output, point, max(3, round(6 * scale)), color, -1)
         if det.get("boundary_position") == "outside":
             cv2.circle(output, point, max(4, round(8 * scale)), (45, 62, 249), 2, cv2.LINE_AA)
         text = f"{det['raw_label'].capitalize()} {det['confidence']:.2f}"

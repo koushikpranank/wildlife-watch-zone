@@ -4,12 +4,14 @@ import csv
 import tempfile
 import unittest
 from pathlib import Path
+from threading import Event
 from time import monotonic
+from unittest.mock import Mock
 
 import numpy as np
 
 from src.config import load_config
-from src.live import EXIT, LiveSession
+from src.live import EXIT, PERSON_EXIT, PERSON_IN_FENCE, LiveSession, validate_alert_rules
 from src.live_capture import LatestFrameCapture, VideoSource
 from src.live_detector import ZoneDetector, merge_detections
 from src.zone import WatchZone
@@ -48,6 +50,94 @@ class FakeDetector:
 
 
 class LiveTests(unittest.TestCase):
+    def test_person_can_be_confirmed_and_exit_with_feet_outside_the_fence(self):
+        class PersonDetector(FakeDetector):
+            def detect(self, frame, *, image_size=None):
+                x = int(frame[0, 0, 0])
+                return [{"box": (x - 11, 28, x + 11, 97), "raw_label": "person",
+                         "cls": "human", "confidence": 0.9}] if x else []
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "person-crossing.mp4"
+            path.touch()
+            cfg = load_config()
+            cfg["logging"]["out_dir"] = folder
+            cfg["live"].update(crop_mode="off", sample_fps=10, boundary_mode="polygon",
+                               boundary_groups=["human"], person_boundary_anchor="center",
+                               boundary_points=[(.10, .30), (.55, .30), (.55, .80), (.10, .80)],
+                               alert_statuses=[PERSON_IN_FENCE, PERSON_EXIT, EXIT])
+            frames = []
+            for x in (35, 41, 47, 54, 59, 65, 70):
+                frame = np.full((100, 100, 3), 170, dtype=np.uint8)
+                frame[:, :50] = 70
+                frame[0, 0] = x
+                frames.append(frame)
+            session = LiveSession(VideoSource.replay(path), cfg, opener=lambda *_: FakeCapture(frames, fps=5),
+                                  detector_factory=PersonDetector)
+            session.start()
+            session.thread.join(5)
+            snapshot = session.snapshot()
+            self.assertEqual(snapshot["state"], "ENDED")
+            self.assertEqual(snapshot["alert_count"], 2)
+            with (session.output / "alerts.csv").open(newline="", encoding="utf-8") as handle:
+                rows = list(csv.DictReader(handle))
+            self.assertEqual([(row["status"], row["track_id"]) for row in rows],
+                             [(PERSON_IN_FENCE, "1"), (PERSON_EXIT, "1")])
+            self.assertTrue(all(Path(row["evidence"]).is_file() for row in rows))
+
+    def test_webcam_first_frame_is_available_during_model_startup(self):
+        began, warmed = Event(), Event()
+
+        def build(cfg, *, image_size):
+            began.set()
+            if not warmed.wait(3):
+                raise RuntimeError("The test did not release model startup")
+            return FakeDetector(cfg, image_size=image_size)
+
+        cfg = load_config()
+        cfg["live"].update(alert_statuses=[], timeout_ms=250, reconnect_seconds=0.07)
+        capture = FakeCapture([None, np.full((48, 64, 3), 130, dtype=np.uint8)])
+        session = LiveSession(VideoSource.webcam(0), cfg, opener=lambda *_: capture, detector_factory=build)
+        session.start()
+        try:
+            self.assertTrue(began.wait(2))
+            starting = session.snapshot()
+            self.assertEqual(starting["captured"], 1)
+            self.assertEqual(starting["analyzed"], 0)
+            self.assertTrue(starting["startup_preview"].startswith(b"\xff\xd8"))
+        finally:
+            warmed.set()
+            session.stop()
+            session.thread.join(4)
+        self.assertTrue(capture.released)
+        self.assertEqual(session.snapshot()["state"], "STOPPED")
+
+    def test_webcam_with_no_frames_reports_camera_error_before_model_start(self):
+        cfg = load_config()
+        cfg["live"].update(timeout_ms=80, reconnect_seconds=0.04)
+        detector_factory = Mock()
+        capture = FakeCapture([])
+        session = LiveSession(VideoSource.webcam(0), cfg, opener=lambda *_: capture,
+                              detector_factory=detector_factory)
+        session.start()
+        self.addCleanup(session.stop)
+        session.thread.join(3)
+        self.assertEqual(session.snapshot()["state"], "ERROR")
+        self.assertEqual(session.snapshot()["error"], "webcam_no_frame")
+        detector_factory.assert_not_called()
+
+    def test_alert_names_are_normalized_and_exit_is_supported(self):
+        settings = {"cooldown_seconds": 10, "alert_statuses": [" animal  exit ", EXIT, "wildlife"]}
+        self.assertEqual(validate_alert_rules(settings), [EXIT, "WILDLIFE"])
+
+    def test_invalid_alert_settings_identify_the_field(self):
+        with self.assertRaisesRegex(ValueError, "live.cooldown_seconds"):
+            validate_alert_rules({"cooldown_seconds": -1, "alert_statuses": [EXIT]})
+        with self.assertRaisesRegex(ValueError, "live.alert_statuses"):
+            validate_alert_rules({"cooldown_seconds": 10, "alert_statuses": "WILDLIFE"})
+        with self.assertRaisesRegex(ValueError, "UNKNOWN EVENT"):
+            validate_alert_rules({"cooldown_seconds": 10, "alert_statuses": ["unknown event"]})
+
     def test_replay_saves_the_observed_exit_and_track_id(self):
         class TokenDetector(FakeDetector):
             def detect(self, frame, *, image_size=None):

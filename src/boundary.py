@@ -67,6 +67,56 @@ def draw_boundary(image, boundary, color=(119, 228, 147)):
     return image
 
 
+def suggest_edge(frame, boundary, side, limit=960):
+    """Align one marked side with a nearby, similarly oriented image line."""
+    height, width = frame.shape[:2]
+    scale = min(1, limit / max(height, width))
+    width, height = max(2, round(width * scale)), max(2, round(height * scale))
+    vertices = boundary.contour(width - 1, height - 1)
+    start = vertices[side]
+    end = vertices[(side + 1) % len(vertices)]
+    span = float(np.linalg.norm(end - start))
+    if span < 25:
+        return None
+    direction = (end - start) / span
+    normal = np.array([-direction[1], direction[0]])
+    tolerance = max(5, min(width, height) * 0.06)
+    picture = cv2.resize(frame, (width, height), interpolation=cv2.INTER_AREA)
+    gray = cv2.cvtColor(picture, cv2.COLOR_BGR2GRAY)
+    edges = cv2.Canny(cv2.GaussianBlur(gray, (5, 5), 0), 40, 120, L2gradient=True)
+    corridor = np.array([start + normal * tolerance, end + normal * tolerance,
+                         end - normal * tolerance, start - normal * tolerance])
+    mask = np.zeros_like(edges)
+    cv2.fillConvexPoly(mask, np.rint(corridor).astype(np.int32), 255)
+    lines = cv2.HoughLinesP(cv2.bitwise_and(edges, mask), 1, np.pi / 180,
+                            threshold=max(12, round(span * 0.14)),
+                            minLineLength=max(18, round(span * 0.35)), maxLineGap=10)
+    if lines is None:
+        return None
+    candidates = []
+    for line in lines.reshape(-1, 2, 2):
+        points = line - start
+        along, offsets = points @ direction, points @ normal
+        travel = along[1] - along[0]
+        if abs(travel) < span * 0.35:
+            continue
+        slope = (offsets[1] - offsets[0]) / travel
+        offset = offsets[0] - slope * along[0]
+        end_offset = offset + span * slope
+        if abs(slope) > 0.14 or max(abs(offset), abs(end_offset)) > tolerance:
+            continue
+        fitted = list(boundary.points)
+        fitted[side] = tuple(((start + normal * offset) / (width - 1, height - 1)).round(5))
+        fitted[(side + 1) % len(vertices)] = tuple(((end + normal * end_offset) / (width - 1, height - 1)).round(5))
+        try:
+            suggestion = Boundary(tuple(fitted))
+        except ValueError:
+            continue
+        score = abs(travel) / span - (abs(offset) + abs(end_offset)) / (4 * tolerance)
+        candidates.append((score, suggestion))
+    return max(candidates, key=lambda candidate: candidate[0])[1] if candidates else None
+
+
 def edge_guide(frame, boundary, limit=960):
     """Highlight strong intensity changes to help a person place the boundary."""
     height, width = frame.shape[:2]

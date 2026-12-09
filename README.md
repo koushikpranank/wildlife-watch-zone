@@ -1,25 +1,32 @@
 # Wildlife Watch Zone
 
 Wildlife Watch Zone is a CPU-only, local computer vision app for monitoring a
-webcam, an authorized CCTV feed, or a recorded replay. Mark a rectangle to
-watch, then review detections, local alerts, and annotated evidence. The app
-also supports uploaded photos and offline video analysis.
+webcam, an authorized RTSP feed, or a recording. Draw a virtual fence to track
+people and supported animals, then review local alerts and annotated evidence.
+The app also supports uploaded photos and offline video analysis.
+
+Start with the [project guide](docs/PROJECT_GUIDE.md) for the change history,
+architecture diagrams, technology stack, and verification results.
+The [day, infrared, and CCTV guide](docs/NIGHT_AND_CCTV_VALIDATION.md) covers
+public test footage, drawing a fence, RTSP setup, and validation results.
+Use the [operations guide](docs/OPERATIONS.md) for CPU tuning, headless feeds,
+and optional alert delivery.
 
 ## How monitoring works
 
 1. YOLOv8 detects people and animals. The app groups the raw labels into people,
    livestock, wildlife, and unknown objects.
-2. The bottom center of an object's box determines whether it is inside the
-   watch zone. The yellow marker shows that point on the annotated media, and
-   the blue rectangle shows the watch zone.
+2. The blue watch zone checks the bottom center of each detection box. In live
+   mode, the separate mint fence tracks the selected groups. It can use a
+   person's body center for close-up webcam views.
 3. A photo uses one observation. Video uses repeated observations for animals,
    with a default of three qualifying sampled frames out of the last five. The
    category also needs to be visible in the current sample. A person at or above
-   the threshold is flagged immediately.
+   the threshold is flagged immediately in the blue watch zone.
 4. Wildlife and a person in the same zone produce a combined review flag.
    Contiguous wildlife observations in video form one event with the first and
-   last sampled timestamps. This measures observed presence inside a rectangle.
-   Tracking individual animals across a boundary is part of the research plan.
+   last sampled timestamps. The optional live fence tracker can log an animal
+   exit, a person confirmed inside, or a person crossing out.
 
 The app can distinguish the labels supported by its pretrained model and class
 map. The current wildlife group recognizes elephant, bear, zebra, and giraffe.
@@ -28,11 +35,21 @@ weights.
 
 ## Run locally
 
+Use Python 3.11 or 3.12. Run these commands from the repository root on macOS or Linux.
+
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-streamlit run app/streamlit_app.py
+python -m pip install -r requirements.txt
+python -m streamlit run app/streamlit_app.py --server.address 127.0.0.1
+```
+
+Use PowerShell on Windows.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run app/streamlit_app.py --server.address 127.0.0.1
 ```
 
 The first run downloads the pretrained `yolov8n.pt` file. With the weights already
@@ -44,16 +61,25 @@ available, the dashboard can analyze locally stored media offline.
    and enter the stream supplied by your camera or recorder. H.264 RTSP is the
    first CCTV target. A webcam connected to your computer is available when the
    Streamlit server runs on that computer and has permission to use it.
-2. Set the blue watch zone using the sidebar. In **Feed setup**, optionally
+   On macOS, check **System Settings → Privacy & Security → Camera** for the
+   app that launched Streamlit if the Monitor reports a camera error.
+2. Set the blue watch zone using the sidebar. Under **Detection and overlay**, optionally
    mark a violet detail area that gets extra analysis. For the Idaho cattle
    footage, use **Lower third** with overlapping tiles. The full frame remains
    under analysis, including the area outside the violet outline.
 3. Choose **Low power** to analyze three frames per second and send a compact
-   preview. Use **Overlay and alerts** to select boxes or markers, set the
-   analysis rate, or change alert types. Start or restart the feed to apply
-   settings. **Replay recording** accepts an upload or a local path.
+   preview. Use **Detection and overlay** to select boxes or markers, adjust
+   the analysis rate, or enable a higher preview refresh. Set alert types under
+   **Fence & alerts**.
+   Start or restart the feed to apply settings. **Replay recording** accepts an
+   upload or a local path.
 4. Review the feed, process CPU and RAM, evidence, and alert CSV. Alerts and
    JPEG evidence are written locally under `outputs/watch-zone/live/<run>/`.
+
+If alert setup stops the feed from starting, the Monitor identifies the
+unsupported alert name or invalid cooldown field in `config.yaml`.
+Webcam startup shows the first captured frame while the detection model loads.
+The fence editor uses a still frame for drawing.
 
 The dashboard manages one live session on the host. The worker is independent of
 the dashboard refresh. Use **Stop** to release the feed. Keep the
@@ -107,14 +133,20 @@ for review. Only the existing species-based path can issue a wildlife alert.
 
 [Marked detail and low-power benchmark](docs/MARKED_DETAIL_REPORT.md)
 
-### Animal exit alerts
+### Virtual fence alerts
 
-Open **Animal exit alerts** in **Feed setup**. Select the blue watch zone or
-enter a custom polygon as one `x,y` percentage pair per line in order around
-the region. Choose the groups to track and keep the camera and boundary fixed.
-The first-frame edge guide shows strong outlines and the numbered boundary
-vertices. An exit shows a banner and saves the animal's track ID, timestamp,
-polygon, and image in the local alert log.
+In **Monitor**, select **Draw fence** beside the camera preview. Load a frame
+from the selected source, click around the area, and select **Save fence**.
+Use **Fence & alerts** to choose the groups to track or use the blue watch zone
+as the fence. Drag corners to adjust them, use image edges to suggest an
+alignment, or enter `x,y` percentage pairs under **Fence options**. A fence
+alert saves the track ID, timestamp, polygon, and image locally.
+
+Select **People** under **Track inside the fence** to alert when a person is
+confirmed inside or crosses out. Under **Fence options → Person position**,
+use **Body center** for a close-up webcam or **Feet** when the camera shows
+the ground boundary. Check that the green marker is inside the mint outline
+for two sampled frames. To test an exit, stay visible while crossing out.
 
 Keep enough ground visible on both sides. The worker confirms an animal inside
 and then outside the boundary on successive observations. A track disappearing
@@ -122,6 +154,13 @@ from the video does not produce an exit. The marked detail area still controls
 where extra image analysis runs.
 
 [Boundary and model comparison](docs/BOUNDARY_MODEL_REPORT.md)
+
+To benchmark complete public crossing recordings on a CPU-only Windows PC
+or Raspberry Pi, use the headless requirements and the
+[full-recording crossing study](docs/CROSSING_STUDY.md).
+The [operations guide](docs/OPERATIONS.md) covers grid detail scans, custom
+detectors, adaptive exits, concurrent headless feeds, sustained-load testing,
+and optional external alerts.
 
 ## Fine-tune on your own footage
 

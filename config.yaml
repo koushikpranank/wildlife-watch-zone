@@ -29,8 +29,20 @@ live:
   max_crop_fps: 2
   # Optional detail_zone: {left: 0.0, top: 0.67, right: 1.0, bottom: 0.96}
   # Set crop_mode: fixed and detail_tiles: 2 to alternate overlapping windows.
+  detail_scan: legacy        # legacy, grid, multiscale
+  detail_grid: [2, 2]        # rows, columns, one window per eligible sample
+  detail_overlap: 0.25
+  # detail_crop_sizes: [384, 512]  # wide pass and grid tile, respectively
+  boundary_arming: strict    # adaptive also accepts a high-confidence near-boundary trajectory
+  boundary_early_confidence: 0.70
+  boundary_approach_margin: 0.15
+  night_review_mode: auto     # off, auto (dark frames), infrared (also bright IR frames)
+  # night_review_weights: models/MDV6-yolov10-c.pt
+  # night_review_seconds: 2   # minimum time between possible-animal checks
   # For exits use boundary_mode: polygon, boundary_points: [[0.1, 0.4], [0.9, 0.4], [0.9, 0.9], [0.1, 0.9]],
   # and add "ANIMAL EXIT" below. Or use boundary_mode: watch_zone with an inset watch zone.
+  # For people, include human in boundary_groups and add "PERSON IN FENCE", "PERSON EXIT" to alert_statuses.
+  person_boundary_anchor: center  # center for close-up views, feet for ground boundaries
   probe_seconds: 3
   stale_seconds: 2
   timeout_ms: 4000
@@ -42,8 +54,27 @@ logging:
   out_dir: "outputs/watch-zone"
   event_log: "outputs/watch-zone/activity.csv"
 
+alert_hook:
+  enabled: false
+  statuses: ["ANIMAL EXIT", "WILDLIFE", "WILDLIFE + PERSON"]
+  timeout_seconds: 3
+  queue_size: 16
+  # Set one destination when enabled.
+  # url_env: WATCH_ZONE_WEBHOOK_URL
+  # command: ["python", "handle_alert.py"]   # JSON on standard input
+
 # COCO class -> our three classes. Replace after fine-tuning on your own dataset.
 class_map:
   human: ["person"]
   livestock: ["cow", "sheep", "horse", "dog", "cat"]
   wild_animal: ["elephant", "bear", "zebra", "giraffe"]
+
+# Add installed custom weights and their actual output labels alongside COCO.
+# model_profile: ranch-deer
+model_profiles: {}
+# model_profiles:
+#   ranch-deer:
+#     weights: models/ranch-deer.onnx
+#     class_map:
+#       livestock: ["cow", "calf", "sheep"]
+#       wild_animal: ["deer"]

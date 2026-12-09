@@ -1,0 +1,493 @@
+{
+  "host": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "cpu": "arm",
+    "ram_mib": 24576
+  },
+  "profile": "Low power",
+  "max_alert_delay_s": 3.0,
+  "models": {
+    "yolov8n": {
+      "weights_sha256": "02e1c78f305e8590cdc13e1149f410b2f1eb4651a6da68704b52c488d98640c1",
+      "metrics": {
+        "camera_hours": 0.036933,
+        "seconds": 132.96,
+        "matched_exits": 3,
+        "missed_exits": 2,
+        "exit_recall": 0.6,
+        "unmatched_alarms": 0,
+        "false_alarms_per_camera_hour": 0.0,
+        "identity_switches": 2,
+        "matched_track_samples": 142,
+        "labeled_track_samples": 206,
+        "median_delay_s": 0.16,
+        "delay_range_s": [
+          0.08,
+          0.32
+        ]
+      },
+      "sessions": [
+        {
+          "session": "zebra-control",
+          "site": "Nairobi National Park, Kenya",
+          "metrics": {
+            "seconds": 8.44,
+            "hand_labeled_exits": 2,
+            "matched_exits": 2,
+            "missed_exits": [],
+            "unmatched_alarms": 0,
+            "false_alarms_per_camera_hour": 0.0,
+            "identity_switches": 0,
+            "box_matches": 52,
+            "labeled_track_samples": 52,
+            "alarms": [
+              {
+                "status": "ANIMAL EXIT",
+                "source_seconds": 5.04,
+                "frame_to_alert_ms": 33.6,
+                "track_id": 1,
+                "reference_id": "zebra-left",
+                "outcome": "matched",
+                "first_outside_s": 4.88,
+                "delay_s": 0.16
+              },
+              {
+                "status": "ANIMAL EXIT",
+                "source_seconds": 5.04,
+                "frame_to_alert_ms": 33.9,
+                "track_id": 2,
+                "reference_id": "zebra-right",
+                "outcome": "matched",
+                "first_outside_s": 4.96,
+                "delay_s": 0.08
+              }
+            ],
+            "verified_empty_seconds": 0,
+            "alarms_during_verified_empty": 0
+          },
+          "runtime": {
+            "cpu_one_core_pct": 24.28,
+            "idle_rss_mib": 65.3,
+            "sampled_peak_rss_mib": 289.5,
+            "wall_seconds": 8.43,
+            "p95_ms": 62.8,
+            "captured": 211,
+            "analyzed": 26,
+            "detail_passes": 0,
+            "night_passes": 0,
+            "night_review_seconds": [],
+            "alerts": [
+              {
+                "status": "ANIMAL EXIT",
+                "source_seconds": 5.04,
+                "frame_to_alert_ms": 33.6,
+                "track_id": 1
+              },
+              {
+                "status": "ANIMAL EXIT",
+                "source_seconds": 5.04,
+                "frame_to_alert_ms": 33.9,
+                "track_id": 2
+              }
+            ]
+          }
+        },
+        {
+          "session": "roe-deer",
+          "site": "Vitosha Nature Park, Bulgaria",
+          "metrics": {
+            "seconds": 9.96,
+            "hand_labeled_exits": 1,
+            "matched_exits": 0,
+            "missed_exits": [
+              {
+                "id": "roe-1",
+                "last_inside_s": 3.16,
+                "first_outside_s": 3.4
+              }
+            ],
+            "unmatched_alarms": 0,
+            "false_alarms_per_camera_hour": 0.0,
+            "identity_switches": 0,
+            "box_matches": 0,
+            "labeled_track_samples": 15,
+            "alarms": [],
+            "verified_empty_seconds": 3.96,
+            "alarms_during_verified_empty": 0
+          },
+          "runtime": {
+            "cpu_one_core_pct": 18.46,
+            "idle_rss_mib": 65.1,
+            "sampled_peak_rss_mib": 318.2,
+            "wall_seconds": 10.14,
+            "p95_ms": 63.5,
+            "captured": 249,
+            "analyzed": 31,
+            "detail_passes": 0,
+            "night_passes": 0,
+            "night_review_seconds": [],
+            "alerts": []
+          }
+        },
+        {
+          "session": "ir-peru",
+          "site": "Danilo V\u00e1squez camera, Peru",
+          "metrics": {
+            "seconds": 20.24,
+            "hand_labeled_exits": 1,
+            "matched_exits": 0,
+            "missed_exits": [
+              {
+                "id": "andean-1",
+                "last_inside_s": 3.64,
+                "first_outside_s": 3.8
+              }
+            ],
+            "unmatched_alarms": 0,
+            "false_alarms_per_camera_hour": 0.0,
+            "identity_switches": 0,
+            "box_matches": 5,
+            "labeled_track_samples": 8,
+            "alarms": [],
+            "verified_empty_seconds": 14.24,
+            "alarms_during_verified_empty": 0
+          },
+          "runtime": {
+            "cpu_one_core_pct": 26.25,
+            "idle_rss_mib": 63.6,
+            "sampled_peak_rss_mib": 330.4,
+            "wall_seconds": 20.55,
+            "p95_ms": 65.7,
+            "captured": 506,
+            "analyzed": 62,
+            "detail_passes": 0,
+            "night_passes": 0,
+            "night_review_seconds": [],
+            "alerts": []
+          }
+        },
+        {
+          "session": "badger-family",
+          "site": "Balkani badger sett camera, Bulgaria",
+          "metrics": {
+            "seconds": 30.12,
+            "hand_labeled_exits": 0,
+            "matched_exits": 0,
+            "missed_exits": [],
+            "unmatched_alarms": 0,
+            "false_alarms_per_camera_hour": 0.0,
+            "identity_switches": 0,
+            "box_matches": 0,
+            "labeled_track_samples": 0,
+            "alarms": [],
+            "verified_empty_seconds": 0,
+            "alarms_during_verified_empty": 0
+          },
+          "runtime": {
+            "cpu_one_core_pct": 20.35,
+            "idle_rss_mib": 62.6,
+            "sampled_peak_rss_mib": 305.0,
+            "wall_seconds": 30.36,
+            "p95_ms": 73.7,
+            "captured": 753,
+            "analyzed": 91,
+            "detail_passes": 0,
+            "night_passes": 0,
+            "night_review_seconds": [],
+            "alerts": []
+          }
+        },
+        {
+          "session": "black-bear",
+          "site": "Oregon trail camera, USA",
+          "metrics": {
+            "seconds": 64.2,
+            "hand_labeled_exits": 1,
+            "matched_exits": 1,
+            "missed_exits": [],
+            "unmatched_alarms": 0,
+            "false_alarms_per_camera_hour": 0.0,
+            "identity_switches": 2,
+            "box_matches": 85,
+            "labeled_track_samples": 131,
+            "alarms": [
+              {
+                "status": "ANIMAL EXIT",
+                "source_seconds": 43.44,
+                "frame_to_alert_ms": 54.2,
+                "track_id": 4,
+                "reference_id": "bear-1",
+                "outcome": "matched",
+                "first_outside_s": 43.12,
+                "delay_s": 0.32
+              }
+            ],
+            "verified_empty_seconds": 4.2,
+            "alarms_during_verified_empty": 0
+          },
+          "runtime": {
+            "cpu_one_core_pct": 29.7,
+            "idle_rss_mib": 63.3,
+            "sampled_peak_rss_mib": 365.5,
+            "wall_seconds": 64.42,
+            "p95_ms": 70.7,
+            "captured": 1605,
+            "analyzed": 192,
+            "detail_passes": 0,
+            "night_passes": 0,
+            "night_review_seconds": [],
+            "alerts": [
+              {
+                "status": "ANIMAL EXIT",
+                "source_seconds": 43.44,
+                "frame_to_alert_ms": 54.2,
+                "track_id": 4
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "yolo11n": {
+      "weights_sha256": "fd55582ea2cfa4dee9075b8b4987f2ac4f8580e38e03491c94f054d63ea991a1",
+      "metrics": {
+        "camera_hours": 0.036933,
+        "seconds": 132.96,
+        "matched_exits": 3,
+        "missed_exits": 2,
+        "exit_recall": 0.6,
+        "unmatched_alarms": 0,
+        "false_alarms_per_camera_hour": 0.0,
+        "identity_switches": 1,
+        "matched_track_samples": 140,
+        "labeled_track_samples": 208,
+        "median_delay_s": 0.4,
+        "delay_range_s": [
+          0.16,
+          0.6
+        ]
+      },
+      "sessions": [
+        {
+          "session": "zebra-control",
+          "site": "Nairobi National Park, Kenya",
+          "metrics": {
+            "seconds": 8.44,
+            "hand_labeled_exits": 2,
+            "matched_exits": 2,
+            "missed_exits": [],
+            "unmatched_alarms": 0,
+            "false_alarms_per_camera_hour": 0.0,
+            "identity_switches": 0,
+            "box_matches": 53,
+            "labeled_track_samples": 54,
+            "alarms": [
+              {
+                "status": "ANIMAL EXIT",
+                "source_seconds": 5.04,
+                "frame_to_alert_ms": 32.3,
+                "track_id": 1,
+                "reference_id": "zebra-left",
+                "outcome": "matched",
+                "first_outside_s": 4.88,
+                "delay_s": 0.16
+              },
+              {
+                "status": "ANIMAL EXIT",
+                "source_seconds": 5.36,
+                "frame_to_alert_ms": 44.8,
+                "track_id": 2,
+                "reference_id": "zebra-right",
+                "outcome": "matched",
+                "first_outside_s": 4.96,
+                "delay_s": 0.4
+              }
+            ],
+            "verified_empty_seconds": 0,
+            "alarms_during_verified_empty": 0
+          },
+          "runtime": {
+            "cpu_one_core_pct": 20.93,
+            "idle_rss_mib": 64.1,
+            "sampled_peak_rss_mib": 255.4,
+            "wall_seconds": 8.73,
+            "p95_ms": 59.4,
+            "captured": 211,
+            "analyzed": 27,
+            "detail_passes": 0,
+            "night_passes": 0,
+            "night_review_seconds": [],
+            "alerts": [
+              {
+                "status": "ANIMAL EXIT",
+                "source_seconds": 5.04,
+                "frame_to_alert_ms": 32.3,
+                "track_id": 1
+              },
+              {
+                "status": "ANIMAL EXIT",
+                "source_seconds": 5.36,
+                "frame_to_alert_ms": 44.8,
+                "track_id": 2
+              }
+            ]
+          }
+        },
+        {
+          "session": "roe-deer",
+          "site": "Vitosha Nature Park, Bulgaria",
+          "metrics": {
+            "seconds": 9.96,
+            "hand_labeled_exits": 1,
+            "matched_exits": 0,
+            "missed_exits": [
+              {
+                "id": "roe-1",
+                "last_inside_s": 3.16,
+                "first_outside_s": 3.4
+              }
+            ],
+            "unmatched_alarms": 0,
+            "false_alarms_per_camera_hour": 0.0,
+            "identity_switches": 0,
+            "box_matches": 0,
+            "labeled_track_samples": 15,
+            "alarms": [],
+            "verified_empty_seconds": 3.96,
+            "alarms_during_verified_empty": 0
+          },
+          "runtime": {
+            "cpu_one_core_pct": 20.47,
+            "idle_rss_mib": 64.6,
+            "sampled_peak_rss_mib": 305.8,
+            "wall_seconds": 10.16,
+            "p95_ms": 66.2,
+            "captured": 249,
+            "analyzed": 31,
+            "detail_passes": 0,
+            "night_passes": 0,
+            "night_review_seconds": [],
+            "alerts": []
+          }
+        },
+        {
+          "session": "ir-peru",
+          "site": "Danilo V\u00e1squez camera, Peru",
+          "metrics": {
+            "seconds": 20.24,
+            "hand_labeled_exits": 1,
+            "matched_exits": 0,
+            "missed_exits": [
+              {
+                "id": "andean-1",
+                "last_inside_s": 3.64,
+                "first_outside_s": 3.8
+              }
+            ],
+            "unmatched_alarms": 0,
+            "false_alarms_per_camera_hour": 0.0,
+            "identity_switches": 0,
+            "box_matches": 2,
+            "labeled_track_samples": 8,
+            "alarms": [],
+            "verified_empty_seconds": 14.24,
+            "alarms_during_verified_empty": 0
+          },
+          "runtime": {
+            "cpu_one_core_pct": 28.51,
+            "idle_rss_mib": 62.5,
+            "sampled_peak_rss_mib": 296.6,
+            "wall_seconds": 20.56,
+            "p95_ms": 67.3,
+            "captured": 506,
+            "analyzed": 62,
+            "detail_passes": 0,
+            "night_passes": 0,
+            "night_review_seconds": [],
+            "alerts": []
+          }
+        },
+        {
+          "session": "badger-family",
+          "site": "Balkani badger sett camera, Bulgaria",
+          "metrics": {
+            "seconds": 30.12,
+            "hand_labeled_exits": 0,
+            "matched_exits": 0,
+            "missed_exits": [],
+            "unmatched_alarms": 0,
+            "false_alarms_per_camera_hour": 0.0,
+            "identity_switches": 0,
+            "box_matches": 0,
+            "labeled_track_samples": 0,
+            "alarms": [],
+            "verified_empty_seconds": 0,
+            "alarms_during_verified_empty": 0
+          },
+          "runtime": {
+            "cpu_one_core_pct": 19.5,
+            "idle_rss_mib": 62.5,
+            "sampled_peak_rss_mib": 289.7,
+            "wall_seconds": 30.33,
+            "p95_ms": 72.0,
+            "captured": 753,
+            "analyzed": 91,
+            "detail_passes": 0,
+            "night_passes": 0,
+            "night_review_seconds": [],
+            "alerts": []
+          }
+        },
+        {
+          "session": "black-bear",
+          "site": "Oregon trail camera, USA",
+          "metrics": {
+            "seconds": 64.2,
+            "hand_labeled_exits": 1,
+            "matched_exits": 1,
+            "missed_exits": [],
+            "unmatched_alarms": 0,
+            "false_alarms_per_camera_hour": 0.0,
+            "identity_switches": 1,
+            "box_matches": 85,
+            "labeled_track_samples": 131,
+            "alarms": [
+              {
+                "status": "ANIMAL EXIT",
+                "source_seconds": 43.72,
+                "frame_to_alert_ms": 41.4,
+                "track_id": 3,
+                "reference_id": "bear-1",
+                "outcome": "matched",
+                "first_outside_s": 43.12,
+                "delay_s": 0.6
+              }
+            ],
+            "verified_empty_seconds": 4.2,
+            "alarms_during_verified_empty": 0
+          },
+          "runtime": {
+            "cpu_one_core_pct": 27.74,
+            "idle_rss_mib": 63.3,
+            "sampled_peak_rss_mib": 345.7,
+            "wall_seconds": 64.22,
+            "p95_ms": 66.4,
+            "captured": 1605,
+            "analyzed": 192,
+            "detail_passes": 0,
+            "night_passes": 0,
+            "night_review_seconds": [],
+            "alerts": [
+              {
+                "status": "ANIMAL EXIT",
+                "source_seconds": 43.72,
+                "frame_to_alert_ms": 41.4,
+                "track_id": 3
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
