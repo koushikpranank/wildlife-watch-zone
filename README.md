@@ -107,6 +107,22 @@ for review. Only the existing species-based path can issue a wildlife alert.
 
 [Marked detail and low-power benchmark](docs/MARKED_DETAIL_REPORT.md)
 
+### Animal exit alerts
+
+Open **Animal exit alerts** in **Feed setup**. Select the blue watch zone or
+enter a custom polygon as one `x,y` percentage pair per line in order around
+the region. Choose the groups to track and keep the camera and boundary fixed.
+The first-frame edge guide shows strong outlines and the numbered boundary
+vertices. An exit shows a banner and saves the animal's track ID, timestamp,
+polygon, and image in the local alert log.
+
+Keep enough ground visible on both sides. The worker confirms an animal inside
+and then outside the boundary on successive observations. A track disappearing
+from the video does not produce an exit. The marked detail area still controls
+where extra image analysis runs.
+
+[Boundary and model comparison](docs/BOUNDARY_MODEL_REPORT.md)
+
 ## Fine-tune on your own footage
 
 Start with annotated photos or recordings from several camera positions. Label

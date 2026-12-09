@@ -52,16 +52,18 @@ def select_images(sources, boxes, quotas, used, randomizer):
 
 def save_sample(root, split, source_split, key, boxes, metadata):
     url = f"https://open-images-dataset.s3.amazonaws.com/{source_split}/{key}.jpg"
-    request = Request(url, headers={"User-Agent": "WIDSResearchPilot/1.0"})
-    with urlopen(request, timeout=20) as response:
-        content = response.read()
-    with Image.open(BytesIO(content)) as source:
-        frame = ImageOps.exif_transpose(source).convert("RGB")
-    frame.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
     image_path = root / "images" / split / f"{key}.jpg"
-    frame.save(image_path, quality=90)
-    label_text = "\n".join(f"{label} {x:.6f} {y:.6f} {w:.6f} {h:.6f}" for label, x, y, w, h in boxes)
-    (root / "labels" / split / f"{key}.txt").write_text(label_text + "\n")
+    label_path = root / "labels" / split / f"{key}.txt"
+    if not image_path.exists() or not label_path.exists():
+        request = Request(url, headers={"User-Agent": "WIDSResearchPilot/1.0"})
+        with urlopen(request, timeout=30) as response:
+            content = response.read()
+        with Image.open(BytesIO(content)) as source:
+            frame = ImageOps.exif_transpose(source).convert("RGB")
+        frame.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
+        frame.save(image_path, quality=90)
+        label_text = "\n".join(f"{label} {x:.6f} {y:.6f} {w:.6f} {h:.6f}" for label, x, y, w, h in boxes)
+        label_path.write_text(label_text + "\n")
     return dict(zip(SOURCE_COLUMNS, (split, str(image_path.relative_to(root)), url, key,
                                      metadata["License"], metadata["Author"], metadata["OriginalLandingURL"])))
 
@@ -70,6 +72,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("metadata", type=Path, help="Directory containing the Open Images metadata CSVs")
     parser.add_argument("dataset", type=Path, help="Output dataset directory")
+    parser.add_argument("--extra-train", type=int, nargs=3, default=(0, 0, 0),
+                        metavar=("COW", "SHEEP", "PERSON"), help="Expand training without changing validation or test IDs")
     args = parser.parse_args()
     with (args.metadata / "classes.csv").open(newline="") as handle:
         class_ids = {key: CLASSES[name][0] for key, name in csv.reader(handle) if name in CLASSES}
@@ -81,6 +85,8 @@ def main():
         ("val", "validation", (8, 8, 8), validation_boxes, validation_sources),
         ("test", "test", (12, 12, 12), test_boxes, test_sources),
     ]
+    if any(args.extra_train):
+        splits.append(("train", "validation", args.extra_train, validation_boxes, validation_sources))
     rng = random.Random(SEED)
     used = set()
     manifest = []

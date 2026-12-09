@@ -1,4 +1,4 @@
-"""CPU-only inference for dynamic Ultralytics YOLOv8 detection exports."""
+"""CPU-only inference for dynamic Ultralytics YOLO detection exports."""
 
 import ast
 import math
@@ -28,7 +28,7 @@ class OnnxDetector:
         if (len(inputs) != 1 or len(inputs[0].shape) != 4
                 or all(isinstance(size, int) for size in inputs[0].shape[2:])
                 or metadata.get("task") != "detect"):
-            raise ValueError("Use a dynamic Ultralytics YOLOv8 detection ONNX export with nms=False.")
+            raise ValueError("Use a dynamic Ultralytics YOLOv8 or YOLO11 detection ONNX export with nms=False.")
         self.input_name = inputs[0].name
         try:
             self.names = ast.literal_eval(metadata.get("names", "{}"))
@@ -55,7 +55,7 @@ class OnnxDetector:
         blob = cv2.dnn.blobFromImage(padded, scalefactor=1 / 255, swapRB=True)
         output = self.session.run(None, {self.input_name: blob})[0]
         if output.ndim != 3 or output.shape[1] != 4 + len(self.names):
-            raise ValueError("Expected raw YOLOv8 boxes and class scores. Export with nms=False.")
+            raise ValueError("Expected raw YOLO boxes and class scores. Export with nms=False.")
         predictions = output[0].T
         classes = predictions[:, 4:].argmax(axis=1)
         scores = predictions[np.arange(len(predictions)), classes + 4]

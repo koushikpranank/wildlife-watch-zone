@@ -2,6 +2,7 @@
 
 import cv2
 
+from .boundary import draw_boundary
 from .classes import COLORS, UNKNOWN
 from .decision import CLEAR, LIVESTOCK_PRESENT, PERSON_PRESENT, WILDLIFE, WILDLIFE_WITH_PERSON
 
@@ -24,7 +25,7 @@ def draw_zone(frame, zone):
     return output
 
 
-def draw(frame, detections, zone, status, extra="", *, detail_zone=None, overlay="boxes", review=()):
+def draw(frame, detections, zone, status, extra="", *, detail_zone=None, overlay="boxes", review=(), boundary=None):
     output = draw_zone(frame, zone)
     h, w = output.shape[:2]
     scale = max(0.35, min(w, h) / 900.0)
@@ -33,21 +34,33 @@ def draw(frame, detections, zone, status, extra="", *, detail_zone=None, overlay
     if detail_zone is not None:
         corners = detail_zone.pixel_bounds(w, h)
         cv2.rectangle(output, *corners, DETAIL_COLOR, max(1, thickness))
+    if boundary is not None:
+        draw_boundary(output, boundary)
     for det in detections:
         if det["cls"] == UNKNOWN:
             continue
         x1, y1, x2, y2 = det["box"]
         color = COLORS[det["cls"]]
+        point = ((x1 + x2) // 2, min(h - 1, y2))
+        track_id = det.get("track_id")
         if overlay == "markers":
-            point = ((x1 + x2) // 2, min(h - 1, y2))
             radius = max(3, round(7 * scale))
             cv2.circle(output, point, radius + 1, (20, 24, 22), -1)
             cv2.circle(output, point, radius, color, -1)
+            if track_id is not None:
+                if det["boundary_position"] == "outside":
+                    cv2.circle(output, point, radius + 2, (45, 62, 249), 1, cv2.LINE_AA)
+                cv2.putText(output, str(track_id), (point[0] + radius + 2, point[1] + 3), font,
+                            0.50 * scale, (255, 255, 255), 1, cv2.LINE_AA)
             continue
         cv2.rectangle(output, (x1, y1), (x2, y2), color, max(1, round(3 * scale)))
         if det["in_zone"]:
             cv2.circle(output, ((x1 + x2) // 2, min(h - 1, y2)), max(2, round(4 * scale)), ZONE_COLOR, -1)
+        if det.get("boundary_position") == "outside":
+            cv2.circle(output, point, max(4, round(8 * scale)), (45, 62, 249), 2, cv2.LINE_AA)
         text = f"{det['raw_label'].capitalize()} {det['confidence']:.2f}"
+        if track_id is not None:
+            text = f"#{track_id} {text}"
         (tw, th), _ = cv2.getTextSize(text, font, 0.55 * scale, thickness)
         y = max(th + 4, y1)
         x = max(0, min(w - tw - 8, x1))

@@ -9,7 +9,9 @@ from time import monotonic
 import pandas as pd
 import streamlit as st
 
-from src.live import ALERT_TYPES, LiveSession
+from src.boundary import Boundary
+from src.classes import LIVESTOCK, WILD
+from src.live import ALERT_TYPES, EXIT, LiveSession
 from src.live_capture import VideoSource
 from src.live_profiles import PRESETS, apply_preset
 
@@ -59,6 +61,8 @@ def show_feed(was_running):
         st.error("The worker could not start or read this feed. Check your source, model weights, and permissions.")
     elif snapshot["state"] in {"RECONNECTING", "STALE"}:
         st.warning("Waiting for fresh frames. The displayed image is the last available preview.")
+    if latest_exit := next((row for row in snapshot["alerts"] if row["status"] == EXIT), None):
+        st.error(latest_exit["reason"], icon=":material/warning:")
     if last.get("jpeg"):
         with st.container(key="video_preview"):
             st.image(last["jpeg"], use_container_width=True)
@@ -74,6 +78,13 @@ def show_feed(was_running):
         st.write(last["reason"])
         if last["degraded"]:
             st.warning("The watch zone is very dark or has little visible contrast.")
+    if session.boundary:
+        counts = last.get("boundary_counts") or {}
+        st.caption(f'{counts.get("inside", 0)} inside · {counts.get("edge", 0)} near the boundary · '
+                   f'{counts.get("outside", 0)} outside the mint boundary')
+    if guide := snapshot["boundary_guide"]:
+        with st.expander("Boundary edge guide"):
+            st.image(guide, caption="Numbered vertices and strong image edges on the first frame")
     review = snapshot["last_review"]
     if review and (not snapshot["running"] or monotonic() - review["received"] <= 4):
         position = f" at {review['source_seconds']:.1f} s" if review["source_seconds"] is not None else ""
@@ -100,7 +111,7 @@ def show_feed(was_running):
         st.caption("No alerts in this session.")
         return
     st.dataframe(pd.DataFrame(snapshot["alerts"])[[
-        "timestamp_utc", "source_seconds", "status", "reason", "frame_to_alert_ms",
+        "timestamp_utc", "source_seconds", "status", "track_id", "reason", "frame_to_alert_ms",
     ]], hide_index=True)
     evidence = next((row["evidence"] for row in snapshot["alerts"] if row["evidence"]), "")
     if evidence:
@@ -141,6 +152,38 @@ def setup_detail(settings, running):
     return True
 
 
+def setup_boundary(cfg, running):
+    settings = cfg["live"]
+    modes = {"Off": "off", "Blue watch zone": "watch_zone", "Custom polygon": "polygon"}
+    configured = settings.get("boundary_mode", "off")
+    with st.expander("Animal exit alerts", expanded=configured != "off"):
+        selected = st.selectbox("Exit boundary", list(modes), index=list(modes.values()).index(configured),
+                                disabled=running)
+        settings["boundary_mode"] = modes[selected]
+        if selected == "Off":
+            return True
+        st.caption("Keep both sides visible. An alert requires the same tracked animal on both sides.")
+        if selected == "Custom polygon":
+            default = settings.get("boundary_points", [(0.08, 0.68), (0.94, 0.68), (0.94, 0.94), (0.08, 0.94)])
+            vertices = st.text_area("Boundary vertices (x,y % per line)",
+                                    value="\n".join(f"{x*100:g},{y*100:g}" for x, y in default),
+                                    disabled=running, help="Start at one corner and enter each point around the area.")
+            try:
+                settings["boundary_points"] = Boundary.from_percent_text(vertices).points
+            except ValueError as exc:
+                st.error(str(exc))
+                return False
+        settings["boundary_groups"] = st.multiselect(
+            "Track exits for", [LIVESTOCK, WILD], default=settings.get("boundary_groups", [LIVESTOCK]),
+            format_func=lambda group: "Livestock" if group == LIVESTOCK else "Wildlife", disabled=running,
+        )
+        settings["boundary_edge_guide"] = st.checkbox("Show first-frame edge guide", value=True, disabled=running)
+        if not settings["boundary_groups"]:
+            st.error("Choose at least one group to track.")
+            return False
+        return True
+
+
 def render_live(cfg, valid_zone):
     control = get_control()
     running = bool(control.session and control.session.running())
@@ -169,19 +212,24 @@ def render_live(cfg, valid_zone):
         settings = cfg["live"]
         st.caption(f"{settings['sample_fps']} analysis frames/s · {settings['preview_width']} px preview")
         valid_detail = setup_detail(settings, running)
+        valid_boundary = setup_boundary(cfg, running)
         weights = settings.get("night_review_weights")
         with st.expander("Overlay and alerts"):
             settings["sample_fps"] = st.slider("Analysis rate (frames/s)", 1, 10, settings["sample_fps"],
                                                key=f"analysis_rate_{name}", disabled=running)
             settings["overlay"] = st.radio("Overlay", ["markers", "boxes"], format_func=str.capitalize,
                                           horizontal=True, disabled=running)
-            settings["alert_statuses"] = st.multiselect("Alert on", ALERT_TYPES, default=settings["alert_statuses"],
-                                                        disabled=running)
+            settings["alert_statuses"] = st.multiselect(
+                "Other alerts", [status for status in ALERT_TYPES if status != EXIT],
+                default=[status for status in settings["alert_statuses"] if status != EXIT], disabled=running,
+            )
             if weights and not st.checkbox("Night animal review", value=True, disabled=running):
                 settings.pop("night_review_weights", None)
             st.caption(f"Model {Path(cfg['detector']['weights']).name}")
+        if valid_boundary and settings["boundary_mode"] != "off":
+            settings["alert_statuses"] = [*settings["alert_statuses"], EXIT]
         start, stop = st.columns(2)
-        ready = valid_zone and valid_detail and (kind == "Webcam" or bool(url or local_path or recording))
+        ready = valid_zone and valid_detail and valid_boundary and (kind == "Webcam" or bool(url or local_path or recording))
         if start.button("Start feed", type="primary", disabled=running or not ready, use_container_width=True):
             folder = None
             try:

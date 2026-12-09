@@ -13,9 +13,10 @@ import psutil
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from benchmark_labels import check_targets  # noqa: E402
+from src.boundary import Boundary  # noqa: E402
 from src.config import load_config  # noqa: E402
 from src.detector import build_detector  # noqa: E402
-from src.live import LiveSession  # noqa: E402
+from src.live import EXIT, LiveSession  # noqa: E402
 from src.live_capture import VideoSource  # noqa: E402
 from src.live_detector import ZoneDetector  # noqa: E402
 from src.live_profiles import PRESETS, apply_preset  # noqa: E402
@@ -64,7 +65,7 @@ def replay(path, cfg):
         "captured": snapshot["captured"], "analyzed": snapshot["analyzed"],
         "detail_passes": snapshot["last_result"]["crop_passes"],
         "night_passes": snapshot["last_result"]["review_passes"], "night_review_seconds": review_hits,
-        "alerts": [{key: row[key] for key in ("status", "source_seconds", "frame_to_alert_ms")}
+        "alerts": [{key: row[key] for key in ("status", "source_seconds", "frame_to_alert_ms", "track_id")}
                    for row in reversed(snapshot["alerts"])],
     }
 
@@ -108,6 +109,8 @@ def main():
     parser.add_argument("--tiles", type=int, choices=(1, 2), default=1)
     parser.add_argument("--full-size", type=int)
     parser.add_argument("--night-weights")
+    parser.add_argument("--boundary", nargs=4, type=float, metavar=("LEFT", "TOP", "RIGHT", "BOTTOM"))
+    parser.add_argument("--boundary-group", choices=("livestock", "wild_animal"), default="livestock")
     args = parser.parse_args()
     cfg = load_config()
     cfg["logging"]["out_dir"] = str(args.output.resolve().parent)
@@ -122,6 +125,10 @@ def main():
         settings.update(detail_zone=vars(WatchZone(*args.detail_area)), detail_tiles=args.tiles, crop_mode="fixed")
     elif not args.profile:
         settings["crop_mode"] = "off"
+    if args.boundary:
+        points = Boundary.from_zone(WatchZone(*args.boundary)).points
+        settings.update(boundary_mode="polygon", boundary_points=points, boundary_groups=[args.boundary_group])
+        settings["alert_statuses"] = [*settings["alert_statuses"], EXIT]
     cv2.setNumThreads(1)
     if args.references:
         result = audit(args.video, cfg, json.loads(args.references.read_text())["review"])

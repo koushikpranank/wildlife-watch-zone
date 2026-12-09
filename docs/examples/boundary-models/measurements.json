@@ -1,0 +1,840 @@
+{
+  "host": "Apple M4 Pro",
+  "detector_runtime": "ONNX Runtime CPU for video",
+  "dataset": "https://storage.googleapis.com/openimages/web/download_v7.html",
+  "stills": [
+    {
+      "model": "yolov8n",
+      "split": "test",
+      "image_size": 416,
+      "confidence": 0.6,
+      "label": "cow",
+      "ground_truth": 35,
+      "true_positives": 16,
+      "false_positives": 0,
+      "missed": 19,
+      "precision": 1.0,
+      "recall": 0.45714285714285713,
+      "ap50": 0.6173357335733574
+    },
+    {
+      "model": "yolov8n",
+      "split": "test",
+      "image_size": 416,
+      "confidence": 0.6,
+      "label": "sheep",
+      "ground_truth": 24,
+      "true_positives": 20,
+      "false_positives": 1,
+      "missed": 4,
+      "precision": 0.9523809523809523,
+      "recall": 0.8333333333333334,
+      "ap50": 0.9565879664889566
+    },
+    {
+      "model": "yolov8n",
+      "split": "test",
+      "image_size": 416,
+      "confidence": 0.6,
+      "label": "person",
+      "ground_truth": 28,
+      "true_positives": 17,
+      "false_positives": 14,
+      "missed": 11,
+      "precision": 0.5483870967741935,
+      "recall": 0.6071428571428571,
+      "ap50": 0.45659528551092987
+    },
+    {
+      "model": "yolo11n",
+      "split": "test",
+      "image_size": 416,
+      "confidence": 0.6,
+      "label": "cow",
+      "ground_truth": 35,
+      "true_positives": 18,
+      "false_positives": 1,
+      "missed": 17,
+      "precision": 0.9473684210526315,
+      "recall": 0.5142857142857142,
+      "ap50": 0.6117311358465038
+    },
+    {
+      "model": "yolo11n",
+      "split": "test",
+      "image_size": 416,
+      "confidence": 0.6,
+      "label": "sheep",
+      "ground_truth": 24,
+      "true_positives": 18,
+      "false_positives": 1,
+      "missed": 6,
+      "precision": 0.9473684210526315,
+      "recall": 0.75,
+      "ap50": 0.8964084482982458
+    },
+    {
+      "model": "yolo11n",
+      "split": "test",
+      "image_size": 416,
+      "confidence": 0.6,
+      "label": "person",
+      "ground_truth": 28,
+      "true_positives": 15,
+      "false_positives": 16,
+      "missed": 13,
+      "precision": 0.4838709677419355,
+      "recall": 0.5357142857142857,
+      "ap50": 0.4038943771600359
+    },
+    {
+      "model": "yolo11n-pilot",
+      "split": "test",
+      "image_size": 416,
+      "confidence": 0.6,
+      "label": "cow",
+      "ground_truth": 35,
+      "true_positives": 13,
+      "false_positives": 0,
+      "missed": 22,
+      "precision": 1.0,
+      "recall": 0.37142857142857144,
+      "ap50": 0.4379083007130886
+    },
+    {
+      "model": "yolo11n-pilot",
+      "split": "test",
+      "image_size": 416,
+      "confidence": 0.6,
+      "label": "sheep",
+      "ground_truth": 24,
+      "true_positives": 7,
+      "false_positives": 4,
+      "missed": 17,
+      "precision": 0.6363636363636364,
+      "recall": 0.2916666666666667,
+      "ap50": 0.4579148532526782
+    },
+    {
+      "model": "yolo11n-pilot",
+      "split": "test",
+      "image_size": 416,
+      "confidence": 0.6,
+      "label": "person",
+      "ground_truth": 28,
+      "true_positives": 5,
+      "false_positives": 3,
+      "missed": 23,
+      "precision": 0.625,
+      "recall": 0.17857142857142858,
+      "ap50": 0.4651460688238568
+    },
+    {
+      "model": "yolo11n-expanded",
+      "split": "test",
+      "image_size": 416,
+      "confidence": 0.6,
+      "label": "cow",
+      "ground_truth": 35,
+      "true_positives": 13,
+      "false_positives": 4,
+      "missed": 22,
+      "precision": 0.7647058823529411,
+      "recall": 0.37142857142857144,
+      "ap50": 0.5160438240939492
+    },
+    {
+      "model": "yolo11n-expanded",
+      "split": "test",
+      "image_size": 416,
+      "confidence": 0.6,
+      "label": "sheep",
+      "ground_truth": 24,
+      "true_positives": 8,
+      "false_positives": 1,
+      "missed": 16,
+      "precision": 0.8888888888888888,
+      "recall": 0.3333333333333333,
+      "ap50": 0.4363801081831559
+    },
+    {
+      "model": "yolo11n-expanded",
+      "split": "test",
+      "image_size": 416,
+      "confidence": 0.6,
+      "label": "person",
+      "ground_truth": 28,
+      "true_positives": 5,
+      "false_positives": 2,
+      "missed": 23,
+      "precision": 0.7142857142857143,
+      "recall": 0.17857142857142858,
+      "ap50": 0.38221658708432904
+    }
+  ],
+  "video_frame_audits": {
+    "targeted-far-left": {
+      "settings": {
+        "sample_fps": 3,
+        "image_size": 416,
+        "crop_mode": "fixed",
+        "crop_size": 512,
+        "max_crop_fps": 1.5,
+        "probe_seconds": 3,
+        "stale_seconds": 2,
+        "timeout_ms": 4000,
+        "reconnect_seconds": 2,
+        "cooldown_seconds": 10,
+        "alert_statuses": [
+          "WILDLIFE",
+          "WILDLIFE + PERSON",
+          "CAMERA OFFLINE",
+          "DEGRADED VIEW"
+        ],
+        "preview_fps": 2,
+        "preview_width": 640,
+        "jpeg_quality": 76,
+        "decoder_threads": 2,
+        "overlay": "markers",
+        "night_review_weights": null,
+        "detail_zone": {
+          "left": 0.0,
+          "top": 0.64,
+          "right": 0.32,
+          "bottom": 0.92
+        },
+        "detail_tiles": 1
+      },
+      "rows": [
+        {
+          "time_s": 3.0,
+          "matched": 4,
+          "targets": 11,
+          "small_matched": 0,
+          "small_targets": 1,
+          "detail_pass": true
+        },
+        {
+          "time_s": 9.5,
+          "matched": 7,
+          "targets": 13,
+          "small_matched": 1,
+          "small_targets": 1,
+          "detail_pass": true
+        },
+        {
+          "time_s": 15.5,
+          "matched": 9,
+          "targets": 15,
+          "small_matched": 0,
+          "small_targets": 2,
+          "detail_pass": true
+        }
+      ]
+    },
+    "yolo11n-coco": {
+      "settings": {
+        "sample_fps": 3,
+        "image_size": 416,
+        "crop_mode": "fixed",
+        "crop_size": 512,
+        "max_crop_fps": 1.5,
+        "probe_seconds": 3,
+        "stale_seconds": 2,
+        "timeout_ms": 4000,
+        "reconnect_seconds": 2,
+        "cooldown_seconds": 10,
+        "alert_statuses": [
+          "WILDLIFE",
+          "WILDLIFE + PERSON",
+          "CAMERA OFFLINE",
+          "DEGRADED VIEW"
+        ],
+        "preview_fps": 2,
+        "preview_width": 640,
+        "jpeg_quality": 76,
+        "decoder_threads": 2,
+        "overlay": "markers",
+        "night_review_weights": null,
+        "detail_zone": {
+          "left": 0.0,
+          "top": 0.67,
+          "right": 1.0,
+          "bottom": 0.96
+        },
+        "detail_tiles": 2
+      },
+      "rows": [
+        {
+          "time_s": 3.0,
+          "matched": 6,
+          "targets": 11,
+          "small_matched": 0,
+          "small_targets": 1,
+          "detail_pass": true
+        },
+        {
+          "time_s": 9.5,
+          "matched": 7,
+          "targets": 13,
+          "small_matched": 0,
+          "small_targets": 1,
+          "detail_pass": true
+        },
+        {
+          "time_s": 15.5,
+          "matched": 5,
+          "targets": 15,
+          "small_matched": 0,
+          "small_targets": 2,
+          "detail_pass": true
+        }
+      ]
+    },
+    "yolo11n-expanded": {
+      "settings": {
+        "sample_fps": 3,
+        "image_size": 416,
+        "crop_mode": "fixed",
+        "crop_size": 512,
+        "max_crop_fps": 1.5,
+        "probe_seconds": 3,
+        "stale_seconds": 2,
+        "timeout_ms": 4000,
+        "reconnect_seconds": 2,
+        "cooldown_seconds": 10,
+        "alert_statuses": [
+          "WILDLIFE",
+          "WILDLIFE + PERSON",
+          "CAMERA OFFLINE",
+          "DEGRADED VIEW"
+        ],
+        "preview_fps": 2,
+        "preview_width": 640,
+        "jpeg_quality": 76,
+        "decoder_threads": 2,
+        "overlay": "markers",
+        "night_review_weights": null,
+        "detail_zone": {
+          "left": 0.0,
+          "top": 0.67,
+          "right": 1.0,
+          "bottom": 0.96
+        },
+        "detail_tiles": 2
+      },
+      "rows": [
+        {
+          "time_s": 3.0,
+          "matched": 6,
+          "targets": 11,
+          "small_matched": 0,
+          "small_targets": 1,
+          "detail_pass": true
+        },
+        {
+          "time_s": 9.5,
+          "matched": 6,
+          "targets": 13,
+          "small_matched": 0,
+          "small_targets": 1,
+          "detail_pass": true
+        },
+        {
+          "time_s": 15.5,
+          "matched": 5,
+          "targets": 15,
+          "small_matched": 0,
+          "small_targets": 2,
+          "detail_pass": true
+        }
+      ]
+    },
+    "yolo11n-livestock-pilot": {
+      "settings": {
+        "sample_fps": 3,
+        "image_size": 416,
+        "crop_mode": "fixed",
+        "crop_size": 512,
+        "max_crop_fps": 1.5,
+        "probe_seconds": 3,
+        "stale_seconds": 2,
+        "timeout_ms": 4000,
+        "reconnect_seconds": 2,
+        "cooldown_seconds": 10,
+        "alert_statuses": [
+          "WILDLIFE",
+          "WILDLIFE + PERSON",
+          "CAMERA OFFLINE",
+          "DEGRADED VIEW"
+        ],
+        "preview_fps": 2,
+        "preview_width": 640,
+        "jpeg_quality": 76,
+        "decoder_threads": 2,
+        "overlay": "markers",
+        "night_review_weights": null,
+        "detail_zone": {
+          "left": 0.0,
+          "top": 0.67,
+          "right": 1.0,
+          "bottom": 0.96
+        },
+        "detail_tiles": 2
+      },
+      "rows": [
+        {
+          "time_s": 3.0,
+          "matched": 0,
+          "targets": 11,
+          "small_matched": 0,
+          "small_targets": 1,
+          "detail_pass": true
+        },
+        {
+          "time_s": 9.5,
+          "matched": 0,
+          "targets": 13,
+          "small_matched": 0,
+          "small_targets": 1,
+          "detail_pass": true
+        },
+        {
+          "time_s": 15.5,
+          "matched": 1,
+          "targets": 15,
+          "small_matched": 0,
+          "small_targets": 2,
+          "detail_pass": true
+        }
+      ]
+    },
+    "yolov8n": {
+      "settings": {
+        "sample_fps": 3,
+        "image_size": 416,
+        "crop_mode": "fixed",
+        "crop_size": 512,
+        "max_crop_fps": 1.5,
+        "probe_seconds": 3,
+        "stale_seconds": 2,
+        "timeout_ms": 4000,
+        "reconnect_seconds": 2,
+        "cooldown_seconds": 10,
+        "alert_statuses": [
+          "WILDLIFE",
+          "WILDLIFE + PERSON",
+          "CAMERA OFFLINE",
+          "DEGRADED VIEW"
+        ],
+        "preview_fps": 2,
+        "preview_width": 640,
+        "jpeg_quality": 76,
+        "decoder_threads": 2,
+        "overlay": "markers",
+        "night_review_weights": null,
+        "detail_zone": {
+          "left": 0.0,
+          "top": 0.67,
+          "right": 1.0,
+          "bottom": 0.96
+        },
+        "detail_tiles": 2
+      },
+      "rows": [
+        {
+          "time_s": 3.0,
+          "matched": 7,
+          "targets": 11,
+          "small_matched": 0,
+          "small_targets": 1,
+          "detail_pass": true
+        },
+        {
+          "time_s": 9.5,
+          "matched": 8,
+          "targets": 13,
+          "small_matched": 0,
+          "small_targets": 1,
+          "detail_pass": true
+        },
+        {
+          "time_s": 15.5,
+          "matched": 9,
+          "targets": 15,
+          "small_matched": 0,
+          "small_targets": 2,
+          "detail_pass": true
+        }
+      ]
+    }
+  },
+  "paced_worker": {
+    "yolo11n-coco": {
+      "video": "Animals_(20220522-FPAC-KLS-0005).webm",
+      "weights": "yolo11n-coco.onnx",
+      "profile": "Low power",
+      "settings": {
+        "sample_fps": 3,
+        "image_size": 416,
+        "crop_mode": "fixed",
+        "crop_size": 512,
+        "max_crop_fps": 1.5,
+        "probe_seconds": 3,
+        "stale_seconds": 2,
+        "timeout_ms": 4000,
+        "reconnect_seconds": 2,
+        "cooldown_seconds": 10,
+        "alert_statuses": [
+          "WILDLIFE",
+          "WILDLIFE + PERSON",
+          "CAMERA OFFLINE",
+          "DEGRADED VIEW",
+          "ANIMAL EXIT"
+        ],
+        "preview_fps": 2,
+        "preview_width": 640,
+        "jpeg_quality": 76,
+        "decoder_threads": 2,
+        "overlay": "markers",
+        "night_review_weights": null,
+        "detail_zone": {
+          "left": 0.0,
+          "top": 0.67,
+          "right": 1.0,
+          "bottom": 0.96
+        },
+        "detail_tiles": 2,
+        "boundary_mode": "polygon",
+        "boundary_points": [
+          [
+            0.06,
+            0.64
+          ],
+          [
+            0.96,
+            0.64
+          ],
+          [
+            0.96,
+            0.97
+          ],
+          [
+            0.06,
+            0.97
+          ]
+        ],
+        "boundary_groups": [
+          "livestock"
+        ]
+      },
+      "result": {
+        "cpu_one_core_pct": 47.88,
+        "idle_rss_mib": 63.0,
+        "sampled_peak_rss_mib": 437.7,
+        "wall_seconds": 19.22,
+        "p95_ms": 75.2,
+        "captured": 575,
+        "analyzed": 58,
+        "detail_passes": 29,
+        "night_passes": 0,
+        "night_review_seconds": [],
+        "alerts": []
+      }
+    },
+    "yolo11n-expanded": {
+      "video": "Animals_(20220522-FPAC-KLS-0005).webm",
+      "weights": "yolo11n-livestock-expanded.onnx",
+      "profile": "Low power",
+      "settings": {
+        "sample_fps": 3,
+        "image_size": 416,
+        "crop_mode": "fixed",
+        "crop_size": 512,
+        "max_crop_fps": 1.5,
+        "probe_seconds": 3,
+        "stale_seconds": 2,
+        "timeout_ms": 4000,
+        "reconnect_seconds": 2,
+        "cooldown_seconds": 10,
+        "alert_statuses": [
+          "WILDLIFE",
+          "WILDLIFE + PERSON",
+          "CAMERA OFFLINE",
+          "DEGRADED VIEW",
+          "ANIMAL EXIT"
+        ],
+        "preview_fps": 2,
+        "preview_width": 640,
+        "jpeg_quality": 76,
+        "decoder_threads": 2,
+        "overlay": "markers",
+        "night_review_weights": null,
+        "detail_zone": {
+          "left": 0.0,
+          "top": 0.67,
+          "right": 1.0,
+          "bottom": 0.96
+        },
+        "detail_tiles": 2,
+        "boundary_mode": "polygon",
+        "boundary_points": [
+          [
+            0.06,
+            0.64
+          ],
+          [
+            0.96,
+            0.64
+          ],
+          [
+            0.96,
+            0.97
+          ],
+          [
+            0.06,
+            0.97
+          ]
+        ],
+        "boundary_groups": [
+          "livestock"
+        ]
+      },
+      "result": {
+        "cpu_one_core_pct": 48.84,
+        "idle_rss_mib": 64.7,
+        "sampled_peak_rss_mib": 446.5,
+        "wall_seconds": 19.28,
+        "p95_ms": 75.5,
+        "captured": 575,
+        "analyzed": 58,
+        "detail_passes": 29,
+        "night_passes": 0,
+        "night_review_seconds": [],
+        "alerts": []
+      }
+    },
+    "yolo11n-livestock-pilot": {
+      "video": "Animals_(20220522-FPAC-KLS-0005).webm",
+      "weights": "yolo11n-livestock-pilot.onnx",
+      "profile": "Low power",
+      "settings": {
+        "sample_fps": 3,
+        "image_size": 416,
+        "crop_mode": "fixed",
+        "crop_size": 512,
+        "max_crop_fps": 1.5,
+        "probe_seconds": 3,
+        "stale_seconds": 2,
+        "timeout_ms": 4000,
+        "reconnect_seconds": 2,
+        "cooldown_seconds": 10,
+        "alert_statuses": [
+          "WILDLIFE",
+          "WILDLIFE + PERSON",
+          "CAMERA OFFLINE",
+          "DEGRADED VIEW",
+          "ANIMAL EXIT"
+        ],
+        "preview_fps": 2,
+        "preview_width": 640,
+        "jpeg_quality": 76,
+        "decoder_threads": 2,
+        "overlay": "markers",
+        "night_review_weights": null,
+        "detail_zone": {
+          "left": 0.0,
+          "top": 0.67,
+          "right": 1.0,
+          "bottom": 0.96
+        },
+        "detail_tiles": 2,
+        "boundary_mode": "polygon",
+        "boundary_points": [
+          [
+            0.06,
+            0.64
+          ],
+          [
+            0.96,
+            0.64
+          ],
+          [
+            0.96,
+            0.97
+          ],
+          [
+            0.06,
+            0.97
+          ]
+        ],
+        "boundary_groups": [
+          "livestock"
+        ]
+      },
+      "result": {
+        "cpu_one_core_pct": 47.46,
+        "idle_rss_mib": 61.1,
+        "sampled_peak_rss_mib": 403.0,
+        "wall_seconds": 19.29,
+        "p95_ms": 69.9,
+        "captured": 575,
+        "analyzed": 58,
+        "detail_passes": 27,
+        "night_passes": 0,
+        "night_review_seconds": [],
+        "alerts": []
+      }
+    },
+    "yolov8n": {
+      "video": "Animals_(20220522-FPAC-KLS-0005).webm",
+      "weights": "yolov8n.onnx",
+      "profile": "Low power",
+      "settings": {
+        "sample_fps": 3,
+        "image_size": 416,
+        "crop_mode": "fixed",
+        "crop_size": 512,
+        "max_crop_fps": 1.5,
+        "probe_seconds": 3,
+        "stale_seconds": 2,
+        "timeout_ms": 4000,
+        "reconnect_seconds": 2,
+        "cooldown_seconds": 10,
+        "alert_statuses": [
+          "WILDLIFE",
+          "WILDLIFE + PERSON",
+          "CAMERA OFFLINE",
+          "DEGRADED VIEW",
+          "ANIMAL EXIT"
+        ],
+        "preview_fps": 2,
+        "preview_width": 640,
+        "jpeg_quality": 76,
+        "decoder_threads": 2,
+        "overlay": "markers",
+        "night_review_weights": null,
+        "detail_zone": {
+          "left": 0.0,
+          "top": 0.67,
+          "right": 1.0,
+          "bottom": 0.96
+        },
+        "detail_tiles": 2,
+        "boundary_mode": "polygon",
+        "boundary_points": [
+          [
+            0.06,
+            0.64
+          ],
+          [
+            0.96,
+            0.64
+          ],
+          [
+            0.96,
+            0.97
+          ],
+          [
+            0.06,
+            0.97
+          ]
+        ],
+        "boundary_groups": [
+          "livestock"
+        ]
+      },
+      "result": {
+        "cpu_one_core_pct": 47.55,
+        "idle_rss_mib": 61.2,
+        "sampled_peak_rss_mib": 412.5,
+        "wall_seconds": 19.31,
+        "p95_ms": 82.3,
+        "captured": 575,
+        "analyzed": 58,
+        "detail_passes": 29,
+        "night_passes": 0,
+        "night_review_seconds": [],
+        "alerts": []
+      }
+    }
+  },
+  "zebra_demo": {
+    "video": "day-zebra.mp4",
+    "weights": "yolov8n.onnx",
+    "profile": "Low power",
+    "settings": {
+      "sample_fps": 3,
+      "image_size": 416,
+      "crop_mode": "adaptive",
+      "crop_size": 512,
+      "max_crop_fps": 1.5,
+      "probe_seconds": 3,
+      "stale_seconds": 2,
+      "timeout_ms": 4000,
+      "reconnect_seconds": 2,
+      "cooldown_seconds": 10,
+      "alert_statuses": [
+        "WILDLIFE",
+        "WILDLIFE + PERSON",
+        "CAMERA OFFLINE",
+        "DEGRADED VIEW",
+        "ANIMAL EXIT"
+      ],
+      "preview_fps": 2,
+      "preview_width": 640,
+      "jpeg_quality": 76,
+      "decoder_threads": 2,
+      "overlay": "markers",
+      "night_review_weights": null,
+      "boundary_mode": "polygon",
+      "boundary_points": [
+        [
+          0.3,
+          0.42
+        ],
+        [
+          0.55,
+          0.42
+        ],
+        [
+          0.55,
+          0.79
+        ],
+        [
+          0.3,
+          0.79
+        ]
+      ],
+      "boundary_groups": [
+        "wild_animal"
+      ]
+    },
+    "result": {
+      "cpu_one_core_pct": 32.79,
+      "idle_rss_mib": 61.1,
+      "sampled_peak_rss_mib": 282.6,
+      "wall_seconds": 8.13,
+      "p95_ms": 65.8,
+      "captured": 200,
+      "analyzed": 25,
+      "detail_passes": 0,
+      "night_passes": 0,
+      "night_review_seconds": [],
+      "alerts": [
+        {
+          "status": "WILDLIFE",
+          "source_seconds": 0.68,
+          "frame_to_alert_ms": 34.8,
+          "track_id": ""
+        },
+        {
+          "status": "ANIMAL EXIT",
+          "source_seconds": 4.72,
+          "frame_to_alert_ms": 31.7,
+          "track_id": 2
+        }
+      ]
+    }
+  }
+}

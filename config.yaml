@@ -29,6 +29,8 @@ live:
   max_crop_fps: 2
   # Optional detail_zone: {left: 0.0, top: 0.67, right: 1.0, bottom: 0.96}
   # Set crop_mode: fixed and detail_tiles: 2 to alternate overlapping windows.
+  # For exits use boundary_mode: polygon, boundary_points: [[0.1, 0.4], [0.9, 0.4], [0.9, 0.9], [0.1, 0.9]],
+  # and add "ANIMAL EXIT" below. Or use boundary_mode: watch_zone with an inset watch zone.
   probe_seconds: 3
   stale_seconds: 2
   timeout_ms: 4000

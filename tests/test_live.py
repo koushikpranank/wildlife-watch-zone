@@ -9,7 +9,7 @@ from time import monotonic
 import numpy as np
 
 from src.config import load_config
-from src.live import LiveSession
+from src.live import EXIT, LiveSession
 from src.live_capture import LatestFrameCapture, VideoSource
 from src.live_detector import ZoneDetector, merge_detections
 from src.zone import WatchZone
@@ -48,6 +48,40 @@ class FakeDetector:
 
 
 class LiveTests(unittest.TestCase):
+    def test_replay_saves_the_observed_exit_and_track_id(self):
+        class TokenDetector(FakeDetector):
+            def detect(self, frame, *, image_size=None):
+                x = int(frame[0, 0, 0])
+                return [{"box": (x - 11, 38, x + 11, 75), "raw_label": "cow",
+                         "cls": "livestock", "confidence": 0.9}] if x else []
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "crossing.mp4"
+            path.touch()
+            cfg = load_config()
+            cfg["logging"]["out_dir"] = folder
+            cfg["live"].update(crop_mode="off", sample_fps=10, alert_statuses=[EXIT], boundary_mode="polygon",
+                               boundary_points=[(.10, .15), (.55, .15), (.55, .95), (.10, .95)],
+                               boundary_edge_guide=True)
+            frames = []
+            for x in [35, 41, 47, 54, 59, 65, 70]:
+                frame = np.full((100, 100, 3), 170, dtype=np.uint8)
+                frame[:, :50] = 70
+                frame[0, 0] = x
+                frames.append(frame)
+            session = LiveSession(VideoSource.replay(path), cfg, opener=lambda *_: FakeCapture(frames, fps=5),
+                                  detector_factory=TokenDetector)
+            session.start()
+            session.thread.join(5)
+            snapshot = session.snapshot()
+            self.assertEqual(snapshot["state"], "ENDED")
+            self.assertTrue(snapshot["boundary_guide"])
+            self.assertEqual(snapshot["alert_count"], 1)
+            alert = snapshot["alerts"][0]
+            self.assertEqual((alert["status"], alert["track_id"]), (EXIT, 1))
+            self.assertEqual(float(alert["source_seconds"]), 1.0)
+            self.assertTrue(Path(alert["evidence"]).is_file())
+
     def test_replay_generates_one_local_alert_and_evidence(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder)
