@@ -49,3 +49,13 @@ class Detector:
                 "confidence": float(b.conf[0]),
             })
         return out
+
+
+def build_detector(cfg, *, image_size=None):
+    if cfg["detector"]["weights"].lower().endswith(".onnx"):
+        from .onnx_detector import OnnxDetector
+        return OnnxDetector(cfg, image_size=image_size)
+    if threads := cfg["detector"].get("threads"):
+        import torch
+        torch.set_num_threads(threads)
+    return Detector(cfg, image_size=image_size)

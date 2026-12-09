@@ -1,0 +1,87 @@
+{
+  "run": {
+    "system": "macOS-27.2.1-arm64-arm-64bit",
+    "threads": 2,
+    "opencv_threads": 12,
+    "versions": {
+      "torch": "2.13.0",
+      "ultralytics": "8.4.231",
+      "opencv": "4.13.0"
+    },
+    "profiles": {
+      "night-clahe": {}
+    },
+    "clip_sha256": {
+      "ir-bear-ecuador": "e52b37c51ea7176e0f8769a3083117e1017efb7e565148f8256594209ef59373",
+      "ir-bear-peru": "ae12dea10498a4b54d607d4806f1e266e9078aa9d4d19acc76e683eb05ba89e0",
+      "ir-fox": "1511628b1a072bc739a6d6982779c456508dd7e0852f5be8ee7691265c8fd8c1",
+      "ir-jackal": "36a273e5c118b85daeb97653172b7cd76d2c2b06bec17a4008e06c4a9ce7f4ba"
+    }
+  },
+  "rows": [
+    {
+      "repeat": 1,
+      "clip": "ir-bear-ecuador",
+      "condition": "night IR, pre-dawn",
+      "profile": "night-clahe",
+      "cpu_s": 2.7992,
+      "paced_wall_s": 8.1454,
+      "process_cpu_pct": 34.37,
+      "captured": 200,
+      "analyzed": 41,
+      "p95_frame_to_result_ms": 67.7,
+      "alerts": []
+    },
+    {
+      "repeat": 1,
+      "clip": "ir-bear-peru",
+      "condition": "low-light IR, evening",
+      "profile": "night-clahe",
+      "cpu_s": 3.7106,
+      "paced_wall_s": 9.1332,
+      "process_cpu_pct": 40.63,
+      "captured": 225,
+      "analyzed": 46,
+      "p95_frame_to_result_ms": 83.3,
+      "alerts": [
+        {
+          "source_seconds": 3.6,
+          "status": "WILDLIFE",
+          "frame_to_alert_ms": 71.5
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "clip": "ir-fox",
+      "condition": "night IR",
+      "profile": "night-clahe",
+      "cpu_s": 3.2085,
+      "paced_wall_s": 8.1535,
+      "process_cpu_pct": 39.35,
+      "captured": 200,
+      "analyzed": 41,
+      "p95_frame_to_result_ms": 84.0,
+      "alerts": []
+    },
+    {
+      "repeat": 1,
+      "clip": "ir-jackal",
+      "condition": "night IR",
+      "profile": "night-clahe",
+      "cpu_s": 5.762,
+      "paced_wall_s": 14.1642,
+      "process_cpu_pct": 40.68,
+      "captured": 350,
+      "analyzed": 71,
+      "p95_frame_to_result_ms": 82.2,
+      "alerts": [
+        {
+          "source_seconds": 5.64,
+          "status": "DEGRADED VIEW",
+          "frame_to_alert_ms": 50.2
+        }
+      ]
+    }
+  ]
+}

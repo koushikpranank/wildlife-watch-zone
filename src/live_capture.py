@@ -50,13 +50,19 @@ class CapturedFrame:
     image: object = field(repr=False)
 
 
-def open_capture(source, timeout_ms):
+def open_capture(source, timeout_ms, *, decoder_threads=None):
     if source.kind == "webcam":
         return cv2.VideoCapture(source.target)
     params = [cv2.CAP_PROP_HW_ACCELERATION, cv2.VIDEO_ACCELERATION_NONE]
     if source.kind == "rtsp":
         params.extend([cv2.CAP_PROP_OPEN_TIMEOUT_MSEC, timeout_ms,
                        cv2.CAP_PROP_READ_TIMEOUT_MSEC, timeout_ms])
+    thread_property = getattr(cv2, "CAP_PROP_N_THREADS", None)
+    if decoder_threads and thread_property is not None:
+        capture = cv2.VideoCapture(source.target, cv2.CAP_FFMPEG, [*params, thread_property, decoder_threads])
+        if capture.isOpened():
+            return capture
+        capture.release()
     capture = cv2.VideoCapture(source.target, cv2.CAP_FFMPEG, params)
     if source.kind == "replay" and not capture.isOpened():
         capture.release()
@@ -90,6 +96,10 @@ class LatestFrameCapture:
     def snapshot(self):
         with self.condition:
             return self.state, self.frame, self.sequence, self.failures
+
+    def release_frame(self):
+        with self.condition:
+            self.frame = None
 
     def _set_state(self, state, *, clear=False, failed=False):
         with self.condition:

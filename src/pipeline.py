@@ -11,7 +11,7 @@ from .classes import HUMAN, LABELS
 from .confirm import TemporalConfirmer
 from .config import load_config, resolve
 from .decision import WILDLIFE_STATUSES, decide
-from .detector import Detector
+from .detector import build_detector
 from .event_log import EventLog
 from .zone import WatchZone
 
@@ -55,7 +55,7 @@ def process_image(path, cfg=None, out_dir=None, detector=None):
     photo_size = cfg["detector"].get("photo_image_size")
     if photo_size is not None and max(frame.shape[:2]) < photo_size:
         photo_size = None
-    detector = detector or Detector(cfg, image_size=photo_size)
+    detector = detector or build_detector(cfg, image_size=photo_size)
     zone, confirmer, log = _new_parts(cfg)
     confirmer.k = 1
     detections, confirmed, status, reason, confidence = inspect_frame(frame, detector, zone, confirmer)
@@ -95,7 +95,7 @@ def process_video(path, cfg=None, out_dir=None, max_seconds=None, progress=None)
     out_dir = Path(out_dir or resolve(cfg, cfg["logging"]["out_dir"]))
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    detector = Detector(cfg)
+    detector = build_detector(cfg)
     zone, confirmer, log = _new_parts(cfg)
     capture = cv2.VideoCapture(str(path))
     writer = None

@@ -27,6 +27,8 @@ live:
   crop_mode: "adaptive"      # off, fixed, adaptive
   crop_size: 416
   max_crop_fps: 2
+  # Optional detail_zone: {left: 0.0, top: 0.67, right: 1.0, bottom: 0.96}
+  # Set crop_mode: fixed and detail_tiles: 2 to alternate overlapping windows.
   probe_seconds: 3
   stale_seconds: 2
   timeout_ms: 4000

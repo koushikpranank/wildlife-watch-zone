@@ -1,0 +1,118 @@
+{
+  "run": {
+    "system": "macOS-27.2.1-arm64-arm-64bit",
+    "threads": 2,
+    "torch_threads": 8,
+    "opencv_threads": 12,
+    "versions": {
+      "torch": "2.13.0",
+      "ultralytics": "8.4.231",
+      "opencv": "4.13.0"
+    },
+    "profiles": {
+      "baseline": {},
+      "detail-640": {
+        "image_size": 640
+      },
+      "camera-trap": {
+        "image_size": 640
+      }
+    },
+    "clip_sha256": {
+      "day-cattle": "ef2727455be9ff841a52873f6b07d7b955191b206bd9e27efae7ed917e88c8b1",
+      "ir-bear-peru": "ae12dea10498a4b54d607d4806f1e266e9078aa9d4d19acc76e683eb05ba89e0"
+    }
+  },
+  "rows": [
+    {
+      "repeat": 1,
+      "clip": "day-cattle",
+      "condition": "day RGB",
+      "profile": "baseline",
+      "cpu_s": 3.1874,
+      "paced_wall_s": 8.1403,
+      "process_cpu_pct": 39.16,
+      "captured": 200,
+      "analyzed": 41,
+      "p95_frame_to_result_ms": 78.6,
+      "alerts": []
+    },
+    {
+      "repeat": 1,
+      "clip": "day-cattle",
+      "condition": "day RGB",
+      "profile": "detail-640",
+      "cpu_s": 4.3627,
+      "paced_wall_s": 8.1161,
+      "process_cpu_pct": 53.75,
+      "captured": 200,
+      "analyzed": 41,
+      "p95_frame_to_result_ms": 78.4,
+      "alerts": []
+    },
+    {
+      "repeat": 1,
+      "clip": "day-cattle",
+      "condition": "day RGB",
+      "profile": "camera-trap",
+      "cpu_s": 6.5213,
+      "paced_wall_s": 8.225,
+      "process_cpu_pct": 79.29,
+      "captured": 200,
+      "analyzed": 41,
+      "p95_frame_to_result_ms": 106.0,
+      "alerts": []
+    },
+    {
+      "repeat": 1,
+      "clip": "ir-bear-peru",
+      "condition": "low-light IR, evening",
+      "profile": "baseline",
+      "cpu_s": 3.1757,
+      "paced_wall_s": 9.1542,
+      "process_cpu_pct": 34.69,
+      "captured": 225,
+      "analyzed": 46,
+      "p95_frame_to_result_ms": 109.7,
+      "alerts": [
+        {
+          "source_seconds": 4.04,
+          "status": "WILDLIFE",
+          "frame_to_alert_ms": 52.1
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "clip": "ir-bear-peru",
+      "condition": "low-light IR, evening",
+      "profile": "detail-640",
+      "cpu_s": 4.6706,
+      "paced_wall_s": 9.1125,
+      "process_cpu_pct": 51.26,
+      "captured": 225,
+      "analyzed": 46,
+      "p95_frame_to_result_ms": 79.3,
+      "alerts": [
+        {
+          "source_seconds": 4.0,
+          "status": "WILDLIFE",
+          "frame_to_alert_ms": 69.0
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "clip": "ir-bear-peru",
+      "condition": "low-light IR, evening",
+      "profile": "camera-trap",
+      "cpu_s": 6.8697,
+      "paced_wall_s": 9.0339,
+      "process_cpu_pct": 76.04,
+      "captured": 225,
+      "analyzed": 45,
+      "p95_frame_to_result_ms": 111.2,
+      "alerts": []
+    }
+  ]
+}

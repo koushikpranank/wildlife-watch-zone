@@ -1,0 +1,3106 @@
+{
+  "audit-baseline": {
+    "video": "Animals_(20220522-FPAC-KLS-0005).webm",
+    "weights": "yolov8n.pt",
+    "profile": null,
+    "settings": {
+      "sample_fps": 5,
+      "image_size": 416,
+      "crop_mode": "off",
+      "crop_size": 416,
+      "max_crop_fps": 2,
+      "probe_seconds": 3,
+      "stale_seconds": 2,
+      "timeout_ms": 4000,
+      "reconnect_seconds": 2,
+      "cooldown_seconds": 10,
+      "alert_statuses": [
+        "WILDLIFE",
+        "WILDLIFE + PERSON",
+        "CAMERA OFFLINE",
+        "DEGRADED VIEW"
+      ],
+      "night_review_weights": null
+    },
+    "result": [
+      {
+        "time_s": 3.0,
+        "detail_pass": false,
+        "detections": [
+          {
+            "label": "cow",
+            "score": 0.7453804016113281,
+            "box": [
+              1131,
+              802,
+              1274,
+              955
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.735750138759613,
+            "box": [
+              1618,
+              807,
+              1700,
+              955
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7035701870918274,
+            "box": [
+              1478,
+              805,
+              1582,
+              956
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.660771906375885,
+            "box": [
+              155,
+              806,
+              271,
+              929
+            ]
+          }
+        ],
+        "targets": [
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.826,
+            "best_spatial_score": 0.661,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.763,
+            "best_spatial_score": 0.547,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.874,
+            "best_spatial_score": 0.531,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.797,
+            "best_spatial_score": 0.57,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.758,
+            "best_spatial_score": 0.535,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.71,
+            "best_spatial_score": 0.704,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.846,
+            "best_spatial_score": 0.736,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          }
+        ]
+      },
+      {
+        "time_s": 9.5,
+        "detail_pass": false,
+        "detections": [
+          {
+            "label": "cow",
+            "score": 0.7639607787132263,
+            "box": [
+              1372,
+              795,
+              1449,
+              956
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7385813593864441,
+            "box": [
+              128,
+              797,
+              247,
+              920
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7260167002677917,
+            "box": [
+              1590,
+              803,
+              1673,
+              954
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6938260197639465,
+            "box": [
+              1465,
+              801,
+              1568,
+              951
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6666428446769714,
+            "box": [
+              445,
+              802,
+              602,
+              949
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6660811901092529,
+            "box": [
+              1275,
+              810,
+              1357,
+              959
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6357888579368591,
+            "box": [
+              344,
+              808,
+              494,
+              941
+            ]
+          }
+        ],
+        "targets": [
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.854,
+            "best_spatial_score": 0.739,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.63,
+            "best_spatial_score": 0.636,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.678,
+            "best_spatial_score": 0.49,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.932,
+            "best_spatial_score": 0.666,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.722,
+            "best_spatial_score": 0.764,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.727,
+            "best_spatial_score": 0.694,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.87,
+            "best_spatial_score": 0.726,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.72,
+            "best_spatial_score": 0.591,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          }
+        ]
+      },
+      {
+        "time_s": 15.5,
+        "detail_pass": false,
+        "detections": [
+          {
+            "label": "cow",
+            "score": 0.7945336699485779,
+            "box": [
+              62,
+              781,
+              225,
+              905
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7361882328987122,
+            "box": [
+              1346,
+              787,
+              1434,
+              938
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7234262824058533,
+            "box": [
+              1446,
+              797,
+              1542,
+              939
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7208289504051208,
+            "box": [
+              1236,
+              797,
+              1336,
+              947
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6851980686187744,
+            "box": [
+              1570,
+              793,
+              1648,
+              945
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6505573391914368,
+            "box": [
+              255,
+              784,
+              346,
+              902
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6133155226707458,
+            "box": [
+              476,
+              790,
+              583,
+              931
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6051024794578552,
+            "box": [
+              608,
+              787,
+              756,
+              954
+            ]
+          }
+        ],
+        "targets": [
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.729,
+            "best_spatial_score": 0.795,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.72,
+            "best_spatial_score": 0.651,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.774,
+            "best_spatial_score": 0.613,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.68,
+            "best_spatial_score": 0.605,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.526,
+            "best_spatial_score": 0.461,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.879,
+            "best_spatial_score": 0.721,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.873,
+            "best_spatial_score": 0.736,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.815,
+            "best_spatial_score": 0.723,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.836,
+            "best_spatial_score": 0.685,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.721,
+            "best_spatial_score": 0.507,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          }
+        ]
+      }
+    ]
+  },
+  "audit-onnx-full-640": {
+    "video": "Animals_(20220522-FPAC-KLS-0005).webm",
+    "weights": "yolov8n.onnx",
+    "profile": "Low power",
+    "settings": {
+      "sample_fps": 3,
+      "image_size": 640,
+      "crop_mode": "adaptive",
+      "crop_size": 512,
+      "max_crop_fps": 1.5,
+      "probe_seconds": 3,
+      "stale_seconds": 2,
+      "timeout_ms": 4000,
+      "reconnect_seconds": 2,
+      "cooldown_seconds": 10,
+      "alert_statuses": [
+        "WILDLIFE",
+        "WILDLIFE + PERSON",
+        "CAMERA OFFLINE",
+        "DEGRADED VIEW"
+      ],
+      "preview_fps": 2,
+      "preview_width": 640,
+      "jpeg_quality": 76,
+      "decoder_threads": 2,
+      "overlay": "markers",
+      "night_review_weights": null
+    },
+    "result": [
+      {
+        "time_s": 3.0,
+        "detail_pass": false,
+        "detections": [
+          {
+            "label": "cow",
+            "score": 0.8522120714187622,
+            "box": [
+              147,
+              815,
+              265,
+              932
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.8198351860046387,
+            "box": [
+              1296,
+              810,
+              1381,
+              961
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7703412771224976,
+            "box": [
+              1611,
+              807,
+              1699,
+              956
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7605507969856262,
+            "box": [
+              1389,
+              797,
+              1478,
+              957
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7004619836807251,
+            "box": [
+              777,
+              812,
+              886,
+              973
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6762623190879822,
+            "box": [
+              692,
+              804,
+              795,
+              971
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6747486591339111,
+            "box": [
+              375,
+              813,
+              535,
+              949
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6440464854240417,
+            "box": [
+              528,
+              814,
+              604,
+              956
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.638809084892273,
+            "box": [
+              1483,
+              797,
+              1593,
+              954
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6261875629425049,
+            "box": [
+              300,
+              813,
+              370,
+              924
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6055261492729187,
+            "box": [
+              872,
+              793,
+              952,
+              977
+            ]
+          }
+        ],
+        "targets": [
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.925,
+            "best_spatial_score": 0.852,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.564,
+            "best_spatial_score": 0.675,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.855,
+            "best_spatial_score": 0.584,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.894,
+            "best_spatial_score": 0.676,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.739,
+            "best_spatial_score": 0.606,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.723,
+            "best_spatial_score": 0.452,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.749,
+            "best_spatial_score": 0.82,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.797,
+            "best_spatial_score": 0.761,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.807,
+            "best_spatial_score": 0.639,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.914,
+            "best_spatial_score": 0.77,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          }
+        ]
+      },
+      {
+        "time_s": 9.5,
+        "detail_pass": false,
+        "detections": [
+          {
+            "label": "cow",
+            "score": 0.8919159173965454,
+            "box": [
+              1370,
+              790,
+              1452,
+              954
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.8801316022872925,
+            "box": [
+              1275,
+              806,
+              1357,
+              960
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7729060649871826,
+            "box": [
+              1589,
+              803,
+              1674,
+              954
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7115203738212585,
+            "box": [
+              1463,
+              802,
+              1564,
+              949
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7093794345855713,
+            "box": [
+              157,
+              798,
+              247,
+              919
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7008315920829773,
+            "box": [
+              474,
+              804,
+              600,
+              949
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.679932713508606,
+            "box": [
+              345,
+              806,
+              471,
+              940
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.632439374923706,
+            "box": [
+              1121,
+              806,
+              1211,
+              950
+            ]
+          }
+        ],
+        "targets": [
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.654,
+            "best_spatial_score": 0.709,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.747,
+            "best_spatial_score": 0.68,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.672,
+            "best_spatial_score": 0.522,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.737,
+            "best_spatial_score": 0.565,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.875,
+            "best_spatial_score": 0.489,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.58,
+            "best_spatial_score": 0.547,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.915,
+            "best_spatial_score": 0.88,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.739,
+            "best_spatial_score": 0.892,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.699,
+            "best_spatial_score": 0.712,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.891,
+            "best_spatial_score": 0.773,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.741,
+            "best_spatial_score": 0.567,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          }
+        ]
+      },
+      {
+        "time_s": 15.5,
+        "detail_pass": false,
+        "detections": [
+          {
+            "label": "cow",
+            "score": 0.8287935256958008,
+            "box": [
+              1345,
+              785,
+              1429,
+              942
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.8243045806884766,
+            "box": [
+              1231,
+              797,
+              1341,
+              947
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.8146172761917114,
+            "box": [
+              478,
+              800,
+              583,
+              934
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7936748266220093,
+            "box": [
+              63,
+              788,
+              222,
+              907
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.761320948600769,
+            "box": [
+              1565,
+              793,
+              1650,
+              941
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7262231707572937,
+            "box": [
+              255,
+              788,
+              333,
+              898
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.717353880405426,
+            "box": [
+              1443,
+              794,
+              1534,
+              938
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7077006697654724,
+            "box": [
+              593,
+              790,
+              747,
+              958
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6475927829742432,
+            "box": [
+              1658,
+              794,
+              1726,
+              877
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6021351218223572,
+            "box": [
+              1135,
+              789,
+              1197,
+              938
+            ]
+          }
+        ],
+        "targets": [
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.757,
+            "best_spatial_score": 0.794,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.83,
+            "best_spatial_score": 0.726,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.75,
+            "best_spatial_score": 0.815,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.664,
+            "best_spatial_score": 0.708,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.858,
+            "best_spatial_score": 0.519,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.828,
+            "best_spatial_score": 0.6,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.669,
+            "best_spatial_score": 0.594,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.916,
+            "best_spatial_score": 0.824,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.935,
+            "best_spatial_score": 0.829,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.738,
+            "best_spatial_score": 0.717,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.932,
+            "best_spatial_score": 0.761,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.693,
+            "best_spatial_score": 0.648,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          }
+        ]
+      }
+    ]
+  },
+  "audit-onnx-low": {
+    "video": "Animals_(20220522-FPAC-KLS-0005).webm",
+    "weights": "yolov8n.onnx",
+    "profile": "Low power",
+    "settings": {
+      "sample_fps": 3,
+      "image_size": 416,
+      "crop_mode": "adaptive",
+      "crop_size": 512,
+      "max_crop_fps": 1.5,
+      "probe_seconds": 3,
+      "stale_seconds": 2,
+      "timeout_ms": 4000,
+      "reconnect_seconds": 2,
+      "cooldown_seconds": 10,
+      "alert_statuses": [
+        "WILDLIFE",
+        "WILDLIFE + PERSON",
+        "CAMERA OFFLINE",
+        "DEGRADED VIEW"
+      ],
+      "preview_fps": 2,
+      "preview_width": 640,
+      "jpeg_quality": 76,
+      "decoder_threads": 2,
+      "overlay": "markers",
+      "night_review_weights": null
+    },
+    "result": [
+      {
+        "time_s": 3.0,
+        "detail_pass": false,
+        "detections": [
+          {
+            "label": "cow",
+            "score": 0.7453802824020386,
+            "box": [
+              1131,
+              802,
+              1274,
+              955
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7357496023178101,
+            "box": [
+              1618,
+              807,
+              1700,
+              955
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7035701274871826,
+            "box": [
+              1478,
+              805,
+              1582,
+              956
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6607720255851746,
+            "box": [
+              155,
+              806,
+              271,
+              929
+            ]
+          }
+        ],
+        "targets": [
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.826,
+            "best_spatial_score": 0.661,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.763,
+            "best_spatial_score": 0.547,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.874,
+            "best_spatial_score": 0.531,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.797,
+            "best_spatial_score": 0.57,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.758,
+            "best_spatial_score": 0.535,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.71,
+            "best_spatial_score": 0.704,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.846,
+            "best_spatial_score": 0.736,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          }
+        ]
+      },
+      {
+        "time_s": 9.5,
+        "detail_pass": false,
+        "detections": [
+          {
+            "label": "cow",
+            "score": 0.7639599442481995,
+            "box": [
+              1372,
+              795,
+              1449,
+              956
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7385812401771545,
+            "box": [
+              128,
+              797,
+              247,
+              920
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7260162234306335,
+            "box": [
+              1590,
+              803,
+              1673,
+              954
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6938257813453674,
+            "box": [
+              1465,
+              801,
+              1568,
+              951
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6666440963745117,
+            "box": [
+              445,
+              802,
+              602,
+              949
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6660809516906738,
+            "box": [
+              1275,
+              810,
+              1357,
+              959
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6357895135879517,
+            "box": [
+              344,
+              808,
+              494,
+              941
+            ]
+          }
+        ],
+        "targets": [
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.854,
+            "best_spatial_score": 0.739,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.63,
+            "best_spatial_score": 0.636,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.678,
+            "best_spatial_score": 0.49,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.932,
+            "best_spatial_score": 0.666,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.722,
+            "best_spatial_score": 0.764,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.727,
+            "best_spatial_score": 0.694,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.87,
+            "best_spatial_score": 0.726,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.72,
+            "best_spatial_score": 0.591,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          }
+        ]
+      },
+      {
+        "time_s": 15.5,
+        "detail_pass": false,
+        "detections": [
+          {
+            "label": "cow",
+            "score": 0.7945338487625122,
+            "box": [
+              62,
+              781,
+              225,
+              905
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7361871004104614,
+            "box": [
+              1346,
+              787,
+              1434,
+              938
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7234266400337219,
+            "box": [
+              1446,
+              797,
+              1542,
+              939
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7208288908004761,
+            "box": [
+              1236,
+              797,
+              1336,
+              947
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6851978302001953,
+            "box": [
+              1570,
+              793,
+              1648,
+              945
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6505600810050964,
+            "box": [
+              255,
+              784,
+              346,
+              902
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6133136749267578,
+            "box": [
+              476,
+              790,
+              583,
+              931
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.605103075504303,
+            "box": [
+              608,
+              787,
+              756,
+              954
+            ]
+          }
+        ],
+        "targets": [
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.729,
+            "best_spatial_score": 0.795,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.72,
+            "best_spatial_score": 0.651,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.774,
+            "best_spatial_score": 0.613,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.68,
+            "best_spatial_score": 0.605,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.526,
+            "best_spatial_score": 0.461,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.879,
+            "best_spatial_score": 0.721,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.873,
+            "best_spatial_score": 0.736,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.815,
+            "best_spatial_score": 0.723,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.836,
+            "best_spatial_score": 0.685,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.721,
+            "best_spatial_score": 0.507,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          }
+        ]
+      }
+    ]
+  },
+  "audit-onnx-marked": {
+    "video": "Animals_(20220522-FPAC-KLS-0005).webm",
+    "weights": "yolov8n.onnx",
+    "profile": "Low power",
+    "settings": {
+      "sample_fps": 3,
+      "image_size": 416,
+      "crop_mode": "fixed",
+      "crop_size": 512,
+      "max_crop_fps": 1.5,
+      "probe_seconds": 3,
+      "stale_seconds": 2,
+      "timeout_ms": 4000,
+      "reconnect_seconds": 2,
+      "cooldown_seconds": 10,
+      "alert_statuses": [
+        "WILDLIFE",
+        "WILDLIFE + PERSON",
+        "CAMERA OFFLINE",
+        "DEGRADED VIEW"
+      ],
+      "preview_fps": 2,
+      "preview_width": 640,
+      "jpeg_quality": 76,
+      "decoder_threads": 2,
+      "overlay": "markers",
+      "night_review_weights": null,
+      "detail_zone": {
+        "left": 0.0,
+        "top": 0.67,
+        "right": 1.0,
+        "bottom": 0.96
+      },
+      "detail_tiles": 2
+    },
+    "result": [
+      {
+        "time_s": 3.0,
+        "detail_pass": true,
+        "detections": [
+          {
+            "label": "cow",
+            "score": 0.8282743692398071,
+            "box": [
+              149,
+              808,
+              272,
+              930
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7786943912506104,
+            "box": [
+              875,
+              802,
+              951,
+              978
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7453802824020386,
+            "box": [
+              1131,
+              802,
+              1274,
+              955
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7357496023178101,
+            "box": [
+              1618,
+              807,
+              1700,
+              955
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7035701274871826,
+            "box": [
+              1478,
+              805,
+              1582,
+              956
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6976481080055237,
+            "box": [
+              523,
+              812,
+              610,
+              959
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6834675669670105,
+            "box": [
+              298,
+              819,
+              366,
+              922
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6727011203765869,
+            "box": [
+              693,
+              801,
+              803,
+              976
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6608453392982483,
+            "box": [
+              781,
+              813,
+              889,
+              974
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6554154753684998,
+            "box": [
+              374,
+              813,
+              485,
+              948
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6495010852813721,
+            "box": [
+              598,
+              809,
+              687,
+              960
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6429466605186462,
+            "box": [
+              1076,
+              808,
+              1147,
+              954
+            ]
+          }
+        ],
+        "targets": [
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.867,
+            "best_spatial_score": 0.828,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.819,
+            "best_spatial_score": 0.655,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.884,
+            "best_spatial_score": 0.65,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.86,
+            "best_spatial_score": 0.673,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.744,
+            "best_spatial_score": 0.779,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.76,
+            "best_spatial_score": 0.557,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.797,
+            "best_spatial_score": 0.57,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.758,
+            "best_spatial_score": 0.535,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.71,
+            "best_spatial_score": 0.704,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.846,
+            "best_spatial_score": 0.736,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          }
+        ]
+      },
+      {
+        "time_s": 9.5,
+        "detail_pass": true,
+        "detections": [
+          {
+            "label": "cow",
+            "score": 0.9116477370262146,
+            "box": [
+              1370,
+              794,
+              1452,
+              954
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.8623946905136108,
+            "box": [
+              1120,
+              806,
+              1212,
+              953
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.839638352394104,
+            "box": [
+              1463,
+              797,
+              1579,
+              954
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.8357917666435242,
+            "box": [
+              1272,
+              808,
+              1357,
+              961
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7900775671005249,
+            "box": [
+              1679,
+              807,
+              1765,
+              888
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.780049204826355,
+            "box": [
+              1202,
+              789,
+              1263,
+              897
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7613883018493652,
+            "box": [
+              1586,
+              810,
+              1669,
+              955
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7385812401771545,
+            "box": [
+              128,
+              797,
+              247,
+              920
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.717194676399231,
+            "box": [
+              1040,
+              810,
+              1121,
+              951
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6666440963745117,
+            "box": [
+              445,
+              802,
+              602,
+              949
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6357895135879517,
+            "box": [
+              344,
+              808,
+              494,
+              941
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6120200753211975,
+            "box": [
+              973,
+              790,
+              1049,
+              978
+            ]
+          }
+        ],
+        "targets": [
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.854,
+            "best_spatial_score": 0.739,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.63,
+            "best_spatial_score": 0.636,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.678,
+            "best_spatial_score": 0.49,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.935,
+            "best_spatial_score": 0.575,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.606,
+            "best_spatial_score": 0.612,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.922,
+            "best_spatial_score": 0.836,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.754,
+            "best_spatial_score": 0.912,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.847,
+            "best_spatial_score": 0.84,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.846,
+            "best_spatial_score": 0.761,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.7,
+            "best_spatial_score": 0.79,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          }
+        ]
+      },
+      {
+        "time_s": 15.5,
+        "detail_pass": true,
+        "detections": [
+          {
+            "label": "cow",
+            "score": 0.7945338487625122,
+            "box": [
+              62,
+              781,
+              225,
+              905
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7361871004104614,
+            "box": [
+              1346,
+              787,
+              1434,
+              938
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7340058088302612,
+            "box": [
+              472,
+              794,
+              581,
+              933
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7337052822113037,
+            "box": [
+              610,
+              791,
+              752,
+              956
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7234266400337219,
+            "box": [
+              1446,
+              797,
+              1542,
+              939
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7208288908004761,
+            "box": [
+              1236,
+              797,
+              1336,
+              947
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7089516520500183,
+            "box": [
+              253,
+              785,
+              335,
+              899
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6851978302001953,
+            "box": [
+              1570,
+              793,
+              1648,
+              945
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.666676938533783,
+            "box": [
+              1048,
+              783,
+              1143,
+              980
+            ]
+          }
+        ],
+        "targets": [
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.729,
+            "best_spatial_score": 0.795,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.808,
+            "best_spatial_score": 0.709,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.725,
+            "best_spatial_score": 0.734,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.733,
+            "best_spatial_score": 0.734,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.683,
+            "best_spatial_score": 0.467,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.868,
+            "best_spatial_score": 0.562,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.862,
+            "best_spatial_score": 0.581,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.804,
+            "best_spatial_score": 0.667,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.879,
+            "best_spatial_score": 0.721,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.873,
+            "best_spatial_score": 0.736,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.815,
+            "best_spatial_score": 0.723,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.836,
+            "best_spatial_score": 0.685,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.721,
+            "best_spatial_score": 0.507,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          }
+        ]
+      }
+    ]
+  },
+  "audit-onnx-strip": {
+    "video": "Animals_(20220522-FPAC-KLS-0005).webm",
+    "weights": "yolov8n.onnx",
+    "profile": "Low power",
+    "settings": {
+      "sample_fps": 3,
+      "image_size": 416,
+      "crop_mode": "fixed",
+      "crop_size": 512,
+      "max_crop_fps": 1.5,
+      "probe_seconds": 3,
+      "stale_seconds": 2,
+      "timeout_ms": 4000,
+      "reconnect_seconds": 2,
+      "cooldown_seconds": 10,
+      "alert_statuses": [
+        "WILDLIFE",
+        "WILDLIFE + PERSON",
+        "CAMERA OFFLINE",
+        "DEGRADED VIEW"
+      ],
+      "preview_fps": 2,
+      "preview_width": 640,
+      "jpeg_quality": 76,
+      "decoder_threads": 2,
+      "overlay": "markers",
+      "night_review_weights": null,
+      "detail_zone": {
+        "left": 0.0,
+        "top": 0.67,
+        "right": 1.0,
+        "bottom": 0.96
+      },
+      "detail_tiles": 1
+    },
+    "result": [
+      {
+        "time_s": 3.0,
+        "detail_pass": true,
+        "detections": [
+          {
+            "label": "cow",
+            "score": 0.7584389448165894,
+            "box": [
+              1613,
+              808,
+              1700,
+              955
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7497414350509644,
+            "box": [
+              153,
+              808,
+              268,
+              931
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7453802824020386,
+            "box": [
+              1131,
+              802,
+              1274,
+              955
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7373127937316895,
+            "box": [
+              1294,
+              814,
+              1380,
+              963
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7304680943489075,
+            "box": [
+              1385,
+              797,
+              1475,
+              958
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7035701274871826,
+            "box": [
+              1478,
+              805,
+              1582,
+              956
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6596653461456299,
+            "box": [
+              302,
+              806,
+              365,
+              920
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6424949169158936,
+            "box": [
+              969,
+              797,
+              1083,
+              980
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.600302517414093,
+            "box": [
+              370,
+              810,
+              535,
+              954
+            ]
+          }
+        ],
+        "targets": [
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.861,
+            "best_spatial_score": 0.75,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.581,
+            "best_spatial_score": 0.6,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.843,
+            "best_spatial_score": 0.538,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.776,
+            "best_spatial_score": 0.642,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.803,
+            "best_spatial_score": 0.737,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.795,
+            "best_spatial_score": 0.73,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.71,
+            "best_spatial_score": 0.704,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.903,
+            "best_spatial_score": 0.758,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          }
+        ]
+      },
+      {
+        "time_s": 9.5,
+        "detail_pass": true,
+        "detections": [
+          {
+            "label": "cow",
+            "score": 0.8560978174209595,
+            "box": [
+              1460,
+              797,
+              1579,
+              951
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.786124587059021,
+            "box": [
+              1368,
+              793,
+              1454,
+              954
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7385812401771545,
+            "box": [
+              128,
+              797,
+              247,
+              920
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7343437671661377,
+            "box": [
+              1585,
+              801,
+              1677,
+              956
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.724429190158844,
+            "box": [
+              1273,
+              805,
+              1358,
+              958
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7228924036026001,
+            "box": [
+              343,
+              804,
+              472,
+              944
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.680897057056427,
+            "box": [
+              979,
+              799,
+              1117,
+              964
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6666440963745117,
+            "box": [
+              445,
+              802,
+              602,
+              949
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.615066409111023,
+            "box": [
+              283,
+              795,
+              400,
+              909
+            ]
+          }
+        ],
+        "targets": [
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.854,
+            "best_spatial_score": 0.739,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.73,
+            "best_spatial_score": 0.723,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.694,
+            "best_spatial_score": 0.574,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.862,
+            "best_spatial_score": 0.465,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.632,
+            "best_spatial_score": 0.681,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.908,
+            "best_spatial_score": 0.724,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.785,
+            "best_spatial_score": 0.786,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.826,
+            "best_spatial_score": 0.856,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.924,
+            "best_spatial_score": 0.734,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.72,
+            "best_spatial_score": 0.591,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          }
+        ]
+      },
+      {
+        "time_s": 15.5,
+        "detail_pass": true,
+        "detections": [
+          {
+            "label": "cow",
+            "score": 0.8058663606643677,
+            "box": [
+              1346,
+              783,
+              1430,
+              939
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7945338487625122,
+            "box": [
+              62,
+              781,
+              225,
+              905
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7234266400337219,
+            "box": [
+              1446,
+              797,
+              1542,
+              939
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.7208288908004761,
+            "box": [
+              1236,
+              797,
+              1336,
+              947
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.705860435962677,
+            "box": [
+              1568,
+              794,
+              1653,
+              945
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6726197004318237,
+            "box": [
+              479,
+              797,
+              583,
+              934
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.6546571850776672,
+            "box": [
+              258,
+              785,
+              342,
+              898
+            ]
+          },
+          {
+            "label": "cow",
+            "score": 0.605103075504303,
+            "box": [
+              608,
+              787,
+              756,
+              954
+            ]
+          }
+        ],
+        "targets": [
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.729,
+            "best_spatial_score": 0.795,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.759,
+            "best_spatial_score": 0.655,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.652,
+            "best_spatial_score": 0.48,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.771,
+            "best_spatial_score": 0.673,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.68,
+            "best_spatial_score": 0.605,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.863,
+            "best_spatial_score": 0.554,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.838,
+            "best_spatial_score": 0.566,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "",
+            "best_spatial_iou": 0,
+            "best_spatial_score": 0,
+            "correct_label_at_detection_threshold": false,
+            "correct_label_at_confirmation_threshold": false
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.879,
+            "best_spatial_score": 0.721,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.906,
+            "best_spatial_score": 0.806,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.815,
+            "best_spatial_score": 0.723,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.883,
+            "best_spatial_score": 0.706,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": true
+          },
+          {
+            "target": "cow",
+            "best_spatial_label": "cow",
+            "best_spatial_iou": 0.721,
+            "best_spatial_score": 0.507,
+            "correct_label_at_detection_threshold": true,
+            "correct_label_at_confirmation_threshold": false
+          }
+        ]
+      }
+    ]
+  }
+}

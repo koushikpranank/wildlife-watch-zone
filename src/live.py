@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import csv
-from collections import deque
+from collections import Counter, deque
 from copy import deepcopy
 from datetime import datetime, timezone
+from functools import partial
 from pathlib import Path
 from threading import Event, Lock, Thread
 from time import monotonic
@@ -13,11 +14,12 @@ from uuid import uuid4
 
 import cv2
 import numpy as np
+import psutil
 
 from .annotate import draw
 from .config import resolve
 from .confirm import TemporalConfirmer
-from .detector import Detector
+from .detector import build_detector
 from .live_capture import LatestFrameCapture, open_capture
 from .live_detector import ZoneDetector
 from .pipeline import inspect_frame
@@ -33,15 +35,19 @@ ALERT_FIELDS = (
 
 
 class LiveSession:
-    def __init__(self, source, cfg, *, opener=open_capture, detector_factory=Detector, cleanup=None):
+    def __init__(self, source, cfg, *, opener=open_capture, detector_factory=build_detector, cleanup=None):
         self.source = source
         self.cfg = deepcopy(cfg)
         self.cfg["detector"]["device"] = "cpu"
         self.settings = self.cfg["live"]
         self.zone = WatchZone(**self.cfg.get("watch_zone", {}))
+        detail = self.settings.get("detail_zone")
+        self.detail_zone = WatchZone(**detail) if detail else None
         self._validate_settings()
         self.detector_factory = detector_factory
         self.cleanup = cleanup
+        if opener is open_capture:
+            opener = partial(open_capture, decoder_threads=self.settings.get("decoder_threads"))
         self.reader = LatestFrameCapture(
             source, timeout_ms=self.settings["timeout_ms"],
             reconnect_seconds=self.settings["reconnect_seconds"], opener=opener,
@@ -56,6 +62,10 @@ class LiveSession:
         self.frame_count = 0
         self.skipped = 0
         self.last_result = {}
+        self.error = ""
+        self.last_review = None
+        self.resource_use = {}
+        self.process = psutil.Process()
         self.state = "STARTING"
         self.thread = Thread(target=self._run, name="watch-zone-analysis", daemon=True)
 
@@ -72,6 +82,11 @@ class LiveSession:
                 raise ValueError("Live image sizes must be positive multiples of 32.")
         if settings["cooldown_seconds"] < 0 or set(settings["alert_statuses"]) - set(ALERT_TYPES):
             raise ValueError("Invalid live alert rules.")
+        if (not 320 <= settings.get("preview_width", 960) <= 1920
+                or settings.get("preview_fps", settings["sample_fps"]) <= 0
+                or settings.get("detail_tiles", 1) not in (1, 2)
+                or settings.get("overlay", "boxes") not in {"boxes", "markers"}):
+            raise ValueError("Invalid live preview or detail settings.")
 
     def start(self):
         self.thread.start()
@@ -103,6 +118,8 @@ class LiveSession:
                 if last_frame is not None and live else None,
                 "alert_count": self.alert_count, "alerts": list(self.recent_alerts),
                 "last_result": dict(self.last_result),
+                "resource_use": dict(self.resource_use), "last_review": self.last_review,
+                "error": self.error,
             }
 
     def _alert(self, status, reason, frame=None, jpeg=None):
@@ -139,12 +156,23 @@ class LiveSession:
             self.alert_count += 1
             self.recent_alerts.appendleft(row)
 
-    def _jpeg(self, frame, detections, status):
-        image = draw(frame, detections, self.zone, status)
-        if image.shape[1] > 960:
-            image = cv2.resize(image, (960, round(image.shape[0] * 960 / image.shape[1])),
+    def _jpeg(self, frame, detections, status, *, review=(), evidence=False):
+        overlay = "boxes" if evidence else self.settings.get("overlay", "boxes")
+        if overlay == "markers":
+            confidence = self.cfg["decision"]["accept_confidence"]
+            detections = [item for item in detections if item["confidence"] >= confidence]
+        height, width = frame.shape[:2]
+        limit = self.settings.get("preview_width", 960)
+        if max(height, width) > limit:
+            scale = limit / max(height, width)
+            frame = cv2.resize(frame, (max(1, round(width * scale)), max(1, round(height * scale))),
                                interpolation=cv2.INTER_AREA)
-        ok, encoded = cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, 83])
+            detections, review = (
+                [{**item, "box": tuple(round(value * scale) for value in item["box"])} for item in group]
+                for group in (detections, review)
+            )
+        image = draw(frame, detections, self.zone, status, detail_zone=self.detail_zone, overlay=overlay, review=review)
+        ok, encoded = cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, self.settings.get("jpeg_quality", 83)])
         return encoded.tobytes() if ok else None
 
     def _analyze(self, detector, confirmer):
@@ -154,6 +182,11 @@ class LiveSession:
         offline = False
         bad_frames = 0
         next_time = 0.0
+        next_preview = 0.0
+        last_resource = 0.0
+        preview = preview_time = preview_counts = None
+        alert_statuses = set(self.settings["alert_statuses"])
+        self.process.cpu_percent()
         while not self.stop_flag.is_set():
             state, frame, _, _ = self.reader.wait_after(processed_sequence, 0.15)
             now = monotonic()
@@ -189,6 +222,9 @@ class LiveSession:
                 confirmer.reset()
                 previous_status = None
                 bad_frames = 0
+                next_preview = 0.0
+                with self.lock:
+                    self.last_review = None
             next_time = now + 1 / self.settings["sample_fps"]
             skipped = frame.sequence - processed_sequence - 1
             processed_sequence = frame.sequence
@@ -202,22 +238,42 @@ class LiveSession:
                 continue
             previous_bad_frames = bad_frames
             bad_frames = bad_frames + 1 if detector.quality.degraded else 0
-            jpeg = self._jpeg(frame.image, detections, status)
-            if status != previous_status:
-                self._alert(status, reason, frame, jpeg)
-            if bad_frames >= 3 > previous_bad_frames:
-                self._alert(DEGRADED, "Watch zone is very dark or has little visible contrast", frame, jpeg)
+            if now >= next_preview or detector.review_candidates:
+                preview = self._jpeg(frame.image, detections, status, review=detector.review_candidates)
+                preview_time = frame.source_seconds
+                preview_counts = dict(Counter(item["cls"] for item in detections
+                                              if item["in_zone"] and item["confidence"] >= confirmer.tc))
+                next_preview = now + 1 / self.settings.get("preview_fps", self.settings["sample_fps"])
+            alerts = []
+            if status != previous_status and status in alert_statuses:
+                alerts.append((status, reason))
+            if bad_frames >= 3 > previous_bad_frames and DEGRADED in alert_statuses:
+                alerts.append((DEGRADED, "Watch zone is very dark or has little visible contrast"))
+            if alerts:
+                evidence = self._jpeg(frame.image, detections, status, evidence=True)
+                for alert_status, message in alerts:
+                    self._alert(alert_status, message, frame, evidence)
             previous_status = status
+            if now - last_resource >= 1:
+                resource = {"process_cpu_pct": self.process.cpu_percent(),
+                            "rss_mib": round(self.process.memory_info().rss / (1024 ** 2))}
+                with self.lock:
+                    self.resource_use = resource
+                last_resource = now
             with self.lock:
                 self.state = state
                 self.frame_count += 1
                 self.recent_results.append(monotonic())
                 self.skipped += skipped
+                if detector.review_candidates:
+                    self.last_review = {"count": len(detector.review_candidates), "source_seconds": frame.source_seconds,
+                                        "received": now}
                 self.last_result = {
-                    "jpeg": jpeg, "status": status, "reason": reason,
+                    "jpeg": preview, "preview_source_seconds": preview_time, "preview_counts": preview_counts,
+                    "status": status, "reason": reason,
                     "degraded": bad_frames >= 3, "source_seconds": frame.source_seconds,
                     "frame_to_result_ms": round((monotonic() - frame.received) * 1000, 1),
-                    "crop_passes": detector.crop_count,
+                    "crop_passes": detector.crop_count, "review_passes": detector.review_passes,
                 }
         return "STOPPED"
 
@@ -229,18 +285,30 @@ class LiveSession:
             decision = self.cfg["decision"]
             confirmer = TemporalConfirmer(decision["confirm_frames"], decision["buffer_frames"],
                                           decision["accept_confidence"])
-            detector = ZoneDetector(base, self.zone, self.settings, self.settings["sample_fps"])
+            review_detector = None
+            if weights := self.settings.get("night_review_weights"):
+                self.settings["review_confidence"] = decision["accept_confidence"]
+                review_config = deepcopy(self.cfg)
+                review_config["detector"].update(weights=weights, confidence=0.30)
+                review_detector = build_detector(review_config, image_size=640)
+                review_detector.detect(np.zeros((320, 320, 3), dtype=np.uint8))
+            detector = ZoneDetector(base, self.zone, self.settings, self.settings["sample_fps"],
+                                    detail_zone=self.detail_zone, review_detector=review_detector)
             if self.stop_flag.is_set():
                 final_state = "STOPPED"
             else:
                 self.reader.start()
                 final_state = self._analyze(detector, confirmer)
-        except (OSError, RuntimeError, ValueError, ImportError, cv2.error):
+        except (OSError, RuntimeError, ValueError, ImportError, cv2.error) as exc:
+            # Do not put capture URLs or library errors containing credentials in the dashboard.
+            with self.lock:
+                self.error = type(exc).__name__
             final_state = "STOPPED" if self.stop_flag.is_set() else "ERROR"
         finally:
             self.reader.stop()
             if self.reader.thread.ident is not None:
                 self.reader.thread.join()
+            self.reader.release_frame()
             if self.cleanup is not None:
                 self.cleanup()
             self._set_state(final_state)

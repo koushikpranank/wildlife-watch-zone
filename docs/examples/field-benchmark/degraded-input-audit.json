@@ -1,0 +1,367 @@
+{
+  "run": {
+    "system": "macOS-27.2.1-arm64-arm-64bit",
+    "threads": 2,
+    "torch_threads": 8,
+    "opencv_threads": 12,
+    "versions": {
+      "torch": "2.13.0",
+      "ultralytics": "8.4.231",
+      "opencv": "4.13.0"
+    },
+    "profiles": {
+      "baseline": {}
+    },
+    "clip_sha256": {
+      "day-cattle": "94d6e8f9f8dd8104d3c677172c503ca3c6b77ffa402476c0fd03732ecdb2c4b4",
+      "day-zebra": "a309f2764ad10919c0cd2c4870cd68beedb38fe411232544f6f5dca3ce648ec8",
+      "ir-bear-peru": "be85a2a858a841a5790cf57ba3b7879fadad7b1900982446f59eaee055a78dd7"
+    }
+  },
+  "rows": [
+    {
+      "clip": "day-cattle",
+      "condition": "day RGB",
+      "profile": "baseline",
+      "time_s": 1,
+      "expected": "cattle herd; no visible wildlife",
+      "confirming_labels": [
+        "cow",
+        "cow",
+        "cow"
+      ],
+      "mapped_confirming_labels": [],
+      "raw_labels": [
+        "cow:0.73",
+        "cow:0.62",
+        "cow:0.61",
+        "cow:0.56",
+        "cow:0.51",
+        "cow:0.50"
+      ],
+      "targets": []
+    },
+    {
+      "clip": "day-cattle",
+      "condition": "day RGB",
+      "profile": "baseline",
+      "time_s": 3,
+      "expected": "cattle herd; no visible wildlife",
+      "confirming_labels": [
+        "cow",
+        "cow"
+      ],
+      "mapped_confirming_labels": [],
+      "raw_labels": [
+        "cow:0.72",
+        "cow:0.67",
+        "cow:0.58",
+        "cow:0.56",
+        "cow:0.53"
+      ],
+      "targets": []
+    },
+    {
+      "clip": "day-cattle",
+      "condition": "day RGB",
+      "profile": "baseline",
+      "time_s": 5,
+      "expected": "cattle herd; no visible wildlife",
+      "confirming_labels": [
+        "cow",
+        "cow",
+        "cow"
+      ],
+      "mapped_confirming_labels": [],
+      "raw_labels": [
+        "cow:0.75",
+        "cow:0.73",
+        "cow:0.67",
+        "cow:0.56",
+        "cow:0.46",
+        "cow:0.46"
+      ],
+      "targets": []
+    },
+    {
+      "clip": "day-cattle",
+      "condition": "day RGB",
+      "profile": "baseline",
+      "time_s": 7,
+      "expected": "cattle herd; no visible wildlife",
+      "confirming_labels": [
+        "cow",
+        "cow"
+      ],
+      "mapped_confirming_labels": [],
+      "raw_labels": [
+        "cow:0.70",
+        "cow:0.68",
+        "cow:0.59",
+        "cow:0.56",
+        "cow:0.51",
+        "cow:0.49"
+      ],
+      "targets": []
+    },
+    {
+      "clip": "day-zebra",
+      "condition": "day RGB",
+      "profile": "baseline",
+      "time_s": 1,
+      "expected": "two visible zebras",
+      "confirming_labels": [
+        "zebra",
+        "zebra"
+      ],
+      "mapped_confirming_labels": [
+        "zebra",
+        "zebra"
+      ],
+      "raw_labels": [
+        "zebra:0.76",
+        "zebra:0.67"
+      ],
+      "targets": [
+        {
+          "target": "zebra",
+          "best_spatial_label": "zebra",
+          "best_spatial_iou": 0.832,
+          "best_spatial_score": 0.758,
+          "correct_label_at_detection_threshold": true,
+          "correct_label_at_confirmation_threshold": true
+        },
+        {
+          "target": "zebra",
+          "best_spatial_label": "zebra",
+          "best_spatial_iou": 0.798,
+          "best_spatial_score": 0.67,
+          "correct_label_at_detection_threshold": true,
+          "correct_label_at_confirmation_threshold": true
+        }
+      ]
+    },
+    {
+      "clip": "day-zebra",
+      "condition": "day RGB",
+      "profile": "baseline",
+      "time_s": 3,
+      "expected": "two visible zebras",
+      "confirming_labels": [
+        "zebra"
+      ],
+      "mapped_confirming_labels": [
+        "zebra"
+      ],
+      "raw_labels": [
+        "zebra:0.63",
+        "zebra:0.51"
+      ],
+      "targets": [
+        {
+          "target": "zebra",
+          "best_spatial_label": "zebra",
+          "best_spatial_iou": 0.861,
+          "best_spatial_score": 0.634,
+          "correct_label_at_detection_threshold": true,
+          "correct_label_at_confirmation_threshold": true
+        },
+        {
+          "target": "zebra",
+          "best_spatial_label": "zebra",
+          "best_spatial_iou": 0.851,
+          "best_spatial_score": 0.507,
+          "correct_label_at_detection_threshold": true,
+          "correct_label_at_confirmation_threshold": false
+        }
+      ]
+    },
+    {
+      "clip": "day-zebra",
+      "condition": "day RGB",
+      "profile": "baseline",
+      "time_s": 5,
+      "expected": "two visible zebras",
+      "confirming_labels": [
+        "zebra",
+        "zebra"
+      ],
+      "mapped_confirming_labels": [
+        "zebra",
+        "zebra"
+      ],
+      "raw_labels": [
+        "zebra:0.76",
+        "zebra:0.71"
+      ],
+      "targets": [
+        {
+          "target": "zebra",
+          "best_spatial_label": "zebra",
+          "best_spatial_iou": 0.938,
+          "best_spatial_score": 0.756,
+          "correct_label_at_detection_threshold": true,
+          "correct_label_at_confirmation_threshold": true
+        },
+        {
+          "target": "zebra",
+          "best_spatial_label": "zebra",
+          "best_spatial_iou": 0.782,
+          "best_spatial_score": 0.711,
+          "correct_label_at_detection_threshold": true,
+          "correct_label_at_confirmation_threshold": true
+        }
+      ]
+    },
+    {
+      "clip": "day-zebra",
+      "condition": "day RGB",
+      "profile": "baseline",
+      "time_s": 7,
+      "expected": "two visible zebras",
+      "confirming_labels": [
+        "zebra",
+        "zebra"
+      ],
+      "mapped_confirming_labels": [
+        "zebra",
+        "zebra"
+      ],
+      "raw_labels": [
+        "zebra:0.75",
+        "zebra:0.68"
+      ],
+      "targets": [
+        {
+          "target": "zebra",
+          "best_spatial_label": "zebra",
+          "best_spatial_iou": 0.854,
+          "best_spatial_score": 0.753,
+          "correct_label_at_detection_threshold": true,
+          "correct_label_at_confirmation_threshold": true
+        },
+        {
+          "target": "zebra",
+          "best_spatial_label": "zebra",
+          "best_spatial_iou": 0.841,
+          "best_spatial_score": 0.677,
+          "correct_label_at_detection_threshold": true,
+          "correct_label_at_confirmation_threshold": true
+        }
+      ]
+    },
+    {
+      "clip": "ir-bear-peru",
+      "condition": "low-light IR, evening",
+      "profile": "baseline",
+      "time_s": 1,
+      "expected": "bear fills view; close-up excluded from box scoring",
+      "confirming_labels": [],
+      "mapped_confirming_labels": [],
+      "raw_labels": [],
+      "targets": []
+    },
+    {
+      "clip": "ir-bear-peru",
+      "condition": "low-light IR, evening",
+      "profile": "baseline",
+      "time_s": 2.5,
+      "expected": "visible bear",
+      "confirming_labels": [],
+      "mapped_confirming_labels": [],
+      "raw_labels": [],
+      "targets": [
+        {
+          "target": "bear",
+          "best_spatial_label": "",
+          "best_spatial_iou": 0,
+          "best_spatial_score": 0,
+          "correct_label_at_detection_threshold": false,
+          "correct_label_at_confirmation_threshold": false
+        }
+      ]
+    },
+    {
+      "clip": "ir-bear-peru",
+      "condition": "low-light IR, evening",
+      "profile": "baseline",
+      "time_s": 3.5,
+      "expected": "visible bear",
+      "confirming_labels": [],
+      "mapped_confirming_labels": [],
+      "raw_labels": [],
+      "targets": [
+        {
+          "target": "bear",
+          "best_spatial_label": "",
+          "best_spatial_iou": 0,
+          "best_spatial_score": 0,
+          "correct_label_at_detection_threshold": false,
+          "correct_label_at_confirmation_threshold": false
+        }
+      ]
+    },
+    {
+      "clip": "ir-bear-peru",
+      "condition": "low-light IR, evening",
+      "profile": "baseline",
+      "time_s": 4,
+      "expected": "visible bear",
+      "confirming_labels": [],
+      "mapped_confirming_labels": [],
+      "raw_labels": [],
+      "targets": [
+        {
+          "target": "bear",
+          "best_spatial_label": "",
+          "best_spatial_iou": 0,
+          "best_spatial_score": 0,
+          "correct_label_at_detection_threshold": false,
+          "correct_label_at_confirmation_threshold": false
+        }
+      ]
+    },
+    {
+      "clip": "ir-bear-peru",
+      "condition": "low-light IR, evening",
+      "profile": "baseline",
+      "time_s": 4.5,
+      "expected": "partially obscured bear",
+      "confirming_labels": [],
+      "mapped_confirming_labels": [],
+      "raw_labels": [],
+      "targets": [
+        {
+          "target": "bear",
+          "best_spatial_label": "",
+          "best_spatial_iou": 0,
+          "best_spatial_score": 0,
+          "correct_label_at_detection_threshold": false,
+          "correct_label_at_confirmation_threshold": false
+        }
+      ]
+    },
+    {
+      "clip": "ir-bear-peru",
+      "condition": "low-light IR, evening",
+      "profile": "baseline",
+      "time_s": 7,
+      "expected": "no visible animal at sampled time",
+      "confirming_labels": [],
+      "mapped_confirming_labels": [],
+      "raw_labels": [],
+      "targets": []
+    },
+    {
+      "clip": "ir-bear-peru",
+      "condition": "low-light IR, evening",
+      "profile": "baseline",
+      "time_s": 8,
+      "expected": "no visible animal at sampled time",
+      "confirming_labels": [],
+      "mapped_confirming_labels": [],
+      "raw_labels": [],
+      "targets": []
+    }
+  ]
+}

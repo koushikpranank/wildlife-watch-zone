@@ -13,6 +13,7 @@ STATUS_COLORS = {
     PERSON_PRESENT: (150, 98, 36),
 }
 ZONE_COLOR = (230, 195, 14)
+DETAIL_COLOR = (245, 145, 214)
 
 
 def draw_zone(frame, zone):
@@ -23,17 +24,26 @@ def draw_zone(frame, zone):
     return output
 
 
-def draw(frame, detections, zone, status, extra=""):
+def draw(frame, detections, zone, status, extra="", *, detail_zone=None, overlay="boxes", review=()):
     output = draw_zone(frame, zone)
     h, w = output.shape[:2]
     scale = max(0.35, min(w, h) / 900.0)
     font = cv2.FONT_HERSHEY_SIMPLEX
     thickness = max(1, round(2 * scale))
+    if detail_zone is not None:
+        corners = detail_zone.pixel_bounds(w, h)
+        cv2.rectangle(output, *corners, DETAIL_COLOR, max(1, thickness))
     for det in detections:
         if det["cls"] == UNKNOWN:
             continue
         x1, y1, x2, y2 = det["box"]
         color = COLORS[det["cls"]]
+        if overlay == "markers":
+            point = ((x1 + x2) // 2, min(h - 1, y2))
+            radius = max(3, round(7 * scale))
+            cv2.circle(output, point, radius + 1, (20, 24, 22), -1)
+            cv2.circle(output, point, radius, color, -1)
+            continue
         cv2.rectangle(output, (x1, y1), (x2, y2), color, max(1, round(3 * scale)))
         if det["in_zone"]:
             cv2.circle(output, ((x1 + x2) // 2, min(h - 1, y2)), max(2, round(4 * scale)), ZONE_COLOR, -1)
@@ -43,6 +53,13 @@ def draw(frame, detections, zone, status, extra=""):
         x = max(0, min(w - tw - 8, x1))
         cv2.rectangle(output, (x, y - th - 4), (x + tw + 8, y), color, -1)
         cv2.putText(output, text, (x + 4, y - 2), font, 0.55 * scale, (255, 255, 255), thickness, cv2.LINE_AA)
+
+    for item in review:
+        x1, y1, x2, y2 = item["box"]
+        cv2.circle(output, ((x1 + x2) // 2, min(h - 1, y2)), max(5, round(10 * scale)),
+                   DETAIL_COLOR, 2)
+    if overlay == "markers":
+        return output
 
     band_h = max(24, round(42 * scale))
     footer_y = max(0, h - band_h)

@@ -40,19 +40,23 @@ available, the dashboard can analyze locally stored media offline.
 
 ### Live setup
 
-1. Open the **Live** tab. Select **Webcam** and index `0`, or select **CCTV (RTSP)**
+1. Open **Monitor**. Select **Webcam** and index `0`, or select **CCTV (RTSP)**
    and enter the stream supplied by your camera or recorder. H.264 RTSP is the
    first CCTV target. A webcam connected to your computer is available when the
    Streamlit server runs on that computer and has permission to use it.
-2. Set the watch zone in the sidebar. Choose event types, analysis rate, and crop
-   mode under **Live alert and CPU settings**. Start analysis. Stop and restart
-   the feed to apply new settings. Choose **Replay recording** to test the same
-   worker with an uploaded clip paced at its original frame rate.
-3. Review the feed status, evidence, and alert CSV in the Live tab. Alerts and
+2. Set the blue watch zone using the sidebar. In **Feed setup**, optionally
+   mark a violet detail area that gets extra analysis. For the Idaho cattle
+   footage, use **Lower third** with overlapping tiles. The full frame remains
+   under analysis, including the area outside the violet outline.
+3. Choose **Low power** to analyze three frames per second and send a compact
+   preview. Use **Overlay and alerts** to select boxes or markers, set the
+   analysis rate, or change alert types. Start or restart the feed to apply
+   settings. **Replay recording** accepts an upload or a local path.
+4. Review the feed, process CPU and RAM, evidence, and alert CSV. Alerts and
    JPEG evidence are written locally under `outputs/watch-zone/live/<run>/`.
 
 The dashboard manages one live session on the host. The worker is independent of
-the dashboard refresh. Use **Stop live analysis** to release the feed. Keep the
+the dashboard refresh. Use **Stop** to release the feed. Keep the
 dashboard bound to localhost for personal use. Keep stream credentials in the
 dashboard's masked field or a local environment variable for the CLI.
 
@@ -65,6 +69,7 @@ python scripts/run_image.py photo.jpg
 python scripts/run_video.py recording.mp4 30
 python scripts/run_live.py --webcam 0
 python scripts/run_live.py --replay recording.mp4
+python scripts/run_live.py --replay recording.mp4 --profile "Low power"
 python scripts/run_live.py --rtsp-env WATCH_ZONE_RTSP_URL
 ```
 
@@ -82,6 +87,25 @@ annotated media to `outputs/watch-zone/`.
 | Video sampling target | 5 frames per second |
 | Live full-frame model input | 416 px, CPU |
 | Live extra zone processing | Adaptive, at most two crop passes per second |
+
+### Lower-memory CPU installation
+
+In a development environment with Ultralytics and the `onnx` package, export
+the model once with `yolo export model=yolov8n.pt format=onnx dynamic=True imgsz=416 nms=False`.
+Copy the export to the device. Then use a fresh Python environment:
+
+```bash
+pip install -r requirements-low-power.txt
+export WATCH_ZONE_WEIGHTS=/absolute/path/to/yolov8n.onnx
+streamlit run app/streamlit_app.py --server.address 127.0.0.1
+```
+
+An optional checkpoint supplied through `WATCH_ZONE_NIGHT_WEIGHTS` enables
+the rate-limited night review pass. The tested MegaDetector `.pt` checkpoint
+requires the regular PyTorch installation. Its output is a possible animal
+for review. Only the existing species-based path can issue a wildlife alert.
+
+[Marked detail and low-power benchmark](docs/MARKED_DETAIL_REPORT.md)
 
 ## Fine-tune on your own footage
 
@@ -117,7 +141,9 @@ pipeline, source files, tests, and validation limits. The
 [live video research plan](LIVE_VIDEO_RESEARCH_PLAN.md) describes the night
 data collection and IEEE evaluation. The
 [public-data pilot](docs/PUBLIC_DATA_PILOT.md) explains why the project uses
-COCO weights until target-camera data support a stronger detector.
+COCO weights until target-camera data support a stronger detector. The
+[field benchmark](docs/FIELD_BENCHMARK_REPORT.md) records day and infrared
+replay results, failure examples, source footage, and measured CPU trade-offs.
 
 For changes, see the [contribution guide](CONTRIBUTING.md). Generated media,
 evidence, datasets, weights, and credentials are kept outside version control.

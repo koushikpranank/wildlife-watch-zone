@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.config import load_config  # noqa: E402
 from src.live import LiveSession  # noqa: E402
 from src.live_capture import VideoSource  # noqa: E402
+from src.live_profiles import PRESETS, apply_preset  # noqa: E402
 
 
 def main():
@@ -21,6 +22,7 @@ def main():
     inputs.add_argument("--replay", type=Path, metavar="FILE")
     parser.add_argument("--seconds", type=float, help="Optional maximum session duration")
     parser.add_argument("--config", type=Path)
+    parser.add_argument("--profile", choices=PRESETS, help="Apply a low-resource live preset")
     args = parser.parse_args()
     try:
         if args.seconds is not None and args.seconds <= 0:
@@ -31,7 +33,10 @@ def main():
             source = VideoSource.rtsp(os.environ.get(args.rtsp_env, ""))
         else:
             source = VideoSource.replay(args.replay)
-        session = LiveSession(source, load_config(args.config))
+        cfg = load_config(args.config)
+        if args.profile:
+            apply_preset(cfg, args.profile)
+        session = LiveSession(source, cfg)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     session.start()

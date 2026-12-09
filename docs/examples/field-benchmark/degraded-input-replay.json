@@ -1,0 +1,68 @@
+{
+  "run": {
+    "system": "macOS-27.2.1-arm64-arm-64bit",
+    "threads": 2,
+    "torch_threads": 8,
+    "opencv_threads": 12,
+    "versions": {
+      "torch": "2.13.0",
+      "ultralytics": "8.4.231",
+      "opencv": "4.13.0"
+    },
+    "profiles": {
+      "baseline": {}
+    },
+    "clip_sha256": {
+      "day-cattle": "94d6e8f9f8dd8104d3c677172c503ca3c6b77ffa402476c0fd03732ecdb2c4b4",
+      "day-zebra": "a309f2764ad10919c0cd2c4870cd68beedb38fe411232544f6f5dca3ce648ec8",
+      "ir-bear-peru": "be85a2a858a841a5790cf57ba3b7879fadad7b1900982446f59eaee055a78dd7"
+    }
+  },
+  "rows": [
+    {
+      "repeat": 1,
+      "clip": "day-cattle",
+      "condition": "day RGB",
+      "profile": "baseline",
+      "cpu_s": 2.0035,
+      "paced_wall_s": 8.1392,
+      "process_cpu_pct": 24.62,
+      "captured": 200,
+      "analyzed": 41,
+      "p95_frame_to_result_ms": 59.7,
+      "alerts": []
+    },
+    {
+      "repeat": 1,
+      "clip": "day-zebra",
+      "condition": "day RGB",
+      "profile": "baseline",
+      "cpu_s": 1.9425,
+      "paced_wall_s": 8.1376,
+      "process_cpu_pct": 23.87,
+      "captured": 200,
+      "analyzed": 41,
+      "p95_frame_to_result_ms": 66.5,
+      "alerts": [
+        {
+          "source_seconds": 0.36,
+          "status": "WILDLIFE",
+          "frame_to_alert_ms": 58.5
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "clip": "ir-bear-peru",
+      "condition": "low-light IR, evening",
+      "profile": "baseline",
+      "cpu_s": 2.401,
+      "paced_wall_s": 9.1686,
+      "process_cpu_pct": 26.19,
+      "captured": 225,
+      "analyzed": 46,
+      "p95_frame_to_result_ms": 64.4,
+      "alerts": []
+    }
+  ]
+}

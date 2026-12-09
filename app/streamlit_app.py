@@ -46,12 +46,36 @@ def analyze_upload(upload, *, video=False, max_seconds=None, progress=None):
 
 
 st.set_page_config(page_title="Wildlife Watch Zone", layout="wide")
+st.markdown("""
+<style>
+    .stMainBlockContainer { max-width: 1480px; padding-top: 2.8rem; }
+    div[data-testid="stTabs"] { margin-top: 1rem; }
+    div[data-testid="stTabs"] button { min-height: 44px; font-weight: 550; }
+    .st-key-feed_setup, .st-key-monitor_feed { background: #141f1a; border-radius: 14px; }
+    .st-key-feed_placeholder {
+        display: grid; place-content: center; text-align: center; min-height: 310px;
+        background: #101815; border: 1px dashed #385244; border-radius: 10px;
+    }
+    .st-key-feed_placeholder [data-testid="stMarkdownContainer"] { color: #b5c9bd; }
+    .st-key-video_preview [data-testid="stImage"],
+    .st-key-video_preview [data-testid="stImageContainer"] { width: 100% !important; }
+    .st-key-video_preview [data-testid="stImage"] img {
+        width: 100% !important; aspect-ratio: 16 / 9; object-fit: contain;
+        background: #0d1510; border-radius: 8px;
+    }
+    .st-key-monitor_feed [data-testid="stMetricValue"] { font-size: clamp(1rem, 2vw, 1.65rem); }
+    @media (max-width: 720px) {
+        .stMainBlockContainer { padding-top: 2rem; }
+        .st-key-feed_placeholder { min-height: 185px; }
+    }
+</style>
+""", unsafe_allow_html=True)
 cfg = load_config()
 zone_settings = cfg.get("watch_zone", {})
 defaults = WatchZone(**zone_settings)
 
 st.title("Wildlife Watch Zone")
-st.caption("Review live camera feeds, photos, and recordings for wildlife inside an area you mark on screen.")
+st.caption("Local camera monitoring and wildlife alert review")
 
 with st.sidebar:
     st.header("Watch zone")
@@ -61,7 +85,7 @@ with st.sidebar:
     top, bottom = st.slider("Vertical range (%)", 0, 100, (
         round(defaults.top * 100), round(defaults.bottom * 100)
     ), on_change=clear_analysis_results)
-    st.caption("Positions are measured from the left and top edges. The blue outline marks the zone.")
+    st.caption("The blue outline controls which detections can trigger an alert.")
     valid_zone = left < right and top < bottom
     if not valid_zone:
         st.error("Give the watch zone a positive width and height.")
@@ -77,7 +101,7 @@ with st.sidebar:
             int(cfg["decision"]["confirm_frames"]), on_change=clear_analysis_results,
         )
 
-tab_live, tab_img, tab_vid, tab_log = st.tabs(["Live", "Photo", "Video", "Activity log"])
+tab_live, tab_img, tab_vid, tab_log = st.tabs(["Monitor", "Photo", "Video", "Activity log"])
 
 with tab_live:
     render_live(cfg, valid_zone)

@@ -1,0 +1,155 @@
+{
+  "run": {
+    "system": "macOS-27.2.1-arm64-arm-64bit",
+    "threads": 2,
+    "opencv_threads": 12,
+    "versions": {
+      "torch": "2.13.0",
+      "ultralytics": "8.4.231",
+      "opencv": "4.13.0"
+    },
+    "profiles": {
+      "baseline": {}
+    },
+    "clip_sha256": {
+      "day-cattle": "ef2727455be9ff841a52873f6b07d7b955191b206bd9e27efae7ed917e88c8b1",
+      "day-zebra": "6b744fe552cb65de2ac296ff155ba40e81de97f0fd0a6a6c9a2f7d461fb1bfa2",
+      "day-warthog": "1ab5972f6ab11a14fc733bc149c29f466dc5657945d8aab669da420ca4c7ad74",
+      "day-boar": "566b013adce42dfbc9ff76e1452bd7081ba87873b8ea132200a78b0046bb142a",
+      "ir-bear-ecuador": "e52b37c51ea7176e0f8769a3083117e1017efb7e565148f8256594209ef59373",
+      "ir-bear-peru": "ae12dea10498a4b54d607d4806f1e266e9078aa9d4d19acc76e683eb05ba89e0",
+      "ir-fox": "1511628b1a072bc739a6d6982779c456508dd7e0852f5be8ee7691265c8fd8c1",
+      "ir-jackal": "36a273e5c118b85daeb97653172b7cd76d2c2b06bec17a4008e06c4a9ce7f4ba"
+    }
+  },
+  "rows": [
+    {
+      "repeat": 1,
+      "clip": "day-cattle",
+      "condition": "day RGB",
+      "profile": "baseline",
+      "cpu_s": 3.8137,
+      "paced_wall_s": 8.1216,
+      "process_cpu_pct": 46.96,
+      "captured": 200,
+      "analyzed": 41,
+      "p95_frame_to_result_ms": 76.6,
+      "alerts": []
+    },
+    {
+      "repeat": 1,
+      "clip": "day-zebra",
+      "condition": "day RGB",
+      "profile": "baseline",
+      "cpu_s": 3.9188,
+      "paced_wall_s": 8.1124,
+      "process_cpu_pct": 48.31,
+      "captured": 200,
+      "analyzed": 41,
+      "p95_frame_to_result_ms": 80.5,
+      "alerts": [
+        {
+          "source_seconds": 0.4,
+          "status": "WILDLIFE",
+          "frame_to_alert_ms": 62.0
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "clip": "day-warthog",
+      "condition": "day RGB",
+      "profile": "baseline",
+      "cpu_s": 3.4409,
+      "paced_wall_s": 8.1139,
+      "process_cpu_pct": 42.41,
+      "captured": 200,
+      "analyzed": 41,
+      "p95_frame_to_result_ms": 75.1,
+      "alerts": []
+    },
+    {
+      "repeat": 1,
+      "clip": "day-boar",
+      "condition": "day RGB",
+      "profile": "baseline",
+      "cpu_s": 3.0324,
+      "paced_wall_s": 8.1432,
+      "process_cpu_pct": 37.24,
+      "captured": 200,
+      "analyzed": 41,
+      "p95_frame_to_result_ms": 77.2,
+      "alerts": [
+        {
+          "source_seconds": 2.4,
+          "status": "WILDLIFE",
+          "frame_to_alert_ms": 65.6
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "clip": "ir-bear-ecuador",
+      "condition": "night IR, pre-dawn",
+      "profile": "baseline",
+      "cpu_s": 3.8506,
+      "paced_wall_s": 8.1087,
+      "process_cpu_pct": 47.49,
+      "captured": 200,
+      "analyzed": 41,
+      "p95_frame_to_result_ms": 75.3,
+      "alerts": []
+    },
+    {
+      "repeat": 1,
+      "clip": "ir-bear-peru",
+      "condition": "low-light IR, evening",
+      "profile": "baseline",
+      "cpu_s": 3.8213,
+      "paced_wall_s": 9.1171,
+      "process_cpu_pct": 41.91,
+      "captured": 225,
+      "analyzed": 46,
+      "p95_frame_to_result_ms": 71.7,
+      "alerts": [
+        {
+          "source_seconds": 4.04,
+          "status": "WILDLIFE",
+          "frame_to_alert_ms": 49.3
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "clip": "ir-fox",
+      "condition": "night IR",
+      "profile": "baseline",
+      "cpu_s": 3.5592,
+      "paced_wall_s": 8.1019,
+      "process_cpu_pct": 43.93,
+      "captured": 200,
+      "analyzed": 41,
+      "p95_frame_to_result_ms": 81.6,
+      "alerts": []
+    },
+    {
+      "repeat": 1,
+      "clip": "ir-jackal",
+      "condition": "night IR",
+      "profile": "baseline",
+      "cpu_s": 6.5944,
+      "paced_wall_s": 14.1535,
+      "process_cpu_pct": 46.59,
+      "captured": 350,
+      "analyzed": 71,
+      "p95_frame_to_result_ms": 81.9,
+      "alerts": [
+        {
+          "source_seconds": 5.2,
+          "status": "DEGRADED VIEW",
+          "frame_to_alert_ms": 71.0
+        }
+      ]
+    }
+  ]
+}

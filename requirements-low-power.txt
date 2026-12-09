@@ -1,0 +1,8 @@
+# Use a dynamic YOLOv8 ONNX export with WATCH_ZONE_WEIGHTS.
+onnxruntime>=1.17
+opencv-python>=4.8
+numpy>=1.24
+streamlit>=1.37
+pandas>=2.0
+pyyaml>=6.0
+psutil>=5.9

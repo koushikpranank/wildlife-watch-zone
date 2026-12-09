@@ -1,0 +1,473 @@
+{
+  "preparation": {
+    "source_start_s": 0,
+    "format": "H.264, 25 fps, width capped at 1280, libx264 CRF 23, muted"
+  },
+  "clips": [
+    {
+      "id": "day-cattle",
+      "file": "day-cattle.mp4",
+      "condition": "day RGB",
+      "ground_truth": "livestock",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Animals_(20220522-FPAC-KLS-0005).webm",
+      "credit": "USDA / Kirsten Strough",
+      "license": "Public domain (U.S. government work)",
+      "source_end_s": 8,
+      "member": null,
+      "review": [
+        {
+          "time_s": 1,
+          "expected": "cattle herd; no visible wildlife",
+          "targets": []
+        },
+        {
+          "time_s": 3,
+          "expected": "cattle herd; no visible wildlife",
+          "targets": []
+        },
+        {
+          "time_s": 5,
+          "expected": "cattle herd; no visible wildlife",
+          "targets": []
+        },
+        {
+          "time_s": 7,
+          "expected": "cattle herd; no visible wildlife",
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "day-zebra",
+      "file": "day-zebra.mp4",
+      "condition": "day RGB",
+      "ground_truth": "wildlife",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zebra_at_Nairobi_National_Park.webm",
+      "credit": "Masum-al-Hasan Rocky",
+      "license": "CC BY-SA 4.0",
+      "source_end_s": 8,
+      "member": null,
+      "review": [
+        {
+          "time_s": 1,
+          "expected": "two visible zebras",
+          "targets": [
+            {
+              "label": "zebra",
+              "box": [
+                0.317188,
+                0.319444,
+                0.470313,
+                0.566667
+              ]
+            },
+            {
+              "label": "zebra",
+              "box": [
+                0.44375,
+                0.333333,
+                0.551562,
+                0.566667
+              ]
+            }
+          ]
+        },
+        {
+          "time_s": 3,
+          "expected": "two visible zebras",
+          "targets": [
+            {
+              "label": "zebra",
+              "box": [
+                0.33125,
+                0.305556,
+                0.479687,
+                0.563889
+              ]
+            },
+            {
+              "label": "zebra",
+              "box": [
+                0.4625,
+                0.330556,
+                0.570312,
+                0.569444
+              ]
+            }
+          ]
+        },
+        {
+          "time_s": 5,
+          "expected": "two visible zebras",
+          "targets": [
+            {
+              "label": "zebra",
+              "box": [
+                0.3875,
+                0.430556,
+                0.510938,
+                0.677778
+              ]
+            },
+            {
+              "label": "zebra",
+              "box": [
+                0.521875,
+                0.405556,
+                0.623437,
+                0.680556
+              ]
+            }
+          ]
+        },
+        {
+          "time_s": 7,
+          "expected": "two visible zebras",
+          "targets": [
+            {
+              "label": "zebra",
+              "box": [
+                0.415625,
+                0.369444,
+                0.528125,
+                0.586111
+              ]
+            },
+            {
+              "label": "zebra",
+              "box": [
+                0.542188,
+                0.327778,
+                0.648438,
+                0.588889
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "day-warthog",
+      "file": "day-warthog.mp4",
+      "condition": "day RGB",
+      "ground_truth": "wildlife",
+      "source_url": "https://zenodo.org/records/17036940",
+      "credit": "NESTLER Project",
+      "license": "CC BY 4.0",
+      "source_end_s": 8,
+      "member": "Warthog.zip: Warthog/Warthog.mp4",
+      "review": [
+        {
+          "time_s": 1,
+          "expected": "visible warthog; species unavailable in configured weights",
+          "targets": []
+        },
+        {
+          "time_s": 3,
+          "expected": "visible warthog; species unavailable in configured weights",
+          "targets": []
+        },
+        {
+          "time_s": 5,
+          "expected": "visible warthog; species unavailable in configured weights",
+          "targets": []
+        },
+        {
+          "time_s": 7,
+          "expected": "visible warthog; species unavailable in configured weights",
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "day-boar",
+      "file": "day-boar.mp4",
+      "condition": "day RGB",
+      "ground_truth": "wildlife",
+      "source_url": "https://album.wildlabs.net/",
+      "credit": "INBO and UHasselt",
+      "license": "Homepage preview, credited at source; link only",
+      "source_end_s": 8,
+      "member": "/assets/images/wild-boar-inbo.mp4",
+      "review": [
+        {
+          "time_s": 1,
+          "expected": "visible wild boar group; species unavailable in configured weights",
+          "targets": []
+        },
+        {
+          "time_s": 3,
+          "expected": "visible wild boar group; species unavailable in configured weights",
+          "targets": []
+        },
+        {
+          "time_s": 5,
+          "expected": "visible wild boar group; species unavailable in configured weights",
+          "targets": []
+        },
+        {
+          "time_s": 7,
+          "expected": "visible wild boar group; species unavailable in configured weights",
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "ir-bear-ecuador",
+      "file": "ir-bear-ecuador.mp4",
+      "condition": "night IR, pre-dawn",
+      "ground_truth": "wildlife",
+      "source_url": "https://zenodo.org/records/19964656",
+      "credit": "Francisco J. S\u00e1nchez-Karste / ETAPA EP",
+      "license": "CC BY-NC-ND 4.0; locally tested",
+      "source_end_s": 8,
+      "member": "Francisco Sanchez.zip: Francisco Sanchez/Video 1.mp4",
+      "review": [
+        {
+          "time_s": 1,
+          "expected": "bear archive label; extreme close-up or partial body, excluded from box scoring",
+          "targets": []
+        },
+        {
+          "time_s": 3,
+          "expected": "bear archive label; extreme close-up or partial body, excluded from box scoring",
+          "targets": []
+        },
+        {
+          "time_s": 5,
+          "expected": "bear archive label; extreme close-up or partial body, excluded from box scoring",
+          "targets": []
+        },
+        {
+          "time_s": 7,
+          "expected": "bear archive label; extreme close-up or partial body, excluded from box scoring",
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "ir-bear-peru",
+      "file": "ir-bear-peru.mp4",
+      "condition": "low-light IR, evening",
+      "ground_truth": "wildlife",
+      "source_url": "https://zenodo.org/records/19964656",
+      "credit": "Danilo V\u00e1squez",
+      "license": "CC BY-NC-ND 4.0; locally tested",
+      "source_end_s": 9,
+      "member": "Danilo Vasquez.zip: Danilo Vasquez/Video 1.MP4",
+      "review": [
+        {
+          "time_s": 1,
+          "expected": "bear fills view; close-up excluded from box scoring",
+          "targets": []
+        },
+        {
+          "time_s": 2.5,
+          "expected": "visible bear",
+          "targets": [
+            {
+              "label": "bear",
+              "box": [
+                0.09375,
+                0.0,
+                0.396875,
+                0.852778
+              ]
+            }
+          ]
+        },
+        {
+          "time_s": 3.5,
+          "expected": "visible bear",
+          "targets": [
+            {
+              "label": "bear",
+              "box": [
+                0.109375,
+                0.013889,
+                0.365625,
+                0.733333
+              ]
+            }
+          ]
+        },
+        {
+          "time_s": 4,
+          "expected": "visible bear",
+          "targets": [
+            {
+              "label": "bear",
+              "box": [
+                0.153125,
+                0.041667,
+                0.40625,
+                0.616667
+              ]
+            }
+          ]
+        },
+        {
+          "time_s": 4.5,
+          "expected": "partially obscured bear",
+          "targets": [
+            {
+              "label": "bear",
+              "box": [
+                0.203125,
+                0.025,
+                0.465625,
+                0.555556
+              ]
+            }
+          ]
+        },
+        {
+          "time_s": 7,
+          "expected": "no visible animal at sampled time",
+          "targets": []
+        },
+        {
+          "time_s": 8,
+          "expected": "no visible animal at sampled time",
+          "targets": []
+        }
+      ]
+    },
+    {
+      "id": "ir-fox",
+      "file": "ir-fox.mp4",
+      "condition": "night IR",
+      "ground_truth": "wildlife",
+      "source_url": "https://zenodo.org/records/17036940",
+      "credit": "NESTLER Project / RINISOFT",
+      "license": "CC BY 4.0",
+      "source_end_s": 8,
+      "member": "Foxes-Vultures-Ravens-Jackals_Classification.zip: Foxes/Fox_Nestler_BG (48).MOV",
+      "review": [
+        {
+          "time_s": 1,
+          "expected": "distant fox",
+          "targets": [
+            {
+              "label": "fox",
+              "box": [
+                0.678125,
+                0.525,
+                0.765625,
+                0.619444
+              ]
+            }
+          ]
+        },
+        {
+          "time_s": 3,
+          "expected": "distant fox",
+          "targets": [
+            {
+              "label": "fox",
+              "box": [
+                0.679688,
+                0.516667,
+                0.765625,
+                0.613889
+              ]
+            }
+          ]
+        },
+        {
+          "time_s": 5,
+          "expected": "distant fox",
+          "targets": [
+            {
+              "label": "fox",
+              "box": [
+                0.69375,
+                0.491667,
+                0.767188,
+                0.605556
+              ]
+            }
+          ]
+        },
+        {
+          "time_s": 7,
+          "expected": "distant fox",
+          "targets": [
+            {
+              "label": "fox",
+              "box": [
+                0.679688,
+                0.522222,
+                0.78125,
+                0.619444
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ir-jackal",
+      "file": "ir-jackal.mp4",
+      "condition": "night IR",
+      "ground_truth": "wildlife",
+      "source_url": "https://zenodo.org/records/17036940",
+      "credit": "NESTLER Project / RINISOFT",
+      "license": "CC BY 4.0",
+      "source_end_s": 14,
+      "member": "Foxes-Vultures-Ravens-Jackals_Classification.zip: Jackals/Jackal_Nestler_BG (7).MOV",
+      "review": [
+        {
+          "time_s": 3,
+          "expected": "no visible animal at sampled time",
+          "targets": []
+        },
+        {
+          "time_s": 5,
+          "expected": "no visible animal at sampled time",
+          "targets": []
+        },
+        {
+          "time_s": 7,
+          "expected": "moving blurred jackal",
+          "targets": [
+            {
+              "label": "jackal",
+              "box": [
+                0.360938,
+                0.569444,
+                0.535937,
+                0.694444
+              ]
+            }
+          ]
+        },
+        {
+          "time_s": 9,
+          "expected": "visible jackal",
+          "targets": [
+            {
+              "label": "jackal",
+              "box": [
+                0.525,
+                0.505556,
+                0.654687,
+                0.697222
+              ]
+            }
+          ]
+        },
+        {
+          "time_s": 11,
+          "expected": "no visible animal at sampled time",
+          "targets": []
+        },
+        {
+          "time_s": 13,
+          "expected": "no visible animal at sampled time",
+          "targets": []
+        }
+      ]
+    }
+  ]
+}

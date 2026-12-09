@@ -120,6 +120,34 @@ class LiveTests(unittest.TestCase):
             {**fake, "confidence": 0.9},
         ])
 
+    def test_detail_strip_keeps_the_full_frame_and_checks_alternate_tiles(self):
+        cfg = load_config()
+        cfg["live"].update(crop_mode="fixed", crop_size=32, detail_tiles=2)
+        frame = np.full((100, 200, 3), 150, dtype=np.uint8)
+        detector = ZoneDetector(FakeDetector(cfg, image_size=64), WatchZone(), cfg["live"], 5,
+                                detail_zone=WatchZone(top=0.5, bottom=0.8))
+        first = detector.detect(frame)
+        detector.last_crop = float("-inf")
+        second = detector.detect(frame)
+        self.assertEqual({item["box"] for item in first}, {(5, 5, 25, 28), (5, 55, 25, 78)})
+        self.assertEqual({item["box"] for item in second}, {(5, 5, 25, 28), (85, 55, 105, 78)})
+
+    def test_night_review_candidates_do_not_reach_the_alert_path(self):
+        class ReviewDetector:
+            def detect(self, frame):
+                return [{"box": (5, 5, 25, 28), "raw_label": "animal", "cls": "unknown", "confidence": 0.9}]
+
+        cfg = load_config()
+        cfg["live"].update(crop_mode="off")
+        detector = ZoneDetector(FakeDetector(cfg, image_size=64), WatchZone(), cfg["live"], 5,
+                                review_detector=ReviewDetector())
+        frame = np.zeros((48, 64, 3), dtype=np.uint8)
+        self.assertEqual(detector.detect(frame), [])
+        self.assertEqual(detector.review_candidates[0]["raw_label"], "animal")
+        self.assertEqual(detector.detect(frame), [])
+        self.assertEqual(detector.review_candidates, [])
+        self.assertEqual(detector.review_passes, 1)
+
 
 if __name__ == "__main__":
     unittest.main()

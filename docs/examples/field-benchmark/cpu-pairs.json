@@ -1,0 +1,323 @@
+{
+  "run": {
+    "system": "macOS-27.2.1-arm64-arm-64bit",
+    "threads": 2,
+    "opencv_threads": 12,
+    "versions": {
+      "torch": "2.13.0",
+      "ultralytics": "8.4.231",
+      "opencv": "4.13.0"
+    },
+    "profiles": {
+      "baseline": {},
+      "rate-3": {
+        "sample_fps": 3
+      },
+      "size-320": {
+        "image_size": 320
+      },
+      "economy": {
+        "sample_fps": 3,
+        "image_size": 320
+      }
+    },
+    "clip_sha256": {
+      "day-zebra": "6b744fe552cb65de2ac296ff155ba40e81de97f0fd0a6a6c9a2f7d461fb1bfa2",
+      "ir-bear-peru": "ae12dea10498a4b54d607d4806f1e266e9078aa9d4d19acc76e683eb05ba89e0"
+    }
+  },
+  "rows": [
+    {
+      "repeat": 1,
+      "clip": "day-zebra",
+      "condition": "day RGB",
+      "profile": "baseline",
+      "cpu_s": 3.7421,
+      "paced_wall_s": 8.1179,
+      "process_cpu_pct": 46.1,
+      "captured": 200,
+      "analyzed": 41,
+      "p95_frame_to_result_ms": 81.6,
+      "alerts": [
+        {
+          "source_seconds": 0.4,
+          "status": "WILDLIFE",
+          "frame_to_alert_ms": 57.3
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "clip": "day-zebra",
+      "condition": "day RGB",
+      "profile": "rate-3",
+      "cpu_s": 2.3997,
+      "paced_wall_s": 8.1321,
+      "process_cpu_pct": 29.51,
+      "captured": 200,
+      "analyzed": 25,
+      "p95_frame_to_result_ms": 72.0,
+      "alerts": [
+        {
+          "source_seconds": 0.68,
+          "status": "WILDLIFE",
+          "frame_to_alert_ms": 43.5
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "clip": "day-zebra",
+      "condition": "day RGB",
+      "profile": "size-320",
+      "cpu_s": 2.6696,
+      "paced_wall_s": 8.1295,
+      "process_cpu_pct": 32.84,
+      "captured": 200,
+      "analyzed": 41,
+      "p95_frame_to_result_ms": 68.6,
+      "alerts": [
+        {
+          "source_seconds": 0.4,
+          "status": "WILDLIFE",
+          "frame_to_alert_ms": 43.9
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "clip": "day-zebra",
+      "condition": "day RGB",
+      "profile": "economy",
+      "cpu_s": 1.9403,
+      "paced_wall_s": 8.076,
+      "process_cpu_pct": 24.03,
+      "captured": 200,
+      "analyzed": 25,
+      "p95_frame_to_result_ms": 66.8,
+      "alerts": [
+        {
+          "source_seconds": 0.68,
+          "status": "WILDLIFE",
+          "frame_to_alert_ms": 31.5
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "clip": "day-zebra",
+      "condition": "day RGB",
+      "profile": "economy",
+      "cpu_s": 2.1951,
+      "paced_wall_s": 8.1115,
+      "process_cpu_pct": 27.06,
+      "captured": 200,
+      "analyzed": 25,
+      "p95_frame_to_result_ms": 72.2,
+      "alerts": [
+        {
+          "source_seconds": 0.64,
+          "status": "WILDLIFE",
+          "frame_to_alert_ms": 76.6
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "clip": "day-zebra",
+      "condition": "day RGB",
+      "profile": "size-320",
+      "cpu_s": 2.6574,
+      "paced_wall_s": 8.1284,
+      "process_cpu_pct": 32.69,
+      "captured": 200,
+      "analyzed": 41,
+      "p95_frame_to_result_ms": 63.0,
+      "alerts": [
+        {
+          "source_seconds": 0.4,
+          "status": "WILDLIFE",
+          "frame_to_alert_ms": 48.9
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "clip": "day-zebra",
+      "condition": "day RGB",
+      "profile": "rate-3",
+      "cpu_s": 2.4017,
+      "paced_wall_s": 8.1204,
+      "process_cpu_pct": 29.58,
+      "captured": 200,
+      "analyzed": 25,
+      "p95_frame_to_result_ms": 77.6,
+      "alerts": [
+        {
+          "source_seconds": 0.68,
+          "status": "WILDLIFE",
+          "frame_to_alert_ms": 39.6
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "clip": "day-zebra",
+      "condition": "day RGB",
+      "profile": "baseline",
+      "cpu_s": 3.1988,
+      "paced_wall_s": 8.1483,
+      "process_cpu_pct": 39.26,
+      "captured": 200,
+      "analyzed": 41,
+      "p95_frame_to_result_ms": 72.6,
+      "alerts": [
+        {
+          "source_seconds": 0.4,
+          "status": "WILDLIFE",
+          "frame_to_alert_ms": 60.0
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "clip": "ir-bear-peru",
+      "condition": "low-light IR, evening",
+      "profile": "baseline",
+      "cpu_s": 3.3603,
+      "paced_wall_s": 9.1347,
+      "process_cpu_pct": 36.79,
+      "captured": 225,
+      "analyzed": 46,
+      "p95_frame_to_result_ms": 76.5,
+      "alerts": [
+        {
+          "source_seconds": 4.04,
+          "status": "WILDLIFE",
+          "frame_to_alert_ms": 37.3
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "clip": "ir-bear-peru",
+      "condition": "low-light IR, evening",
+      "profile": "rate-3",
+      "cpu_s": 2.37,
+      "paced_wall_s": 9.1524,
+      "process_cpu_pct": 25.9,
+      "captured": 225,
+      "analyzed": 28,
+      "p95_frame_to_result_ms": 82.5,
+      "alerts": [
+        {
+          "source_seconds": 4.36,
+          "status": "WILDLIFE",
+          "frame_to_alert_ms": 69.5
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "clip": "ir-bear-peru",
+      "condition": "low-light IR, evening",
+      "profile": "size-320",
+      "cpu_s": 2.6458,
+      "paced_wall_s": 9.1666,
+      "process_cpu_pct": 28.86,
+      "captured": 225,
+      "analyzed": 46,
+      "p95_frame_to_result_ms": 74.6,
+      "alerts": [
+        {
+          "source_seconds": 2.4,
+          "status": "WILDLIFE",
+          "frame_to_alert_ms": 61.7
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "clip": "ir-bear-peru",
+      "condition": "low-light IR, evening",
+      "profile": "economy",
+      "cpu_s": 2.0358,
+      "paced_wall_s": 9.1016,
+      "process_cpu_pct": 22.37,
+      "captured": 225,
+      "analyzed": 28,
+      "p95_frame_to_result_ms": 67.9,
+      "alerts": []
+    },
+    {
+      "repeat": 2,
+      "clip": "ir-bear-peru",
+      "condition": "low-light IR, evening",
+      "profile": "economy",
+      "cpu_s": 1.9253,
+      "paced_wall_s": 9.1216,
+      "process_cpu_pct": 21.11,
+      "captured": 225,
+      "analyzed": 28,
+      "p95_frame_to_result_ms": 70.7,
+      "alerts": []
+    },
+    {
+      "repeat": 2,
+      "clip": "ir-bear-peru",
+      "condition": "low-light IR, evening",
+      "profile": "size-320",
+      "cpu_s": 2.6135,
+      "paced_wall_s": 9.1541,
+      "process_cpu_pct": 28.55,
+      "captured": 225,
+      "analyzed": 46,
+      "p95_frame_to_result_ms": 68.6,
+      "alerts": [
+        {
+          "source_seconds": 2.4,
+          "status": "WILDLIFE",
+          "frame_to_alert_ms": 61.2
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "clip": "ir-bear-peru",
+      "condition": "low-light IR, evening",
+      "profile": "rate-3",
+      "cpu_s": 2.467,
+      "paced_wall_s": 9.1248,
+      "process_cpu_pct": 27.04,
+      "captured": 225,
+      "analyzed": 28,
+      "p95_frame_to_result_ms": 77.4,
+      "alerts": [
+        {
+          "source_seconds": 4.36,
+          "status": "WILDLIFE",
+          "frame_to_alert_ms": 60.3
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "clip": "ir-bear-peru",
+      "condition": "low-light IR, evening",
+      "profile": "baseline",
+      "cpu_s": 3.2901,
+      "paced_wall_s": 9.1439,
+      "process_cpu_pct": 35.98,
+      "captured": 225,
+      "analyzed": 46,
+      "p95_frame_to_result_ms": 73.0,
+      "alerts": [
+        {
+          "source_seconds": 4.04,
+          "status": "WILDLIFE",
+          "frame_to_alert_ms": 36.3
+        }
+      ]
+    }
+  ]
+}

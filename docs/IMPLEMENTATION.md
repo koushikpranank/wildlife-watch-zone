@@ -12,7 +12,7 @@ flowchart LR
     D --> E["Shared watch-zone rules and confirmation"]
     E --> F["Annotated preview"]
     E --> G["Local alert CSV and JPEG evidence"]
-    F --> H["Streamlit Live tab"]
+    F --> H["Streamlit Monitor tab"]
     G --> H
 ```
 
@@ -21,7 +21,7 @@ flowchart LR
 | Local webcam and compatible CCTV input | [Video sources and capture](../src/live_capture.py) select an OS webcam index or an RTSP URL provided by the operator. FFmpeg-backed RTSP explicitly uses software decoding and bounded open/read timeouts. | Verified H.264 RTSP using a localhost MediaMTX fixture. Webcam and physical CCTV still need checks on the target equipment. |
 | Real-time feed lifecycle | [Capture](../src/live_capture.py) keeps one newest frame. [Live worker](../src/live.py) samples at a configured rate, reconnects after a disconnect, clears stale previews' decision state, and provides temporary replay at source pace. | Unit tests cover capture recovery and replay pacing. The localhost RTSP test also verified offline alert, wildlife alert, publisher disconnection, and resumed analysis after reconnect. |
 | Configurable local alerts | [Live controls](../app/live_panel.py) choose alert classes, watch zone, and confidence. [Event logic](../src/pipeline.py) reuses the photo/video rules. [Live worker](../src/live.py) uses status transitions and cooldown to group alerts and records UTC timestamp, frame receipt, model, and JPEG evidence. | Automated replay verifies one wildlife event and saved evidence. No external notification service is needed. |
-| CPU and budgeted detail | [Live detector](../src/live_detector.py) measures full-frame inference cost, limits extra passes, and supports off, fixed, and adaptive crops. Boxes from crops are projected back to source coordinates and merged. | Tests cover geometry and rate limiting. [Replay profiling code](../scripts/profile_cpu_replay.py) measures recorded input. Continuous low-end CPU performance still requires a hardware benchmark. |
+| CPU and budgeted detail | [Live detector](../src/live_detector.py) limits extra passes for the watch zone or a separate marked area. [ONNX inference](../src/onnx_detector.py) supports a lighter CPU installation. | [Marked detail benchmark](MARKED_DETAIL_REPORT.md) compares full-frame and crop accuracy, CPU and RAM on the supplied video. Continuous low-end performance still needs a hardware benchmark. |
 | Dim or low-quality input | [Live detector](../src/live_detector.py) estimates local brightness and contrast. Three degraded samples raise a review flag. Dark but usable crops may receive another pass. | These simple checks are heuristics. Real dim RGB and IR footage is needed for performance validation. |
 | Research-grade fine-tuning | [Detector adapter](../src/detector.py) accepts local weights and the configured label mapping. [Pilot data prep](../scripts/prepare_research_pilot.py) and [evaluation](../scripts/evaluate_research_pilot.py) are repeatable. | The earlier public pilot did not beat the baseline. Use target-camera labels and locked splits before selecting custom weights. |
 | Research and IEEE evaluation | [Research plan](../LIVE_VIDEO_RESEARCH_PLAN.md) defines baselines, night event matching, success targets, data requirements, and limitations. | The current software is the prototype for the study. On-site alert latency, nighttime recall, and false-alert rates need independent measurement. |
@@ -29,7 +29,7 @@ flowchart LR
 ## Source and output conventions
 
 - `config.yaml` defines model weights, live CPU rate and size, stream timeouts,
-  zone bounds, and alerts. Source entry is through the Live tab or CLI.
+  zone bounds, and alerts. Source entry is through Monitor or the CLI.
 - `src/live_capture.py` owns the source and emits timestamps and capture status.
   `src/live.py` owns analysis and local alert files. `app/live_panel.py` displays
   the worker state without processing frames in Streamlit reruns.
