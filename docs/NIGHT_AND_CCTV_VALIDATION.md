@@ -51,10 +51,10 @@ The standard and low-quality comparisons used 416 px YOLOv8n, 5 analyses per sec
 
 With a manually labeled boundary and adaptive arming, the preview recordings show two zebra exits at 4.88 s and the Peru bear exit at 4.44 s. The local MP4s preserve the preview timing and add the alert text from the saved log. [Crossing references](examples/crossing-study/references.json)
 
-The full adaptive crossing rerun detected **4/5** exits in 132.96 seconds of
-recordings, with **zero unmatched alarms**, **three identity switches**, and
-**0.26 s median alert delay** from the labeled exits. The distant roe deer was
-missed.
+The adaptive YOLOv8n ONNX replay rerun detected **4/5** exits in 132.96 seconds,
+with **zero unmatched alarms**, **three identity switches**, and **0.34 s median
+alert delay** from the labeled exits. It missed the distant roe deer. The
+PyTorch replay confirmed the same four exits with a 0.26 s median alert delay.
 
 To repeat the dashboard tests, download the source clips listed below. The
 benchmark commands generate local artifacts under `outputs/`, which is
