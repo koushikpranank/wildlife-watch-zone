@@ -1,6 +1,7 @@
 """Verify polygon geometry and observed exits without a model dependency."""
 
 import unittest
+from unittest.mock import patch
 
 import cv2
 import numpy as np
@@ -32,6 +33,12 @@ class BoundaryTests(unittest.TestCase):
         self.assertIsNotNone(result)
         self.assertLess(abs(result.points[0][1] - 142 / 299), 0.02)
         self.assertTrue(np.allclose(result.points[2:], boundary.points[2:]))
+        segment = np.array([[40, 142, 360, 142]], dtype=np.int32)
+        for lines in (segment, segment.reshape(1, 1, 4)):
+            with self.subTest(shape=lines.shape), patch("src.boundary.cv2.HoughLinesP", return_value=lines):
+                suggested = suggest_edge(frame, boundary, 0)
+                self.assertIsNotNone(suggested)
+                self.assertAlmostEqual(suggested.points[0][1], 142 / 299, places=4)
 
     def test_suggestion_leaves_blank_view_for_manual_placement(self):
         frame = np.zeros((300, 400, 3), dtype=np.uint8)

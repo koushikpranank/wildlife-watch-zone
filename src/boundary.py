@@ -94,8 +94,8 @@ def suggest_edge(frame, boundary, side, limit=960):
     if lines is None:
         return None
     candidates = []
-    for line in lines[:, 0]:
-        points = line.reshape(2, 2) - start
+    for line in lines.reshape(-1, 2, 2):
+        points = line - start
         along, offsets = points @ direction, points @ normal
         travel = along[1] - along[0]
         if abs(travel) < span * 0.35:
