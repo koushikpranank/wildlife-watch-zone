@@ -8,7 +8,7 @@ The marked detail pass recovered **24 of 39** manually selected cattle across th
 
 The blue rectangle controls which animals can trigger an alert. The violet rectangle marks an area to inspect in more detail. On the cattle clip, the lower third contains the herd. The worker still analyzes the full image and can take one higher-detail look at the marked strip. With two overlapping tiles selected, it alternates between the left and right portions. It projects boxes back to their original locations and merges overlapping boxes for the same class. Each extra pass is capped in rate and fitted to the estimated frame budget. The detail pass ran on 28 of 58 analyzed frames in the supplied AV1 replay.
 
-The dashboard draws compact ground-position markers at the current confidence threshold. **Boxes** under **Overlay and alerts** shows individual predictions and scores. The live counter reports cattle detections in the displayed watch-zone frame and may rise or fall between frames. Counting unique cattle across time would require tracking or manual review.
+The dashboard draws compact ground-position markers at the current confidence threshold. **Boxes** under **Detection and overlay** shows individual predictions and scores. The live counter reports cattle detections in the displayed watch-zone frame and may rise or fall between frames. Counting unique cattle across time would require tracking or manual review.
 
 ```mermaid
 flowchart LR

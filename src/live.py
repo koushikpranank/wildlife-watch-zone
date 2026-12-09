@@ -7,6 +7,7 @@ from collections import Counter, deque
 from copy import deepcopy
 from datetime import datetime, timezone
 from functools import partial
+from math import isfinite
 from pathlib import Path
 from threading import Event, Lock, Thread
 from time import monotonic
@@ -16,30 +17,51 @@ import cv2
 import numpy as np
 import psutil
 
+from .alert_hook import AlertHook
 from .annotate import draw
 from .animal_tracks import AnimalTracker
 from .boundary import Boundary, edge_guide
-from .classes import LIVESTOCK, WILD
+from .classes import HUMAN, LIVESTOCK, WILD
 from .config import resolve
 from .confirm import TemporalConfirmer
+from .decision import CLEAR
 from .detector import build_detector
 from .live_capture import LatestFrameCapture, open_capture
-from .live_detector import ZoneDetector
+from .live_detector import DETAIL_SCANS, ZoneDetector
 from .pipeline import inspect_frame
 from .zone import WatchZone
 
 OFFLINE = "CAMERA OFFLINE"
 DEGRADED = "DEGRADED VIEW"
 EXIT = "ANIMAL EXIT"
-ALERT_TYPES = ("WILDLIFE", "WILDLIFE + PERSON", "PERSON", "LIVESTOCK", OFFLINE, DEGRADED, EXIT)
+PERSON_IN_FENCE = "PERSON IN FENCE"
+PERSON_EXIT = "PERSON EXIT"
+FENCE_ALERTS = (EXIT, PERSON_IN_FENCE, PERSON_EXIT)
+EXTERNAL_ALERT_TYPES = ("WILDLIFE", "WILDLIFE + PERSON", "PERSON", "LIVESTOCK", *FENCE_ALERTS)
+ALERT_TYPES = (*EXTERNAL_ALERT_TYPES, OFFLINE, DEGRADED)
 ALERT_FIELDS = (
     "event_id", "timestamp_utc", "frame_received_utc", "source", "source_seconds",
-    "status", "reason", "watch_zone", "model", "frame_to_alert_ms", "evidence", "track_id", "exit_boundary",
+    "status", "reason", "watch_zone", "model", "frame_to_alert_ms", "evidence", "track_id", "exit_boundary", "clip_index",
 )
 
 
+def validate_alert_rules(settings):
+    cooldown = settings.get("cooldown_seconds")
+    if type(cooldown) not in (int, float) or not isfinite(cooldown) or cooldown < 0:
+        raise ValueError("Alert cooldown must be zero or more seconds. Check live.cooldown_seconds in config.yaml.")
+    statuses = settings.get("alert_statuses")
+    if not isinstance(statuses, (list, tuple)) or any(not isinstance(status, str) for status in statuses):
+        raise ValueError("Alert types must be a list of names. Check live.alert_statuses in config.yaml.")
+    names = list(dict.fromkeys(" ".join(status.upper().split()) for status in statuses))
+    if unknown := [status for status in names if status not in ALERT_TYPES]:
+        labels = ", ".join(repr(status) for status in unknown)
+        raise ValueError(f"Unknown alert types ({labels}). Check live.alert_statuses in config.yaml.")
+    return names
+
+
 class LiveSession:
-    def __init__(self, source, cfg, *, opener=open_capture, detector_factory=build_detector, cleanup=None):
+    def __init__(self, source, cfg, *, opener=open_capture, detector_factory=build_detector, cleanup=None,
+                 sample_observer=None):
         self.source = source
         self.cfg = deepcopy(cfg)
         self.cfg["detector"]["device"] = "cpu"
@@ -55,8 +77,11 @@ class LiveSession:
         detail = self.settings.get("detail_zone")
         self.detail_zone = WatchZone(**detail) if detail else None
         self._validate_settings()
+        hook = self.cfg.get("alert_hook", {})
+        self.alert_hook = AlertHook(hook, EXTERNAL_ALERT_TYPES) if hook.get("enabled", False) else None
         self.detector_factory = detector_factory
         self.cleanup = cleanup
+        self.sample_observer = sample_observer
         if opener is open_capture:
             opener = partial(open_capture, decoder_threads=self.settings.get("decoder_threads"))
         self.reader = LatestFrameCapture(
@@ -72,7 +97,9 @@ class LiveSession:
         self.alert_count = 0
         self.frame_count = 0
         self.skipped = 0
+        self.discarded_after_selection = 0
         self.last_result = {}
+        self.startup_preview = None
         self.error = ""
         self.last_review = None
         self.boundary_guide = None
@@ -92,10 +119,16 @@ class LiveSession:
         for key in ("image_size", "crop_size"):
             if settings[key] < 32 or settings[key] % 32:
                 raise ValueError("Live image sizes must be positive multiples of 32.")
-        if settings["cooldown_seconds"] < 0 or set(settings["alert_statuses"]) - set(ALERT_TYPES):
-            raise ValueError("Invalid live alert rules.")
+        settings["alert_statuses"] = validate_alert_rules(settings)
+        if (settings.get("night_review_mode", "auto") not in {"off", "auto", "infrared"}
+                or settings.get("night_review_seconds", 2) <= 0):
+            raise ValueError("Invalid night review mode or interval.")
         if (settings.get("boundary_mode", "off") not in {"off", "watch_zone", "polygon"}
-                or not set(settings.get("boundary_groups", [LIVESTOCK])) <= {LIVESTOCK, WILD}
+                or settings.get("boundary_arming", "strict") not in {"strict", "adaptive"}
+                or not 0 <= settings.get("boundary_early_confidence", 0.70) <= 1
+                or not 0 < settings.get("boundary_approach_margin", 0.15) <= 0.5
+                or not set(settings.get("boundary_groups", [LIVESTOCK])) <= {HUMAN, LIVESTOCK, WILD}
+                or settings.get("person_boundary_anchor", "center") not in {"center", "feet"}
                 or not 0 <= settings.get("boundary_margin", 0.015) <= 0.10):
             raise ValueError("Invalid animal boundary settings.")
         if (not 320 <= settings.get("preview_width", 960) <= 1920
@@ -103,8 +136,18 @@ class LiveSession:
                 or settings.get("detail_tiles", 1) not in (1, 2)
                 or settings.get("overlay", "boxes") not in {"boxes", "markers"}):
             raise ValueError("Invalid live preview or detail settings.")
+        grid = settings.get("detail_grid", (2, 2))
+        sizes = settings.get("detail_crop_sizes", (384, settings["crop_size"]))
+        if (settings.get("detail_scan", "legacy") not in DETAIL_SCANS
+                or not 0 <= settings.get("detail_overlap", 0.25) <= 0.5
+                or len(grid) != 2 or any(type(n) is not int or not 1 <= n <= 4 for n in grid)
+                or len(sizes) != 2 or any(type(size) is not int or not 32 <= size <= 960 or size % 32
+                                          for size in sizes)):
+            raise ValueError("Invalid detail grid, overlap, or image sizes.")
 
     def start(self):
+        if self.alert_hook is not None:
+            self.alert_hook.start()
         self.thread.start()
 
     def stop(self):
@@ -129,6 +172,7 @@ class LiveSession:
             return {
                 "state": self.state, "running": live, "source": self.source.label,
                 "captured": captured, "analyzed": self.frame_count, "skipped": self.skipped,
+                "discarded_after_selection": self.discarded_after_selection,
                 "read_interruptions": failures, "recent_analyzed_fps": rate,
                 "capture_age_ms": round((monotonic() - last_frame.received) * 1000)
                 if last_frame is not None and live else None,
@@ -136,6 +180,8 @@ class LiveSession:
                 "last_result": dict(self.last_result),
                 "resource_use": dict(self.resource_use), "last_review": self.last_review,
                 "error": self.error, "boundary_guide": self.boundary_guide,
+                "startup_preview": self.startup_preview,
+                "external_alerts": self.alert_hook.counters() if self.alert_hook is not None else {},
             }
 
     def _alert(self, status, reason, frame=None, jpeg=None, *, track_id=None):
@@ -156,13 +202,14 @@ class LiveSession:
             event_id=event_id, timestamp_utc=datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
             frame_received_utc=datetime.fromtimestamp(frame.received_wall, timezone.utc)
             .isoformat(timespec="milliseconds") if frame else "",
-            source=self.source.label,
+            source=(frame.clip_label if frame and frame.clip_label else self.source.label),
             source_seconds=round(frame.source_seconds, 3) if frame and frame.source_seconds is not None else "",
             status=status, reason=reason, watch_zone=self.zone.as_row(),
             model=Path(self.cfg["detector"]["weights"]).name,
             frame_to_alert_ms=round((monotonic() - frame.received) * 1000, 1) if frame else "",
             evidence=evidence, track_id=track_id if track_id is not None else "",
             exit_boundary=self.boundary.as_row() if track_id is not None else "",
+            clip_index=frame.clip_index if frame and frame.clip_index is not None else "",
         )
         with (self.output / "alerts.csv").open("a", newline="", encoding="utf-8") as handle:
             writer = csv.DictWriter(handle, fieldnames=ALERT_FIELDS)
@@ -174,6 +221,8 @@ class LiveSession:
         with self.lock:
             self.alert_count += 1
             self.recent_alerts.appendleft(row)
+        if self.alert_hook is not None:
+            self.alert_hook.submit(row)
 
     def _jpeg(self, frame, detections, status, *, review=(), evidence=False, exit_tracks=()):
         overlay = "boxes" if evidence else self.settings.get("overlay", "boxes")
@@ -209,6 +258,10 @@ class LiveSession:
         boundary_counts = None
         tracker = (AnimalTracker(self.boundary, groups=self.settings.get("boundary_groups", [LIVESTOCK]),
                                  confidence=confirmer.tc, margin=self.settings.get("boundary_margin", 0.015),
+                                 arming=self.settings.get("boundary_arming", "strict"),
+                                 early_confidence=self.settings.get("boundary_early_confidence", 0.70),
+                                 approach_margin=self.settings.get("boundary_approach_margin", 0.15),
+                                 person_anchor=self.settings.get("person_boundary_anchor", "center"),
                                  timeout=max(1.25, 2.5 / self.settings["sample_fps"]))
                    if self.boundary else None)
         alert_statuses = set(self.settings["alert_statuses"])
@@ -266,6 +319,7 @@ class LiveSession:
                     or monotonic() - frame.received > self.settings["stale_seconds"]):
                 with self.lock:
                     self.skipped += skipped + 1
+                    self.discarded_after_selection += 1
                 continue
             previous_bad_frames = bad_frames
             bad_frames = bad_frames + 1 if detector.quality.degraded else 0
@@ -289,20 +343,37 @@ class LiveSession:
                                               if item["in_zone"] and item["confidence"] >= confirmer.tc))
                 boundary_counts = dict(Counter(item["boundary_position"] for item in detections
                                                if "boundary_position" in item and item["confidence"] >= confirmer.tc))
+                if tracker is not None and HUMAN in tracker.groups:
+                    boundary_counts["people_inside"] = sum(
+                        item["cls"] == HUMAN and item.get("boundary_position") == "inside"
+                        and item["confidence"] >= confirmer.tc for item in detections
+                    )
                 next_preview = now + 1 / self.settings.get("preview_fps", self.settings["sample_fps"])
             alerts = []
             if status != previous_status and status in alert_statuses:
                 alerts.append((status, reason))
             if bad_frames >= 3 > previous_bad_frames and DEGRADED in alert_statuses:
                 alerts.append((DEGRADED, "Watch zone is very dark or has little visible contrast"))
-            exit_tracks = [animal["track_id"] for animal in exits] if EXIT in alert_statuses else []
-            if alerts or exit_tracks:
+            tracked_alerts = []
+            if PERSON_IN_FENCE in alert_statuses:
+                tracked_alerts.extend((PERSON_IN_FENCE, item, "confirmed inside the fence") for item in detections
+                                      if item["cls"] == HUMAN and item.get("boundary_entered"))
+            exit_tracks = []
+            for item in exits:
+                exit_status = PERSON_EXIT if item["cls"] == HUMAN else EXIT
+                if exit_status in alert_statuses:
+                    exit_tracks.append(item["track_id"])
+                    tracked_alerts.append((exit_status, item, "crossed out"))
+            if alerts or tracked_alerts:
                 evidence = self._jpeg(frame.image, detections, status, evidence=True, exit_tracks=exit_tracks)
                 for alert_status, message in alerts:
                     self._alert(alert_status, message, frame, evidence)
-                for animal in exits:
-                    self._alert(EXIT, f"{animal['raw_label'].capitalize()} #{animal['track_id']} crossed out",
-                                frame, evidence, track_id=animal["track_id"])
+                for alert_status, item, event in tracked_alerts:
+                    track_id = item["track_id"]
+                    self._alert(alert_status, f"{item['raw_label'].capitalize()} #{track_id} {event}",
+                                frame, evidence, track_id=track_id)
+            if self.sample_observer is not None:
+                self.sample_observer(frame.source_seconds, frame.image.shape, detections)
             previous_status = status
             if now - last_resource >= 1:
                 resource = {"process_cpu_pct": self.process.cpu_percent(),
@@ -313,6 +384,7 @@ class LiveSession:
             with self.lock:
                 self.state = state
                 self.frame_count += 1
+                self.startup_preview = None
                 self.recent_results.append(monotonic())
                 self.skipped += skipped
                 if detector.review_candidates:
@@ -323,6 +395,7 @@ class LiveSession:
                     "boundary_counts": boundary_counts,
                     "status": status, "reason": reason,
                     "degraded": bad_frames >= 3, "source_seconds": frame.source_seconds,
+                    "brightness": detector.quality.brightness, "contrast": detector.quality.contrast,
                     "frame_to_result_ms": round((monotonic() - frame.received) * 1000, 1),
                     "crop_passes": detector.crop_count, "review_passes": detector.review_passes,
                 }
@@ -330,17 +403,38 @@ class LiveSession:
 
     def _run(self):
         final_state = "ERROR"
+        webcam = self.source.kind == "webcam"
+        error_stage = "camera" if webcam else "detector"
         try:
+            if webcam:
+                self._set_state("CONNECTING")
+                self.reader.start()
+                wait_seconds = self.settings["timeout_ms"] / 1000 + self.settings["reconnect_seconds"]
+                _, first, _, _ = self.reader.wait_after(0, wait_seconds)
+                if self.stop_flag.is_set():
+                    final_state = "STOPPED"
+                    return
+                if first is None:
+                    with self.lock:
+                        self.error = self.reader.startup_error or "webcam_timeout"
+                    return
+                preview = self._jpeg(first.image, [], CLEAR)
+                with self.lock:
+                    self.startup_preview = preview
+                    self.state = "STARTING"
+                error_stage = "detector"
             base = self.detector_factory(self.cfg, image_size=self.settings["image_size"])
             base.detect(np.zeros((320, 320, 3), dtype=np.uint8))
             decision = self.cfg["decision"]
             confirmer = TemporalConfirmer(decision["confirm_frames"], decision["buffer_frames"],
                                           decision["accept_confidence"])
             review_detector = None
-            if weights := self.settings.get("night_review_weights"):
+            weights = self.settings.get("night_review_weights")
+            if weights and self.settings.get("night_review_mode", "auto") != "off":
                 self.settings["review_confidence"] = decision["accept_confidence"]
                 review_config = deepcopy(self.cfg)
-                review_config["detector"].update(weights=weights, confidence=0.30)
+                path = resolve(self.cfg, weights)
+                review_config["detector"].update(weights=str(path), confidence=0.30)
                 review_detector = build_detector(review_config, image_size=640)
                 review_detector.detect(np.zeros((320, 320, 3), dtype=np.uint8))
             detector = ZoneDetector(base, self.zone, self.settings, self.settings["sample_fps"],
@@ -348,18 +442,22 @@ class LiveSession:
             if self.stop_flag.is_set():
                 final_state = "STOPPED"
             else:
-                self.reader.start()
+                if not webcam:
+                    self.reader.start()
+                error_stage = "processing"
                 final_state = self._analyze(detector, confirmer)
         except (OSError, RuntimeError, ValueError, ImportError, cv2.error) as exc:
             # Do not put capture URLs or library errors containing credentials in the dashboard.
             with self.lock:
-                self.error = type(exc).__name__
+                self.error = f"{error_stage}:{type(exc).__name__}"
             final_state = "STOPPED" if self.stop_flag.is_set() else "ERROR"
         finally:
             self.reader.stop()
             if self.reader.thread.ident is not None:
                 self.reader.thread.join()
             self.reader.release_frame()
+            if self.alert_hook is not None:
+                self.alert_hook.close()
             if self.cleanup is not None:
                 self.cleanup()
             self._set_state(final_state)

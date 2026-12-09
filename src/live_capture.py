@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass, field
+from itertools import cycle
 from math import isfinite
 from pathlib import Path
 from threading import Condition, Event, Thread
@@ -15,7 +17,7 @@ import cv2
 @dataclass(frozen=True)
 class VideoSource:
     kind: str
-    target: str | int = field(repr=False)
+    target: str | int | tuple[str, ...] = field(repr=False)
     label: str
 
     @classmethod
@@ -39,6 +41,13 @@ class VideoSource:
             raise ValueError("Choose a video file to replay.")
         return cls("replay", str(path), path.name)
 
+    @classmethod
+    def playlist(cls, paths):
+        entries = tuple(cls.replay(path).target for path in paths)
+        if not entries:
+            raise ValueError("A replay playlist needs at least one recording.")
+        return cls("playlist", entries, "Looping replay")
+
 
 @dataclass(frozen=True)
 class CapturedFrame:
@@ -48,10 +57,17 @@ class CapturedFrame:
     received_wall: float
     source_seconds: float | None
     image: object = field(repr=False)
+    clip_index: int | None = None
+    clip_label: str | None = None
 
 
 def open_capture(source, timeout_ms, *, decoder_threads=None):
     if source.kind == "webcam":
+        if sys.platform == "darwin":
+            capture = cv2.VideoCapture(source.target, cv2.CAP_AVFOUNDATION)
+            if capture.isOpened():
+                return capture
+            capture.release()
         return cv2.VideoCapture(source.target)
     params = [cv2.CAP_PROP_HW_ACCELERATION, cv2.VIDEO_ACCELERATION_NONE]
     if source.kind == "rtsp":
@@ -84,6 +100,8 @@ class LatestFrameCapture:
         self.sequence = 0
         self.generation = 0
         self.failures = 0
+        self.exposure = {}
+        self.startup_error = None
 
     def start(self):
         self.thread.start()
@@ -101,9 +119,14 @@ class LatestFrameCapture:
         with self.condition:
             self.frame = None
 
-    def _set_state(self, state, *, clear=False, failed=False):
+    def playlist_exposure(self):
+        with self.condition:
+            return dict(self.exposure)
+
+    def _set_state(self, state, *, clear=False, failed=False, startup_error=None):
         with self.condition:
             self.state = state
+            self.startup_error = startup_error
             if clear:
                 self.frame = None
             if failed:
@@ -119,39 +142,52 @@ class LatestFrameCapture:
             )
             return self.state, self.frame, self.sequence, self.failures
 
-    def _read(self, capture):
-        replay = self.source.kind == "replay"
+    def _read(self, capture, source, clip_index):
+        replay = source.kind == "replay"
         fps = capture.get(cv2.CAP_PROP_FPS) if replay else 0
         if not isfinite(fps) or fps <= 0:
             fps = 25.0
         start = monotonic()
+        last_frame = start
+        retry_window = min(self.timeout_ms / 1000, 2)
         index = 0
         self.generation += 1
         while not self.stop_flag.is_set():
             ok, image = capture.read()
             if not ok or image is None or image.size == 0:
+                if (source.kind == "webcam" and monotonic() - last_frame < retry_window
+                        and not self.stop_flag.wait(0.04)):
+                    continue
                 return
+            last_frame = monotonic()
             source_seconds = index / fps if replay else None
             if replay and self.stop_flag.wait(max(0.0, start + source_seconds - monotonic())):
                 return
             with self.condition:
                 self.sequence += 1
                 self.frame = CapturedFrame(self.sequence, self.generation, monotonic(), time(),
-                                           source_seconds, image)
+                                           source_seconds, image, clip_index,
+                                           source.label if clip_index is not None else None)
+                if clip_index is not None:
+                    self.exposure[clip_index] = self.exposure.get(clip_index, 0.0) + 1 / fps
                 self.state = "REPLAYING" if replay else "LIVE"
                 self.condition.notify_all()
             index += 1
 
     def _run(self):
+        playlist = (cycle(enumerate(VideoSource("replay", path, Path(path).name) for path in self.source.target))
+                    if self.source.kind == "playlist" else None)
+        startup_deadline = monotonic() + self.timeout_ms / 1000
         while not self.stop_flag.is_set():
+            clip_index, source = next(playlist) if playlist is not None else (None, self.source)
             capture = None
             opened = False
             before = self.sequence
             try:
-                capture = self.opener(self.source, self.timeout_ms)
+                capture = self.opener(source, self.timeout_ms)
                 opened = capture.isOpened()
                 if opened:
-                    self._read(capture)
+                    self._read(capture, source, clip_index)
             except (cv2.error, OSError):
                 pass
             finally:
@@ -159,8 +195,17 @@ class LatestFrameCapture:
                     capture.release()
             if self.stop_flag.is_set():
                 break
+            if playlist is not None:
+                if opened and self.sequence > before:
+                    continue
+                self._set_state("ERROR", clear=True, failed=True)
+                return
             if self.source.kind == "replay":
                 self._set_state("ENDED" if opened and self.sequence > before else "ERROR")
+                return
+            if self.source.kind == "webcam" and self.sequence == 0 and monotonic() >= startup_deadline:
+                self._set_state("ERROR", clear=True, failed=True,
+                                startup_error="webcam_no_frame" if opened else "webcam_open_failed")
                 return
             self._set_state("RECONNECTING", clear=True, failed=True)
             self.stop_flag.wait(self.reconnect_seconds)

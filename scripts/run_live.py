@@ -8,7 +8,7 @@ from time import monotonic, sleep
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.config import load_config  # noqa: E402
+from src.config import apply_model_profile, load_config  # noqa: E402
 from src.live import LiveSession  # noqa: E402
 from src.live_capture import VideoSource  # noqa: E402
 from src.live_profiles import PRESETS, apply_preset  # noqa: E402
@@ -23,6 +23,7 @@ def main():
     parser.add_argument("--seconds", type=float, help="Optional maximum session duration")
     parser.add_argument("--config", type=Path)
     parser.add_argument("--profile", choices=PRESETS, help="Apply a low-resource live preset")
+    parser.add_argument("--model-profile", help="Select COCO or a named model from the configuration")
     args = parser.parse_args()
     try:
         if args.seconds is not None and args.seconds <= 0:
@@ -36,6 +37,8 @@ def main():
         cfg = load_config(args.config)
         if args.profile:
             apply_preset(cfg, args.profile)
+        if args.model_profile:
+            apply_model_profile(cfg, args.model_profile)
         session = LiveSession(source, cfg)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))

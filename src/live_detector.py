@@ -7,6 +7,31 @@ import cv2
 
 from .classes import LIVESTOCK, UNKNOWN, WILD
 
+DETAIL_SCANS = {"legacy": "Single area or two tiles", "grid": "Overlapping grid", "multiscale": "Wide + overlapping grid"}
+
+
+def _tile_intervals(low, high, count, overlap_fraction):
+    span = (high - low) / (1 + (count - 1) * (1 - overlap_fraction))
+    step = span * (1 - overlap_fraction)
+    return [(round(low + n * step), round(low + n * step + span)) for n in range(count)]
+
+
+def detail_windows(bounds, frame_shape, settings):
+    """Return valid crop windows in round-robin order for a fixed-size source."""
+    x1, y1, x2, y2 = bounds
+    height, width = frame_shape[:2]
+    rows, columns = settings.get("detail_grid", (2, 2))
+    fraction = settings.get("detail_overlap", 0.25)
+    scan = settings.get("detail_scan", "legacy")
+    wide_size, tile_size = settings.get("detail_crop_sizes", (384, settings["crop_size"]))
+    windows = [(*bounds, wide_size)] if scan == "multiscale" else []
+    for top, bottom in _tile_intervals(y1, y2, rows, fraction):
+        for left, right in _tile_intervals(x1, x2, columns, fraction):
+            windows.append((left, top, right, bottom, tile_size))
+    return [window for window in windows
+            if (min(window[2] - window[0], window[3] - window[1]) >= 32
+                and (window[2] - window[0]) * (window[3] - window[1]) < 0.72 * width * height)]
+
 
 def overlap(first, second):
     x1, y1 = max(first[0], second[0]), max(first[1], second[1])
@@ -48,12 +73,16 @@ class ZoneDetector:
         self.last_crop = float("-inf")
         self.crop_cost = None
         self.crop_count = 0
+        self.window_shape = None
+        self.windows = []
         self.quality = FrameQuality(0, 0, False)
 
     def _review_if_due(self, frame, detections, began, base_cost):
         self.review_candidates = []
+        mode = self.settings.get("night_review_mode", "auto")
         if (self.review_detector is None
-                or self.quality.brightness > self.settings.get("night_review_brightness", 100)
+                or mode == "off"
+                or (mode == "auto" and self.quality.brightness > self.settings.get("night_review_brightness", 100))
                 or began - self.last_review < self.settings.get("night_review_seconds", 2)
                 or base_cost + (self.review_cost if self.review_cost is not None else base_cost) > self.frame_budget):
             return False
@@ -89,7 +118,19 @@ class ZoneDetector:
         target = self.detail_zone or self.zone
         x1, y1 = int(width * target.left), int(height * target.top)
         x2, y2 = round(width * target.right), round(height * target.bottom)
-        if self.detail_zone is not None and self.settings.get("detail_tiles", 1) == 2:
+        mode = self.settings["crop_mode"]
+        if mode == "off":
+            return detections
+        scan = self.settings.get("detail_scan", "legacy")
+        crop_size = self.settings["crop_size"]
+        if scan != "legacy":
+            if self.window_shape != (height, width):
+                self.window_shape = height, width
+                self.windows = detail_windows((x1, y1, x2, y2), frame.shape, self.settings)
+            if not self.windows:
+                return detections
+            x1, y1, x2, y2, crop_size = self.windows[self.crop_count % len(self.windows)]
+        elif self.detail_zone is not None and self.settings.get("detail_tiles", 1) == 2:
             tile_left = self.crop_count % 2 == 0
             if x2 - x1 >= y2 - y1:
                 span = round((x2 - x1) * 0.60)
@@ -98,12 +139,10 @@ class ZoneDetector:
                 span = round((y2 - y1) * 0.60)
                 y1, y2 = (y1, y1 + span) if tile_left else (y2 - span, y2)
         crop = frame[y1:max(y1 + 1, y2), x1:max(x1 + 1, x2)]
-        crop_size = self.settings["crop_size"]
         since_crop = start - self.last_crop
-        mode = self.settings["crop_mode"]
         large_crop = (crop.shape[0] * crop.shape[1] >= 0.72 * height * width if self.detail_zone is not None
                       else max(crop.shape[:2]) >= 0.83 * max(height, width))
-        if (mode == "off" or max(crop.shape[:2]) < crop_size or large_crop
+        if ((scan == "legacy" and (max(crop.shape[:2]) < crop_size or large_crop))
                 or since_crop < 1 / self.settings["max_crop_fps"]
                 or base_cost + (self.crop_cost if self.crop_cost is not None else base_cost) > self.frame_budget):
             return detections

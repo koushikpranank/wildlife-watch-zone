@@ -18,7 +18,7 @@ flowchart LR
 
 The tracker uses the position and overlap of successive detections and a short motion estimate. A track must have two qualifying observations inside and then two outside. The margin on both sides defaults to 1.5% of the shorter image side. Low-score detections can help keep an existing track, and only qualifying observations count toward an exit. A brief miss cannot supply an outside observation. Lost tracks expire, and a degraded camera view or reconnect clears the current tracks. The track ID is local to one session. Heavy overlap, camera movement and poor visibility can still cause missed exits or identity switches.
 
-The **Animal exit alerts** panel supports a rectangular watch zone or a custom polygon. It shows which animals are inside, near the boundary, or outside, with session track IDs beside their markers. An exit produces an on-screen alarm, a CSV record, and saved frame evidence. Keep visible ground on both sides so there are enough outside observations. The violet detail area is separately available to allocate more pixels to distant animals.
+The **Fence & alerts** panel supports a rectangular watch zone or a custom polygon. It shows which animals are inside, near the boundary, or outside, with session track IDs beside their markers. An exit produces an on-screen alert, a CSV record, and saved frame evidence. Keep visible ground on both sides so there are enough outside observations. Use the separate violet detail area to allocate more pixels to distant animals.
 
 ### Replay checks
 
@@ -49,7 +49,7 @@ The four smallest selected cattle boxes each covered less than 0.4% of the sourc
 
 ## Repeat the setup
 
-Choose **Animal exit alerts → Custom polygon** with **Track exits for → Wildlife** for the zebra demonstration. Enter the following in the vertex field:
+For the zebra demonstration, choose **Fence & alerts → Custom fence** and select **Wildlife** under **Track inside the fence**. In **Fence options**, choose **Enter coordinates** and use the following vertices:
 
 ```text
 30,42

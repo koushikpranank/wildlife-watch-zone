@@ -1,0 +1,67 @@
+{
+  "host": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "cpu": "arm",
+    "ram_mib": 24576
+  },
+  "profile": "Balanced",
+  "max_alert_delay_s": 3.0,
+  "models": {
+    "yolov8n": {
+      "weights_sha256": "02e1c78f305e8590cdc13e1149f410b2f1eb4651a6da68704b52c488d98640c1",
+      "metrics": {
+        "camera_hours": 0.005622,
+        "seconds": 20.24,
+        "matched_exits": 0,
+        "missed_exits": 1,
+        "exit_recall": 0.0,
+        "unmatched_alarms": 0,
+        "false_alarms_per_camera_hour": 0.0,
+        "identity_switches": 0,
+        "matched_track_samples": 6,
+        "labeled_track_samples": 14,
+        "median_delay_s": null,
+        "delay_range_s": null
+      },
+      "sessions": [
+        {
+          "session": "ir-peru",
+          "site": "Danilo V\u00e1squez camera, Peru",
+          "metrics": {
+            "seconds": 20.24,
+            "hand_labeled_exits": 1,
+            "matched_exits": 0,
+            "missed_exits": [
+              {
+                "id": "andean-1",
+                "last_inside_s": 3.64,
+                "first_outside_s": 3.8
+              }
+            ],
+            "unmatched_alarms": 0,
+            "false_alarms_per_camera_hour": 0.0,
+            "identity_switches": 0,
+            "box_matches": 6,
+            "labeled_track_samples": 14,
+            "alarms": [],
+            "verified_empty_seconds": 14.24,
+            "alarms_during_verified_empty": 0
+          },
+          "runtime": {
+            "cpu_one_core_pct": 32.77,
+            "idle_rss_mib": 62.7,
+            "sampled_peak_rss_mib": 343.6,
+            "wall_seconds": 20.24,
+            "p95_ms": 76.0,
+            "captured": 506,
+            "analyzed": 101,
+            "detail_passes": 0,
+            "night_passes": 0,
+            "night_review_seconds": [],
+            "alerts": []
+          }
+        }
+      ]
+    }
+  }
+}

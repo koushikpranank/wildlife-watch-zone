@@ -1,0 +1,1131 @@
+{
+  "timing": "Manually reviewed media positions in seconds; boxes are normalized x1,y1,x2,y2. null marks an unscorable occlusion. Exit interval records last clearly inside and first clearly outside.",
+  "prep": "Entire original recording. H.264 at 25fps, width capped at 1280, CRF 22, muted, same content start/end.",
+  "sessions": [
+    {
+      "id": "zebra-control",
+      "site": "Nairobi National Park, Kenya",
+      "scope": "previous_demo",
+      "source": "https://commons.wikimedia.org/wiki/File:Zebra_at_Nairobi_National_Park.webm",
+      "credit": "Masum-al-Hasan Rocky",
+      "license": "CC BY-SA 4.0",
+      "conditions": [
+        "two close exits",
+        "partial overlap",
+        "day RGB"
+      ],
+      "file": "zebra-control.mp4",
+      "duration_s": 8.44,
+      "frame_count": 211,
+      "sha256": "43aa322ec21eb7ea3b6ba14141666ec6f1f4b38beb341a7f0869ee281fbfcfe2",
+      "boundary": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0.62
+        ],
+        [
+          0,
+          0.62
+        ]
+      ],
+      "groups": [
+        "wild_animal"
+      ],
+      "tracks": [
+        {
+          "id": "zebra-left",
+          "label": "zebra",
+          "keyframes": [
+            [
+              0,
+              [
+                0.31,
+                0.32,
+                0.47,
+                0.57
+              ]
+            ],
+            [
+              1,
+              [
+                0.31,
+                0.32,
+                0.47,
+                0.57
+              ]
+            ],
+            [
+              2,
+              [
+                0.3,
+                0.32,
+                0.46,
+                0.57
+              ]
+            ],
+            [
+              3,
+              [
+                0.32,
+                0.32,
+                0.49,
+                0.57
+              ]
+            ],
+            [
+              3.6,
+              [
+                0.355,
+                0.33,
+                0.5,
+                0.53
+              ]
+            ],
+            [
+              4,
+              [
+                0.37,
+                0.33,
+                0.5,
+                0.54
+              ]
+            ],
+            [
+              4.4,
+              [
+                0.38,
+                0.4,
+                0.505,
+                0.59
+              ]
+            ],
+            [
+              4.72,
+              [
+                0.385,
+                0.42,
+                0.505,
+                0.61
+              ]
+            ],
+            [
+              4.8,
+              [
+                0.385,
+                0.42,
+                0.505,
+                0.62
+              ]
+            ],
+            [
+              4.88,
+              [
+                0.385,
+                0.44,
+                0.505,
+                0.63
+              ]
+            ],
+            [
+              5.2,
+              [
+                0.39,
+                0.44,
+                0.51,
+                0.65
+              ]
+            ],
+            [
+              5.6,
+              [
+                0.39,
+                0.43,
+                0.515,
+                0.68
+              ]
+            ],
+            [
+              6,
+              [
+                0.4,
+                0.43,
+                0.52,
+                0.68
+              ]
+            ],
+            [
+              6.4,
+              [
+                0.405,
+                0.41,
+                0.53,
+                0.65
+              ]
+            ],
+            [
+              6.8,
+              [
+                0.41,
+                0.4,
+                0.535,
+                0.61
+              ]
+            ],
+            [
+              7.2,
+              [
+                0.41,
+                0.39,
+                0.53,
+                0.59
+              ]
+            ],
+            [
+              7.6,
+              [
+                0.395,
+                0.38,
+                0.52,
+                0.58
+              ]
+            ],
+            [
+              8.4,
+              [
+                0.37,
+                0.43,
+                0.51,
+                0.61
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "zebra-right",
+          "label": "zebra",
+          "keyframes": [
+            [
+              0,
+              [
+                0.45,
+                0.33,
+                0.57,
+                0.57
+              ]
+            ],
+            [
+              1,
+              [
+                0.44,
+                0.34,
+                0.55,
+                0.56
+              ]
+            ],
+            [
+              2,
+              [
+                0.43,
+                0.34,
+                0.55,
+                0.57
+              ]
+            ],
+            [
+              3,
+              [
+                0.45,
+                0.33,
+                0.57,
+                0.56
+              ]
+            ],
+            [
+              3.6,
+              [
+                0.49,
+                0.33,
+                0.59,
+                0.54
+              ]
+            ],
+            [
+              4,
+              [
+                0.5,
+                0.33,
+                0.6,
+                0.56
+              ]
+            ],
+            [
+              4.4,
+              [
+                0.51,
+                0.36,
+                0.61,
+                0.59
+              ]
+            ],
+            [
+              4.72,
+              [
+                0.515,
+                0.39,
+                0.615,
+                0.61
+              ]
+            ],
+            [
+              4.88,
+              [
+                0.515,
+                0.41,
+                0.62,
+                0.62
+              ]
+            ],
+            [
+              4.96,
+              [
+                0.52,
+                0.41,
+                0.62,
+                0.63
+              ]
+            ],
+            [
+              5.2,
+              [
+                0.52,
+                0.42,
+                0.625,
+                0.65
+              ]
+            ],
+            [
+              5.6,
+              [
+                0.52,
+                0.43,
+                0.625,
+                0.68
+              ]
+            ],
+            [
+              6,
+              [
+                0.53,
+                0.44,
+                0.63,
+                0.69
+              ]
+            ],
+            [
+              6.4,
+              [
+                0.54,
+                0.39,
+                0.65,
+                0.64
+              ]
+            ],
+            [
+              6.8,
+              [
+                0.54,
+                0.38,
+                0.65,
+                0.61
+              ]
+            ],
+            [
+              7.2,
+              [
+                0.54,
+                0.37,
+                0.64,
+                0.6
+              ]
+            ],
+            [
+              7.6,
+              [
+                0.54,
+                0.38,
+                0.645,
+                0.59
+              ]
+            ],
+            [
+              8.4,
+              [
+                0.54,
+                0.39,
+                0.66,
+                0.62
+              ]
+            ]
+          ]
+        }
+      ],
+      "events": [
+        {
+          "id": "zebra-left",
+          "last_inside_s": 4.8,
+          "first_outside_s": 4.88
+        },
+        {
+          "id": "zebra-right",
+          "last_inside_s": 4.88,
+          "first_outside_s": 4.96
+        }
+      ],
+      "empty_intervals_seconds": [],
+      "max_gap_seconds": 1.5,
+      "note": "Development site carried as a reference control. Two identifiable zebras cross in close succession."
+    },
+    {
+      "id": "roe-deer",
+      "site": "Vitosha Nature Park, Bulgaria",
+      "scope": "new_public_site",
+      "source": "https://commons.wikimedia.org/wiki/File:Capreolus_capreolus-roe_deer-Bulgaria-female-4_VP8.webm",
+      "credit": "Neli St Ivanova / Balkani Wildlife Society",
+      "license": "CC BY-SA 4.0",
+      "conditions": [
+        "distant subject",
+        "fast motion and softness",
+        "snow background"
+      ],
+      "file": "roe-deer.mp4",
+      "duration_s": 9.96,
+      "frame_count": 249,
+      "sha256": "c93c39ecc1b8c06897a8d9413f86d8146cb9585a6f1a5cafc7853de1aac97ee8",
+      "boundary": [
+        [
+          0,
+          0
+        ],
+        [
+          0.63,
+          0
+        ],
+        [
+          0.63,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "groups": [
+        "wild_animal"
+      ],
+      "tracks": [
+        {
+          "id": "roe-1",
+          "label": "roe deer",
+          "keyframes": [
+            [
+              0,
+              [
+                0.43,
+                0.5,
+                0.56,
+                0.69
+              ]
+            ],
+            [
+              0.8,
+              [
+                0.48,
+                0.5,
+                0.58,
+                0.66
+              ]
+            ],
+            [
+              1.6,
+              [
+                0.53,
+                0.51,
+                0.59,
+                0.65
+              ]
+            ],
+            [
+              2,
+              [
+                0.54,
+                0.5,
+                0.595,
+                0.64
+              ]
+            ],
+            [
+              2.4,
+              [
+                0.55,
+                0.49,
+                0.61,
+                0.61
+              ]
+            ],
+            [
+              2.8,
+              [
+                0.565,
+                0.43,
+                0.62,
+                0.58
+              ]
+            ],
+            [
+              3.08,
+              [
+                0.59,
+                0.4,
+                0.645,
+                0.55
+              ]
+            ],
+            [
+              3.4,
+              [
+                0.62,
+                0.34,
+                0.66,
+                0.53
+              ]
+            ],
+            [
+              3.6,
+              [
+                0.63,
+                0.32,
+                0.67,
+                0.46
+              ]
+            ],
+            [
+              4,
+              [
+                0.65,
+                0.29,
+                0.69,
+                0.4
+              ]
+            ],
+            [
+              4.4,
+              [
+                0.665,
+                0.21,
+                0.69,
+                0.32
+              ]
+            ],
+            [
+              4.8,
+              [
+                0.67,
+                0.13,
+                0.7,
+                0.27
+              ]
+            ],
+            [
+              5.32,
+              null
+            ]
+          ]
+        }
+      ],
+      "events": [
+        {
+          "id": "roe-1",
+          "last_inside_s": 3.16,
+          "first_outside_s": 3.4
+        }
+      ],
+      "empty_intervals_seconds": [
+        [
+          6,
+          9.96
+        ]
+      ],
+      "max_gap_seconds": 1.5,
+      "note": "The deer moves away across the vertical boundary. Mark the exit with the box bottom center."
+    },
+    {
+      "id": "ir-peru",
+      "site": "Danilo V\u00e1squez camera, Peru",
+      "scope": "previous_demo",
+      "source": "https://zenodo.org/records/19964656",
+      "credit": "Danilo V\u00e1squez",
+      "license": "CC BY-NC-ND 4.0",
+      "conditions": [
+        "infrared",
+        "initial motion blur",
+        "occlusion",
+        "empty tail"
+      ],
+      "file": "ir-peru.mp4",
+      "duration_s": 20.24,
+      "frame_count": 506,
+      "sha256": "e5bffab4bb0c2508ef1fdc61a2e4f0abbe826ecd331216c06329157b0980f1a9",
+      "boundary": [
+        [
+          0,
+          0.62
+        ],
+        [
+          1,
+          0.62
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "groups": [
+        "wild_animal"
+      ],
+      "tracks": [
+        {
+          "id": "andean-1",
+          "label": "Andean bear",
+          "keyframes": [
+            [
+              1.6,
+              null
+            ],
+            [
+              2.08,
+              [
+                0.07,
+                0.0,
+                0.49,
+                0.94
+              ]
+            ],
+            [
+              2.4,
+              [
+                0.11,
+                0.0,
+                0.41,
+                0.93
+              ]
+            ],
+            [
+              2.72,
+              [
+                0.11,
+                0.0,
+                0.37,
+                0.86
+              ]
+            ],
+            [
+              3.04,
+              [
+                0.11,
+                0.0,
+                0.41,
+                0.76
+              ]
+            ],
+            [
+              3.36,
+              [
+                0.12,
+                0.0,
+                0.39,
+                0.72
+              ]
+            ],
+            [
+              3.64,
+              [
+                0.13,
+                0.0,
+                0.39,
+                0.63
+              ]
+            ],
+            [
+              3.8,
+              [
+                0.14,
+                0.0,
+                0.39,
+                0.6
+              ]
+            ],
+            [
+              4,
+              [
+                0.15,
+                0.0,
+                0.42,
+                0.59
+              ]
+            ],
+            [
+              4.32,
+              [
+                0.17,
+                0.02,
+                0.44,
+                0.55
+              ]
+            ],
+            [
+              4.64,
+              [
+                0.19,
+                0.03,
+                0.44,
+                0.51
+              ]
+            ],
+            [
+              4.96,
+              [
+                0.22,
+                0.04,
+                0.46,
+                0.49
+              ]
+            ],
+            [
+              5.6,
+              null
+            ]
+          ]
+        }
+      ],
+      "events": [
+        {
+          "id": "andean-1",
+          "last_inside_s": 3.64,
+          "first_outside_s": 3.8
+        }
+      ],
+      "empty_intervals_seconds": [
+        [
+          6,
+          20.24
+        ]
+      ],
+      "max_gap_seconds": 1.5,
+      "note": "Danilo Vasquez.zip member Danilo Vasquez/Video 1.MP4. First portion contains a partly cropped bear. Only numeric results are shared."
+    },
+    {
+      "id": "badger-family",
+      "site": "Balkani badger sett camera, Bulgaria",
+      "scope": "new_public_site",
+      "source": "https://commons.wikimedia.org/wiki/File:Badger_family_with_3_cubs_in_Bulgaria.webm",
+      "credit": "Balkani Wildlife Society",
+      "license": "CC BY 4.0",
+      "conditions": [
+        "infrared",
+        "animals overlapping",
+        "negative boundary control"
+      ],
+      "file": "badger-family.mp4",
+      "duration_s": 30.12,
+      "frame_count": 753,
+      "sha256": "4c0f77acdf782d6a48858bd464b37f0ab2ce508854cb716089f6a1500e98b3ff",
+      "boundary": [
+        [
+          0.5,
+          0.4
+        ],
+        [
+          1,
+          0.4
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0.5,
+          1
+        ]
+      ],
+      "groups": [
+        "wild_animal"
+      ],
+      "tracks": [],
+      "events": [],
+      "empty_intervals_seconds": [],
+      "max_gap_seconds": 1.5,
+      "note": "No visible badger crosses the marked left or top edges. Dense overlap precluded consistent individual ID labels; scored for alarms only."
+    },
+    {
+      "id": "black-bear",
+      "site": "Oregon trail camera, USA",
+      "scope": "new_public_site",
+      "source": "https://commons.wikimedia.org/wiki/File:Black_bear_-_trail_camera.webm",
+      "credit": "Kameron Perensovich",
+      "license": "CC BY-SA 2.0",
+      "conditions": [
+        "fixed trail camera",
+        "occlusion by vegetation",
+        "close pass",
+        "empty tail"
+      ],
+      "file": "black-bear.mp4",
+      "duration_s": 64.2,
+      "frame_count": 1605,
+      "sha256": "71a9eaf20c2345724de6d4087190f702a7c8617ea7204e46882e16d4f4922df9",
+      "boundary": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0.82
+        ],
+        [
+          0,
+          0.82
+        ]
+      ],
+      "groups": [
+        "wild_animal"
+      ],
+      "tracks": [
+        {
+          "id": "bear-1",
+          "label": "black bear",
+          "keyframes": [
+            [
+              4,
+              [
+                0.0,
+                0.31,
+                0.26,
+                0.67
+              ]
+            ],
+            [
+              6,
+              [
+                0.0,
+                0.4,
+                0.31,
+                0.69
+              ]
+            ],
+            [
+              8,
+              [
+                0.0,
+                0.4,
+                0.31,
+                0.68
+              ]
+            ],
+            [
+              10,
+              [
+                0.01,
+                0.39,
+                0.31,
+                0.67
+              ]
+            ],
+            [
+              12,
+              [
+                0.07,
+                0.29,
+                0.37,
+                0.69
+              ]
+            ],
+            [
+              14,
+              [
+                0.19,
+                0.24,
+                0.49,
+                0.7
+              ]
+            ],
+            [
+              16,
+              [
+                0.18,
+                0.28,
+                0.54,
+                0.7
+              ]
+            ],
+            [
+              18,
+              [
+                0.2,
+                0.28,
+                0.49,
+                0.7
+              ]
+            ],
+            [
+              20,
+              [
+                0.29,
+                0.19,
+                0.56,
+                0.61
+              ]
+            ],
+            [
+              22,
+              [
+                0.44,
+                0.24,
+                0.56,
+                0.57
+              ]
+            ],
+            [
+              24,
+              [
+                0.44,
+                0.25,
+                0.58,
+                0.54
+              ]
+            ],
+            [
+              26,
+              [
+                0.44,
+                0.25,
+                0.57,
+                0.53
+              ]
+            ],
+            [
+              28,
+              [
+                0.42,
+                0.19,
+                0.55,
+                0.51
+              ]
+            ],
+            [
+              30,
+              [
+                0.38,
+                0.06,
+                0.5,
+                0.52
+              ]
+            ],
+            [
+              32,
+              [
+                0.4,
+                0.07,
+                0.5,
+                0.51
+              ]
+            ],
+            [
+              34,
+              [
+                0.42,
+                0.22,
+                0.55,
+                0.5
+              ]
+            ],
+            [
+              36,
+              [
+                0.31,
+                0.11,
+                0.52,
+                0.66
+              ]
+            ],
+            [
+              38,
+              [
+                0.31,
+                0.08,
+                0.47,
+                0.65
+              ]
+            ],
+            [
+              39,
+              [
+                0.31,
+                0.16,
+                0.48,
+                0.64
+              ]
+            ],
+            [
+              40,
+              [
+                0.31,
+                0.16,
+                0.48,
+                0.64
+              ]
+            ],
+            [
+              41,
+              [
+                0.32,
+                0.18,
+                0.47,
+                0.64
+              ]
+            ],
+            [
+              42,
+              [
+                0.31,
+                0.19,
+                0.48,
+                0.67
+              ]
+            ],
+            [
+              42.88,
+              [
+                0.32,
+                0.19,
+                0.49,
+                0.78
+              ]
+            ],
+            [
+              43.04,
+              [
+                0.32,
+                0.19,
+                0.49,
+                0.81
+              ]
+            ],
+            [
+              43.12,
+              [
+                0.32,
+                0.18,
+                0.5,
+                0.84
+              ]
+            ],
+            [
+              43.6,
+              [
+                0.32,
+                0.17,
+                0.51,
+                0.87
+              ]
+            ],
+            [
+              44,
+              [
+                0.33,
+                0.2,
+                0.54,
+                1.0
+              ]
+            ],
+            [
+              45,
+              [
+                0.32,
+                0.22,
+                0.57,
+                1.0
+              ]
+            ],
+            [
+              46,
+              [
+                0.29,
+                0.2,
+                0.6,
+                1.0
+              ]
+            ],
+            [
+              47,
+              [
+                0.31,
+                0.15,
+                0.65,
+                1.0
+              ]
+            ],
+            [
+              48,
+              [
+                0.32,
+                0.17,
+                0.75,
+                1.0
+              ]
+            ],
+            [
+              49,
+              null
+            ],
+            [
+              58,
+              null
+            ]
+          ]
+        }
+      ],
+      "events": [
+        {
+          "id": "bear-1",
+          "last_inside_s": 43.04,
+          "first_outside_s": 43.12
+        }
+      ],
+      "empty_intervals_seconds": [
+        [
+          60,
+          64.2
+        ]
+      ],
+      "max_gap_seconds": 2.5,
+      "note": "The bear comes out of vegetation and crosses toward the camera before occluding the lens."
+    }
+  ]
+}

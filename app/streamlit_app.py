@@ -45,18 +45,34 @@ def analyze_upload(upload, *, video=False, max_seconds=None, progress=None):
         return result
 
 
-st.set_page_config(page_title="Wildlife Watch Zone", layout="wide")
+st.set_page_config(page_title="Wildlife Watch Zone", layout="wide", initial_sidebar_state="collapsed")
 st.markdown("""
 <style>
-    .stMainBlockContainer { max-width: 1480px; padding-top: 2.8rem; }
-    div[data-testid="stTabs"] { margin-top: 1rem; }
-    div[data-testid="stTabs"] button { min-height: 44px; font-weight: 550; }
-    .st-key-feed_setup, .st-key-monitor_feed { background: #141f1a; border-radius: 14px; }
-    .st-key-feed_placeholder {
-        display: grid; place-content: center; text-align: center; min-height: 310px;
-        background: #101815; border: 1px dashed #385244; border-radius: 10px;
+    .stMainBlockContainer { max-width: 1510px; padding-top: 2.75rem; }
+    .stMainBlockContainer h1 { font-size: clamp(1.8rem, 3.2vw, 2.7rem); letter-spacing: -.035em; }
+    div[data-testid="stTabs"] button { min-height: 42px; font-weight: 600; }
+    .st-key-feed_setup, .st-key-monitor_feed, .st-key-monitor_tools {
+        background: #16221c; border-radius: 12px;
     }
-    .st-key-feed_placeholder [data-testid="stMarkdownContainer"] { color: #b5c9bd; }
+    .st-key-feed_setup h3, .st-key-monitor_tools h3, .st-key-monitor_feed h3 {
+        font-size: 1.14rem; letter-spacing: -.015em;
+    }
+    .st-key-feed_placeholder, .st-key-fence_placeholder {
+        display: grid; place-content: center; text-align: center; min-height: 320px;
+        background: #101a14; border: 1px dashed #446452; border-radius: 8px;
+        padding: 1rem;
+    }
+    .st-key-feed_placeholder [data-testid="stMarkdownContainer"],
+    .st-key-fence_placeholder [data-testid="stMarkdownContainer"] { color: #c5d8cb; }
+    .st-key-feed_placeholder [data-testid="stIconMaterial"],
+    .st-key-fence_placeholder [data-testid="stIconMaterial"] { color: #a7e8b9; font-size: 32px; }
+    .st-key-feed_actions button, .st-key-monitor_feed button { min-height: 40px; }
+    .st-key-feed_actions button[data-testid="stBaseButton-primary"]:not(:disabled),
+    .st-key-monitor_feed button[data-testid="stBaseButton-primary"]:not(:disabled),
+    .st-key-monitor_tools [data-baseweb="tag"] { color: #12291c; }
+    .st-key-monitor_tools [data-baseweb="tag"] span[title] {
+        color: #12291c; max-width: none;
+    }
     .st-key-video_preview [data-testid="stImage"],
     .st-key-video_preview [data-testid="stImageContainer"] { width: 100% !important; }
     .st-key-video_preview [data-testid="stImage"] img {
@@ -64,9 +80,12 @@ st.markdown("""
         background: #0d1510; border-radius: 8px;
     }
     .st-key-monitor_feed [data-testid="stMetricValue"] { font-size: clamp(1rem, 2vw, 1.65rem); }
+    .monitor-legend { display: flex; flex-wrap: wrap; gap: .45rem .95rem; color: #d6e5db; font-size: .8rem; }
+    .monitor-legend span { display: inline-flex; align-items: center; gap: .35rem; }
+    .monitor-legend i { width: .68rem; height: .68rem; border-radius: 3px; background: var(--swatch); }
     @media (max-width: 720px) {
         .stMainBlockContainer { padding-top: 2rem; }
-        .st-key-feed_placeholder { min-height: 185px; }
+        .st-key-feed_placeholder, .st-key-fence_placeholder { min-height: 185px; }
     }
 </style>
 """, unsafe_allow_html=True)
@@ -75,7 +94,6 @@ zone_settings = cfg.get("watch_zone", {})
 defaults = WatchZone(**zone_settings)
 
 st.title("Wildlife Watch Zone")
-st.caption("Local camera monitoring and wildlife alert review")
 
 with st.sidebar:
     st.header("Watch zone")
