@@ -1,0 +1,45 @@
+# ---------------------------------------------------------------------------
+# Wildlife Watch Zone
+# ---------------------------------------------------------------------------
+detector:
+  weights: "yolov8n.pt"      # COCO-pretrained; replace with your fine-tuned weights
+  image_size: 640             # video frames
+  photo_image_size: 1728      # use when a photo's longest side is at least this large
+  confidence: 0.45           # detector-level confidence
+  iou: 0.45
+  device: "cpu"              # "cuda" if a GPU is available
+
+decision:
+  accept_confidence: 0.60    # Tc - a detection below this is ignored
+  confirm_frames: 3          # k - same class needed in the last n frames
+  buffer_frames: 5           # n - length of the sliding window
+  sample_fps: 5              # frames per second taken from the video
+
+watch_zone:
+  left: 0.0
+  top: 0.0
+  right: 1.0
+  bottom: 1.0
+
+live:
+  sample_fps: 5
+  image_size: 416
+  crop_mode: "adaptive"      # off, fixed, adaptive
+  crop_size: 416
+  max_crop_fps: 2
+  probe_seconds: 3
+  stale_seconds: 2
+  timeout_ms: 4000
+  reconnect_seconds: 2
+  cooldown_seconds: 10
+  alert_statuses: ["WILDLIFE", "WILDLIFE + PERSON", "CAMERA OFFLINE", "DEGRADED VIEW"]
+
+logging:
+  out_dir: "outputs/watch-zone"
+  event_log: "outputs/watch-zone/activity.csv"
+
+# COCO class -> our three classes. Replace after fine-tuning on your own dataset.
+class_map:
+  human: ["person"]
+  livestock: ["cow", "sheep", "horse", "dog", "cat"]
+  wild_animal: ["elephant", "bear", "zebra", "giraffe"]

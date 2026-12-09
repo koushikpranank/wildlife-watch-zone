@@ -1,0 +1,44 @@
+{
+  "clip": "pasture-test.mp4",
+  "clip_sha256": "b2539cd9d5c3c34fe74a7ece76695396ad3b14dcc3ae91acf64040e43ff29b42",
+  "source_size": [
+    1280,
+    720
+  ],
+  "source_fps": 30.0,
+  "target_sample_fps": 5,
+  "sampled_frames": 50,
+  "system": "macOS-27.2.1-arm64-arm-64bit",
+  "inference_threads": 2,
+  "versions": {
+    "torch": "2.13.0",
+    "opencv": "4.13.0",
+    "ultralytics": "8.4.231"
+  },
+  "detector_calls": [
+    {
+      "image_size": 320,
+      "timed_calls": 150,
+      "p50_ms": 9.02,
+      "p95_ms": 9.82
+    },
+    {
+      "image_size": 416,
+      "timed_calls": 150,
+      "p50_ms": 12.75,
+      "p95_ms": 13.24
+    },
+    {
+      "image_size": 640,
+      "timed_calls": 150,
+      "p50_ms": 21.1,
+      "p95_ms": 25.13
+    }
+  ],
+  "offline_pipeline_image_size": 640,
+  "offline_pipeline_seconds": [
+    5.933,
+    6.13,
+    6.442
+  ]
+}

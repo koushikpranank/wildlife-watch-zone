@@ -1,0 +1,11 @@
+# detection
+ultralytics>=8.1          # YOLOv8 detector (downloads yolov8n.pt on first run)
+torch>=2.1
+opencv-python>=4.8
+numpy>=1.24
+pillow>=10.0
+
+# app and reporting
+streamlit>=1.37
+pandas>=2.0
+pyyaml>=6.0
