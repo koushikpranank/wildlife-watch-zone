@@ -1,5 +1,6 @@
 """Local dashboard for reviewing wildlife activity in a virtual watch zone."""
 
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -29,16 +30,18 @@ def clear_analysis_results():
     clear_result("video_result")
 
 
-def analyze_upload(upload, *, video=False, max_seconds=None, progress=None):
+def analyze_upload(upload, *, video=False, max_seconds=None, progress=None, detail=False, probe=False):
     with tempfile.TemporaryDirectory(prefix="wildlife-watch-") as tmp:
         folder = Path(tmp)
         source = folder / Path(upload.name).name
         source.write_bytes(upload.getbuffer())
         if video:
             result = process_video(source, cfg=cfg, out_dir=folder / "result",
-                                   max_seconds=max_seconds, progress=progress)
+                                   max_seconds=max_seconds, progress=progress, detail=detail)
         else:
-            result = process_image(source, cfg=cfg, out_dir=folder / "result")
+            result = process_image(source, cfg=cfg, out_dir=folder / "result", detail=detail, probe=probe)
+            if result["sensitivity_path"]:
+                result["sensitivity_image"] = Path(result["sensitivity_path"]).read_bytes()
         output = Path(result["annotated_path"])
         result["media"] = output.read_bytes()
         result["filename"] = output.name
@@ -132,11 +135,14 @@ with tab_img:
         if frame is not None:
             with st.expander("Preview watch zone"):
                 st.image(draw_zone(frame, WatchZone(**cfg["watch_zone"])), channels="BGR")
+    photo_detail = st.checkbox("Scan overlapping photo tiles", on_change=clear_result, args=("photo_result",))
+    photo_probe = st.checkbox("Test sensitivity of the strongest animal box", on_change=clear_result,
+                              args=("photo_result",))
     if st.button("Analyze photo", type="primary", disabled=not (uploaded and valid_zone)):
         clear_result("photo_result")
         try:
             with st.spinner("Analyzing photo..."):
-                st.session_state["photo_result"] = analyze_upload(uploaded)
+                st.session_state["photo_result"] = analyze_upload(uploaded, detail=photo_detail, probe=photo_probe)
         except (OSError, ValueError) as exc:
             st.error(str(exc))
     result = st.session_state.get("photo_result")
@@ -152,18 +158,27 @@ with tab_img:
                 "Group": LABELS[d["cls"]], "Object": d["raw_label"],
                 "Confidence": round(d["confidence"], 2), "In zone": d["in_zone"],
             } for d in result["detections"]]), hide_index=True)
+        if explanation := result.get("explanation"):
+            with st.expander("Why this image has this status"):
+                st.json(explanation, expanded=1)
+                st.download_button("Download decision trace", json.dumps(explanation, indent=2),
+                                   "decision.json", mime="application/json")
+                if image := result.get("sensitivity_image"):
+                    st.image(image, caption="Occlusion sensitivity test")
 
 with tab_vid:
     uploaded = st.file_uploader("Upload a recording", type=["mp4", "mov", "avi", "webm"], key="recording",
                                 on_change=clear_result, args=("video_result",))
     limit = st.number_input("Process only the first N seconds (0 = whole clip)", 0, 600, 30,
                             on_change=clear_result, args=("video_result",))
+    video_detail = st.checkbox("Scan overlapping tiles in sampled frames", on_change=clear_result,
+                               args=("video_result",))
     if st.button("Analyze video", type="primary", disabled=not (uploaded and valid_zone)):
         clear_result("video_result")
         bar = st.progress(0.0, text="Analyzing video...")
         try:
             st.session_state["video_result"] = analyze_upload(
-                uploaded, video=True, max_seconds=limit or None,
+                uploaded, video=True, max_seconds=limit or None, detail=video_detail,
                 progress=lambda p: bar.progress(p, text="Analyzing video..."),
             )
         except (OSError, ValueError) as exc:
@@ -184,6 +199,9 @@ with tab_vid:
             st.info("No confirmed wildlife in the watch zone.")
         with st.expander("Review sampled frames"):
             st.dataframe(pd.DataFrame(result["events"]), hide_index=True, height=280)
+        if last_trace := result.get("last_explanation"):
+            with st.expander("Why the last analyzed frame has this status"):
+                st.json(last_trace, expanded=1)
 
 with tab_log:
     path = resolve(cfg, cfg["logging"]["event_log"])

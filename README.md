@@ -11,21 +11,24 @@ The [day, infrared, and CCTV guide](docs/NIGHT_AND_CCTV_VALIDATION.md) covers
 public test footage, drawing a fence, RTSP setup, and validation results.
 Use the [operations guide](docs/OPERATIONS.md) for CPU tuning, headless feeds,
 and optional alert delivery.
+Use the [explainable surveillance guide](docs/EXPLAINABLE_SURVEILLANCE.md) to
+launch the React dashboard, inspect decision evidence, and reproduce the
+small-animal and infrared tests.
 
 ## How monitoring works
 
 1. YOLOv8 detects people and animals. The app groups the raw labels into people,
    livestock, wildlife, and unknown objects.
 2. The blue watch zone checks the bottom center of each detection box. In live
-   mode, the separate mint fence tracks the selected groups. It can use a
-   person's body center for close-up webcam views.
+   mode and offline recording review, the separate mint fence tracks the
+   selected groups. It can use a person's body center for close-up views.
 3. A photo uses one observation. Video uses repeated observations for animals,
    with a default of three qualifying sampled frames out of the last five. The
    category also needs to be visible in the current sample. A person at or above
    the threshold is flagged immediately in the blue watch zone.
 4. Wildlife and a person in the same zone produce a combined review flag.
    Contiguous wildlife observations in video form one event with the first and
-   last sampled timestamps. The optional live fence tracker can log an animal
+   last sampled timestamps. The optional fence tracker can log an animal
    exit, a person confirmed inside, or a person crossing out.
 
 The app can distinguish the labels supported by its pretrained model and class
@@ -36,6 +39,25 @@ weights.
 ## Run locally
 
 Use Python 3.11 or 3.12. Run these commands from the repository root on macOS or Linux.
+
+### React dashboard
+
+Use an existing dynamic YOLO ONNX export. See the [export and setup guide](docs/EXPLAINABLE_SURVEILLANCE.md#start-the-react-dashboard)
+for model preparation and Windows commands.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dashboard.txt
+npm ci --prefix frontend
+npm run build --prefix frontend
+WATCH_ZONE_WEIGHTS=/absolute/path/to/yolov8n.onnx \
+  python -m uvicorn app.dashboard_api:app --host 127.0.0.1 --port 8000
+```
+
+Open [the local dashboard](http://127.0.0.1:8000).
+
+### Streamlit dashboard
 
 ```bash
 python -m venv .venv

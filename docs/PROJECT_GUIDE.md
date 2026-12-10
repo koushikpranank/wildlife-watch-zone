@@ -15,6 +15,11 @@ alignment, adaptive boundary arming, overlapping grid scans, named custom
 detectors, isolated headless feed workers, a soak-test harness, and optional
 asynchronous alert delivery. [Operations guide](OPERATIONS.md)
 
+The explainable surveillance build adds a React dashboard and a decision
+inspector. Photos save one decision record. Offline recordings save a
+timestamped trace for every analyzed sample. Live alerts save a trace alongside
+their CSV entry and JPEG evidence. [Setup, architecture, and validation](EXPLAINABLE_SURVEILLANCE.md)
+
 ## Architecture
 
 ```mermaid
@@ -28,6 +33,8 @@ flowchart LR
     F --> H["Optional fence tracking and alerts"]
     G --> I["Dashboard or terminal, CSV log, and image evidence"]
     H --> I
+    G --> J["Decision trace with model scores and rule votes"]
+    H --> J
 ```
 
 The live worker can skip older frames when it falls behind. The offline path produces annotated media and presence intervals. Use **Monitor → Replay recording** to exercise live exit rules on a file.
@@ -50,6 +57,7 @@ mode. The primary detection and tracking rules determine alerts.
 | --- | --- |
 | Python, NumPy | Application logic, tracking, frame data, and benchmarks |
 | Streamlit, JavaScript, pandas | Local dashboard, interactive fence drawing, and alert tables |
+| React, Vite, FastAPI | Dashboard with decision inspection, media playback, and a local API |
 | Ultralytics, YOLOv8n, PyTorch | Default detector, training, and model export |
 | ONNX Runtime | CPU inference for exported models |
 | OpenCV, FFmpeg | Video capture, decoding, resizing, and evidence rendering |
@@ -74,6 +82,8 @@ The app uses general-purpose COCO-pretrained YOLOv8n weights. The wildlife mappi
 | **Headless feeds:** Each configured feed gets an isolated process and its own resource and alert logs. | **Server capacity:** Concurrent camera capacity depends on measurements on the intended machine. |
 | **External alerts:** Webhook or command delivery can be enabled while keeping local evidence. | **External reliability:** Delivery is best effort when a receiver is slow or unavailable. |
 | **Sustained load:** The harness loops known-empty and mixed footage and reports resource use and the empty-footage false-alarm rate. | **Field exposure:** Repeated footage is a stress test. Field false-alarm rates require independent site recordings. |
+| **Explanation:** Decision traces show the model scores, positions, confirmation rules, and selected image passes. | **Model interpretation:** Photo masking measures how scores respond to individual masks. Detections still depend on the model's training and the visible evidence. |
+| **Offline tiles:** The new 640 px overview plus tiles matched **34/39** cattle against **24/39** for the same overview on three labeled frames. | **Processing cost:** Exhaustive tiles add six extra passes per sample by default. Live processing uses a bounded crop budget. |
 
 Verification passed **32 unit tests**, including the original 13. Both strict models
 reproduced their original exit counts and zero false alarms on the five recordings.

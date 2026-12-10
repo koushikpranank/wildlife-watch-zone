@@ -2,7 +2,6 @@
 
 from base64 import b64encode
 from pathlib import Path
-from time import monotonic, sleep
 from uuid import uuid4
 
 import cv2
@@ -11,39 +10,10 @@ import streamlit as st
 from streamlit.components.v1 import declare_component
 
 from src.boundary import Boundary, draw_boundary, suggest_edge
-from src.live_capture import open_capture
+from src.reference import reference_image
 
 
 _canvas = declare_component("fence_canvas", path=str(Path(__file__).with_name("fence_canvas")))
-
-
-def reference_image(source, timeout_ms):
-    capture = open_capture(source, timeout_ms, decoder_threads=1)
-    try:
-        frame = None
-        if capture.isOpened():
-            deadline = monotonic() + (min(2, timeout_ms / 1000) if source.kind == "webcam" else 0)
-            while True:
-                ok, frame = capture.read()
-                if ok and frame is not None and frame.size:
-                    break
-                frame = None
-                if monotonic() >= deadline:
-                    break
-                sleep(0.04)
-    finally:
-        capture.release()
-    if frame is None:
-        raise ValueError("Could not read a reference frame. Check the source and camera permissions.")
-    height, width = frame.shape[:2]
-    scale = min(1, 960 / max(height, width))
-    if scale < 1:
-        frame = cv2.resize(frame, (max(1, round(width * scale)), max(1, round(height * scale))),
-                           interpolation=cv2.INTER_AREA)
-    ok, encoded = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 88])
-    if not ok:
-        raise ValueError("Could not prepare a reference image.")
-    return encoded.tobytes()
 
 
 def edit_fence(default, source_key, load_reference, ready):

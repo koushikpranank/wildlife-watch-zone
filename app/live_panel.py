@@ -17,7 +17,8 @@ from src.live import ALERT_TYPES, EXIT, FENCE_ALERTS, PERSON_EXIT, PERSON_IN_FEN
 from src.live_capture import VideoSource
 from src.live_detector import DETAIL_SCANS
 from src.live_profiles import PRESETS, apply_preset
-from app.fence_editor import edit_fence, reference_image
+from src.reference import reference_image
+from app.fence_editor import edit_fence
 
 
 class LiveControl:
@@ -131,6 +132,8 @@ def show_feed(was_running):
 
     if last:
         st.write(last["reason"])
+        if last.get("explanation") and st.checkbox("Inspect the latest decision", key="inspect_live_decision"):
+            st.json(last["explanation"], expanded=1)
         if last["degraded"]:
             st.warning("The watch zone is very dark or has little visible contrast.")
         if (snapshot.get("last_review") is None and session.settings.get("night_review_weights")
@@ -191,9 +194,14 @@ def show_feed(was_running):
     if evidence and Path(evidence).is_file():
         with st.expander("Latest event evidence"):
             st.image(evidence)
+    if snapshot["alerts"][0].get("explanation") and st.checkbox("Inspect the latest alert",
+                                                               key="inspect_live_alert"):
+        st.json(snapshot["alerts"][0]["explanation"], expanded=1)
     log = session.output / "alerts.csv"
     st.caption(f"Full CSV saved to {log}")
-    recent_log = pd.DataFrame(list(reversed(snapshot["alerts"]))).to_csv(index=False)
+    recent_log = pd.DataFrame(list(reversed(snapshot["alerts"]))).drop(
+        columns=["explanation"], errors="ignore"
+    ).to_csv(index=False)
     st.download_button("Download recent alerts", recent_log, file_name="live-recent-alerts.csv", mime="text/csv")
 
 

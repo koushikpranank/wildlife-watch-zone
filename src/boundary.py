@@ -41,6 +41,17 @@ class Boundary:
                     (zone.right, zone.bottom), (zone.left, zone.bottom)))
 
     @classmethod
+    def from_settings(cls, settings, zone):
+        mode = settings.get("boundary_mode", "off")
+        if mode == "polygon":
+            return cls(settings.get("boundary_points", ()))
+        if mode == "watch_zone":
+            return cls.from_zone(zone)
+        if mode != "off":
+            raise ValueError("Choose off, watch_zone, or polygon for the boundary.")
+        return None
+
+    @classmethod
     def from_percent_text(cls, value):
         try:
             points = [tuple(float(v) / 100 for v in pair.split(","))

@@ -5,7 +5,7 @@ from math import hypot
 
 import cv2
 
-from .classes import HUMAN
+from .classes import HUMAN, LIVESTOCK
 from .live_detector import overlap
 
 
@@ -23,7 +23,8 @@ class Track:
     inside_samples: int = 0
     outside_samples: int = 0
     armed: bool = False
-    near_inside: tuple[float, float] | None = None
+    armed_observation: tuple[float, float, float] | None = None
+    near_inside: tuple[float, float, float] | None = None
     early_inside_samples: int = 0
     early_outside_samples: int = 0
     early_distance: float | None = None
@@ -44,6 +45,16 @@ class AnimalTracker:
         self.person_anchor = person_anchor
         self.next_id = 1
         self.reset()
+
+    @classmethod
+    def from_settings(cls, boundary, settings, confidence, sample_fps):
+        return cls(boundary, groups=settings.get("boundary_groups", [LIVESTOCK]),
+                   confidence=confidence, margin=settings.get("boundary_margin", 0.015),
+                   arming=settings.get("boundary_arming", "strict"),
+                   early_confidence=settings.get("boundary_early_confidence", 0.70),
+                   approach_margin=settings.get("boundary_approach_margin", 0.15),
+                   person_anchor=settings.get("person_boundary_anchor", "center"),
+                   timeout=max(1.25, 2.5 / sample_fps))
 
     def reset(self):
         self.tracks = {}
@@ -75,30 +86,50 @@ class AnimalTracker:
             track.early_inside_samples = 0
             track.early_outside_samples = 0
             track.early_distance = None
-            return False
+            return None
         if distance >= 0:
             near = 0 < distance <= self.approach_margin * shortest_side
-            track.near_inside = (now, distance) if near else None
+            track.near_inside = (now, distance, detection["confidence"]) if near else None
             track.early_inside_samples = track.early_inside_samples + 1 if near else 0
             track.early_outside_samples = 0
             track.early_distance = None
-            return False
+            return None
         if track.near_inside is None or now - track.near_inside[0] > self.timeout:
-            return False
+            return None
         # Two credible inside positions can support one decisive outside position.
         # Keep a stronger distance and overlap check for this fast transition.
-        decisive = (track.early_inside_samples >= self.confirmations
-                    and track.near_inside[1] <= max(tolerance, 0.01 * shortest_side)
-                    and distance < -max(3 * tolerance, 0.035 * shortest_side)
-                    and now - track.seen <= min(self.timeout, 0.75)
-                    and overlap(track.detection["box"], detection["box"]) >= 0.5)
+        early_inside = track.early_inside_samples
+        edge_limit = max(tolerance, 0.01 * shortest_side)
+        outside_limit = max(3 * tolerance, 0.035 * shortest_side)
+        gap = now - track.seen
+        gap_limit = min(self.timeout, 0.75)
+        iou = overlap(track.detection["box"], detection["box"])
+        decisive = (early_inside >= self.confirmations and track.near_inside[1] <= edge_limit
+                    and distance < -outside_limit and gap <= gap_limit and iou >= 0.5)
         track.early_inside_samples = 0
         previous = track.early_distance
         # The signed distance must move away from the boundary on the outside.
         track.early_outside_samples = track.early_outside_samples + 1 if previous is None or distance < previous else 1
         track.early_distance = distance
-        return decisive or (track.early_outside_samples >= self.confirmations and distance < -tolerance
-                            and track.near_inside[1] - distance > max(2 * tolerance, 0.02 * shortest_side))
+        crossing_depth = track.near_inside[1] - distance
+        depth_limit = max(2 * tolerance, 0.02 * shortest_side)
+        early = (track.early_outside_samples >= self.confirmations and distance < -tolerance
+                 and crossing_depth > depth_limit)
+        if not (decisive or early):
+            return None
+        trace = {"rule": "adaptive_decisive" if decisive else "adaptive_outward",
+                 "score_threshold": self.early_confidence, "last_inside_distance_px": track.near_inside[1],
+                 "last_inside_score": track.near_inside[2],
+                 "seconds_since_inside": now - track.near_inside[0], "track_timeout_s": self.timeout}
+        if decisive:
+            trace.update(inside_samples=early_inside, outside_samples=1, last_box_iou=iou,
+                         required_iou=0.5, gap_s=gap, maximum_gap_s=gap_limit,
+                         inside_edge_limit_px=edge_limit, outside_depth_limit_px=outside_limit)
+        else:
+            trace.update(outside_samples=track.early_outside_samples, crossing_depth_px=crossing_depth,
+                         minimum_crossing_depth_px=depth_limit,
+                         near_edge_limit_px=self.approach_margin * shortest_side)
+        return trace
 
     def _observe(self, track, detection, now, contour, shortest_side, anchor):
         x, y = _anchor(detection["box"])
@@ -117,17 +148,34 @@ class AnimalTracker:
         entered = not track.armed and track.inside_samples >= self.confirmations
         if entered:
             track.armed = True
-        exited = track.armed and track.outside_samples >= self.confirmations
-        if self.arming == "adaptive":
-            exited = self._early_exit(track, detection, now, distance, tolerance, shortest_side) or exited
+            track.armed_observation = (now, distance, detection["confidence"])
+        strict_exit = track.armed and track.outside_samples >= self.confirmations
+        adaptive = (self._early_exit(track, detection, now, distance, tolerance, shortest_side)
+                    if self.arming == "adaptive" else None)
+        exited = strict_exit or adaptive is not None
+        position = "inside" if distance > tolerance else "outside" if distance < -tolerance else "edge"
+        trace = {"rule": "strict_exit" if strict_exit else "inside_confirmation" if entered else "tracking",
+                 "mode": self.arming, "position": position, "anchor": anchor,
+                 "anchor_px": [x, position_y], "signed_distance_px": distance, "margin_px": tolerance,
+                 "score": detection["confidence"], "score_threshold": self.confidence,
+                 "inside_samples": track.inside_samples, "outside_samples": track.outside_samples,
+                 "required_samples": self.confirmations, "armed": track.armed}
+        if adaptive is not None and not strict_exit:
+            trace.update(adaptive)
+        if track.armed_observation is not None:
+            armed_at, armed_distance, armed_score = track.armed_observation
+            trace["arming_observation"] = {
+                "seconds_ago": now - armed_at, "inside_distance_px": armed_distance,
+                "score": armed_score, "samples": self.confirmations,
+            }
         track.detection, track.seen = detection, now
         if exited:
             track.armed = False
+            track.armed_observation = None
             track.near_inside = track.early_distance = None
             track.early_outside_samples = 0
             track.early_inside_samples = 0
-        position = "inside" if distance > tolerance else "outside" if distance < -tolerance else "edge"
-        return position, entered, exited
+        return position, entered, exited, trace
 
     def update(self, detections, frame_shape, now):
         height, width = frame_shape[:2]
@@ -163,9 +211,9 @@ class AnimalTracker:
                 self.tracks[track.id] = track
                 self.next_id += 1
             anchor = self.person_anchor if detection["cls"] == HUMAN else "feet"
-            position, entered, exited = self._observe(track, detection, now, self.contour, shortest_side, anchor)
+            position, entered, exited, trace = self._observe(track, detection, now, self.contour, shortest_side, anchor)
             mapped[index] = {**detection, "track_id": track.id, "boundary_position": position,
-                             "boundary_anchor": anchor, "boundary_entered": entered}
+                             "boundary_anchor": anchor, "boundary_entered": entered, "fence_trace": trace}
             if exited:
                 exits.append(mapped[index])
         return mapped, exits

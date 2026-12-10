@@ -21,6 +21,13 @@ watch_zone:
   right: 1.0
   bottom: 1.0
 
+# Used by the photo and recording detail option. Standard analysis keeps one full-frame pass.
+offline:
+  detail_grid: [2, 3]
+  detail_overlap: 0.25
+  crop_size: 512
+  # Optional detail_zone: {left: 0.0, top: 0.67, right: 1.0, bottom: 0.96}
+
 live:
   sample_fps: 5
   image_size: 416

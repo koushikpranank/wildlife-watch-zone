@@ -26,9 +26,10 @@ from .config import resolve
 from .confirm import TemporalConfirmer
 from .decision import CLEAR
 from .detector import build_detector
+from .explain import write_json
 from .live_capture import LatestFrameCapture, open_capture
 from .live_detector import DETAIL_SCANS, ZoneDetector
-from .pipeline import inspect_frame
+from .pipeline import explain_sample, inspect_frame
 from .zone import WatchZone
 
 OFFLINE = "CAMERA OFFLINE"
@@ -67,13 +68,7 @@ class LiveSession:
         self.cfg["detector"]["device"] = "cpu"
         self.settings = self.cfg["live"]
         self.zone = WatchZone(**self.cfg.get("watch_zone", {}))
-        mode = self.settings.get("boundary_mode", "off")
-        if mode == "polygon":
-            self.boundary = Boundary(self.settings.get("boundary_points", ()))
-        elif mode == "watch_zone":
-            self.boundary = Boundary.from_zone(self.zone)
-        else:
-            self.boundary = None
+        self.boundary = Boundary.from_settings(self.settings, self.zone)
         detail = self.settings.get("detail_zone")
         self.detail_zone = WatchZone(**detail) if detail else None
         self._validate_settings()
@@ -184,7 +179,7 @@ class LiveSession:
                 "external_alerts": self.alert_hook.counters() if self.alert_hook is not None else {},
             }
 
-    def _alert(self, status, reason, frame=None, jpeg=None, *, track_id=None):
+    def _alert(self, status, reason, frame=None, jpeg=None, *, track_id=None, explanation=None):
         if status not in self.settings["alert_statuses"]:
             return
         now = monotonic()
@@ -211,6 +206,12 @@ class LiveSession:
             exit_boundary=self.boundary.as_row() if track_id is not None else "",
             clip_index=frame.clip_index if frame and frame.clip_index is not None else "",
         )
+        trace = {
+            "schema_version": 1, "alert": status, "reason": reason, "event_id": event_id,
+            "track_id": track_id, "source_seconds": row["source_seconds"], "timestamp_utc": row["timestamp_utc"],
+            **(explanation or {}),
+        }
+        write_json(self.output / f"{event_id}.json", trace)
         with (self.output / "alerts.csv").open("a", newline="", encoding="utf-8") as handle:
             writer = csv.DictWriter(handle, fieldnames=ALERT_FIELDS)
             if handle.tell() == 0:
@@ -220,7 +221,7 @@ class LiveSession:
             self.last_alert_at[status] = now
         with self.lock:
             self.alert_count += 1
-            self.recent_alerts.appendleft(row)
+            self.recent_alerts.appendleft({**row, "explanation": trace})
         if self.alert_hook is not None:
             self.alert_hook.submit(row)
 
@@ -255,14 +256,9 @@ class LiveSession:
         next_preview = 0.0
         last_resource = 0.0
         preview = preview_time = preview_counts = None
+        preview_sequence = None
         boundary_counts = None
-        tracker = (AnimalTracker(self.boundary, groups=self.settings.get("boundary_groups", [LIVESTOCK]),
-                                 confidence=confirmer.tc, margin=self.settings.get("boundary_margin", 0.015),
-                                 arming=self.settings.get("boundary_arming", "strict"),
-                                 early_confidence=self.settings.get("boundary_early_confidence", 0.70),
-                                 approach_margin=self.settings.get("boundary_approach_margin", 0.15),
-                                 person_anchor=self.settings.get("person_boundary_anchor", "center"),
-                                 timeout=max(1.25, 2.5 / self.settings["sample_fps"]))
+        tracker = (AnimalTracker.from_settings(self.boundary, self.settings, confirmer.tc, self.settings["sample_fps"])
                    if self.boundary else None)
         alert_statuses = set(self.settings["alert_statuses"])
         self.process.cpu_percent()
@@ -280,7 +276,11 @@ class LiveSession:
                     generation = None
                     previous_status = None
                     bad_frames = 0
-                    self._alert(OFFLINE, "No fresh video frames")
+                    self._alert(OFFLINE, "No fresh video frames", explanation={
+                        "rule": "capture_unavailable", "state": "stale" if stale else "reconnecting",
+                        "stale_after_s": self.settings["stale_seconds"],
+                        "last_frame_age_s": now - frame.received if frame else None,
+                    })
                     if tracker is not None:
                         tracker.reset()
                 offline = True
@@ -312,7 +312,7 @@ class LiveSession:
             next_time = now + 1 / self.settings["sample_fps"]
             skipped = frame.sequence - processed_sequence - 1
             processed_sequence = frame.sequence
-            detections, _, status, reason, _ = inspect_frame(frame.image, detector, self.zone, confirmer)
+            detections, confirmed, status, reason, _ = inspect_frame(frame.image, detector, self.zone, confirmer)
             recent_state, recent_frame, _, _ = self.reader.snapshot()
             if (self.stop_flag.is_set() or recent_state in {"RECONNECTING", "STOPPED"}
                     or recent_frame is None or recent_frame.generation != frame.generation
@@ -338,6 +338,7 @@ class LiveSession:
                             self.boundary_guide = encoded.tobytes()
             if now >= next_preview or detector.review_candidates:
                 preview = self._jpeg(frame.image, detections, status, review=detector.review_candidates)
+                preview_sequence = frame.sequence
                 preview_time = frame.source_seconds
                 preview_counts = dict(Counter(item["cls"] for item in detections
                                               if item["in_zone"] and item["confidence"] >= confirmer.tc))
@@ -364,14 +365,32 @@ class LiveSession:
                 if exit_status in alert_statuses:
                     exit_tracks.append(item["track_id"])
                     tracked_alerts.append((exit_status, item, "crossed out"))
+            trace = explain_sample(frame.image, detections, confirmed, status, reason, self.zone, confirmer,
+                                   detector, self.cfg)
+            trace.update(sequence=frame.sequence, source_seconds=frame.source_seconds,
+                         frame_received_utc=datetime.fromtimestamp(frame.received_wall, timezone.utc)
+                         .isoformat(timespec="milliseconds"),
+                         fence_state=("off" if tracker is None else
+                                      "reset_poor_visibility" if detector.quality.degraded else "tracking"),
+                         fence_outline=list(self.boundary.points) if self.boundary else None,
+                         consecutive_degraded_frames=bad_frames, degraded_alert_required_frames=3,
+                         zone_alert={"enabled": status in alert_statuses, "status_changed": status != previous_status,
+                                     "cooldown_s": self.settings["cooldown_seconds"],
+                                     "cooldown_remaining_at_sample_s": max(0, self.settings["cooldown_seconds"]
+                                                                           - (now - self.last_alert_at.get(
+                                                                               status, float("-inf"))))})
             if alerts or tracked_alerts:
                 evidence = self._jpeg(frame.image, detections, status, evidence=True, exit_tracks=exit_tracks)
                 for alert_status, message in alerts:
-                    self._alert(alert_status, message, frame, evidence)
+                    self._alert(alert_status, message, frame, evidence, explanation={
+                        "rule": "visibility" if alert_status == DEGRADED else "zone_transition", "sample": trace,
+                    })
                 for alert_status, item, event in tracked_alerts:
                     track_id = item["track_id"]
                     self._alert(alert_status, f"{item['raw_label'].capitalize()} #{track_id} {event}",
-                                frame, evidence, track_id=track_id)
+                                frame, evidence, track_id=track_id, explanation={
+                                    "rule": item["fence_trace"]["rule"], "fence": item["fence_trace"], "sample": trace,
+                                })
             if self.sample_observer is not None:
                 self.sample_observer(frame.source_seconds, frame.image.shape, detections)
             previous_status = status
@@ -392,12 +411,14 @@ class LiveSession:
                                         "received": now}
                 self.last_result = {
                     "jpeg": preview, "preview_source_seconds": preview_time, "preview_counts": preview_counts,
+                    "preview_sequence": preview_sequence,
                     "boundary_counts": boundary_counts,
                     "status": status, "reason": reason,
                     "degraded": bad_frames >= 3, "source_seconds": frame.source_seconds,
                     "brightness": detector.quality.brightness, "contrast": detector.quality.contrast,
                     "frame_to_result_ms": round((monotonic() - frame.received) * 1000, 1),
                     "crop_passes": detector.crop_count, "review_passes": detector.review_passes,
+                    "explanation": trace,
                 }
         return "STOPPED"
 

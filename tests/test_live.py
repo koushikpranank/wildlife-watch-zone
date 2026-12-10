@@ -1,6 +1,7 @@
 """Verify pacing, camera reconnects, evidence and crop geometry without a camera."""
 
 import csv
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -171,6 +172,12 @@ class LiveTests(unittest.TestCase):
             self.assertEqual((alert["status"], alert["track_id"]), (EXIT, 1))
             self.assertEqual(float(alert["source_seconds"]), 1.0)
             self.assertTrue(Path(alert["evidence"]).is_file())
+            explanation = json.loads((session.output / (alert["event_id"] + ".json")).read_text())
+            self.assertEqual(explanation["event_id"], alert["event_id"])
+            self.assertEqual(explanation["track_id"], 1)
+            self.assertEqual(explanation["rule"], "strict_exit")
+            self.assertEqual(explanation["fence"]["outside_samples"], 2)
+            self.assertEqual(explanation["sample"]["model"], Path(cfg["detector"]["weights"]).name)
 
     def test_replay_generates_one_local_alert_and_evidence(self):
         with tempfile.TemporaryDirectory() as folder:
