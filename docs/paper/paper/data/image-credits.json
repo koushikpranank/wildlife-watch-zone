@@ -1,0 +1,58 @@
+[
+  {
+    "panel": "a",
+    "session": "zebra-control",
+    "timestamp_s": 1.2,
+    "label": "Nearby zebras in daylight",
+    "asset": "zebra-control.jpg",
+    "title": "Zebra at Nairobi National Park.webm",
+    "credit": "Masum-al-Hasan Rocky",
+    "source": "https://commons.wikimedia.org/wiki/File:Zebra_at_Nairobi_National_Park.webm",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "prepared_video_sha256": "43aa322ec21eb7ea3b6ba14141666ec6f1f4b38beb341a7f0869ee281fbfcfe2",
+    "changes": "Single frame from the prepared evaluation video, proportionally resized and re-encoded."
+  },
+  {
+    "panel": "b",
+    "session": "roe-deer",
+    "timestamp_s": 2.8,
+    "label": "Distant roe deer",
+    "asset": "roe-deer.jpg",
+    "title": "Capreolus capreolus-roe deer-Bulgaria-female-4 VP8.webm",
+    "credit": "Neli St Ivanova / Balkani Wildlife Society",
+    "source": "https://commons.wikimedia.org/wiki/File:Capreolus_capreolus-roe_deer-Bulgaria-female-4_VP8.webm",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "prepared_video_sha256": "c93c39ecc1b8c06897a8d9413f86d8146cb9585a6f1a5cafc7853de1aac97ee8",
+    "changes": "Single frame from the prepared evaluation video, proportionally resized and re-encoded."
+  },
+  {
+    "panel": "c",
+    "session": "badger-family",
+    "timestamp_s": 5.0,
+    "label": "Badgers in infrared",
+    "asset": "badger-family.jpg",
+    "title": "Badger family with 3 cubs in Bulgaria.webm",
+    "credit": "Balkani Wildlife Society",
+    "source": "https://commons.wikimedia.org/wiki/File:Badger_family_with_3_cubs_in_Bulgaria.webm",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "prepared_video_sha256": "4c0f77acdf782d6a48858bd464b37f0ab2ce508854cb716089f6a1500e98b3ff",
+    "changes": "Single frame from the prepared evaluation video, proportionally resized and re-encoded."
+  },
+  {
+    "panel": "d",
+    "session": "day-cattle",
+    "timestamp_s": 0.8,
+    "label": "Daylight cattle control",
+    "asset": "day-cattle.jpg",
+    "title": "Animals (20220522-FPAC-KLS-0005).webm",
+    "credit": "Kirsten Strough / USDA",
+    "source": "https://commons.wikimedia.org/wiki/File:Animals_(20220522-FPAC-KLS-0005).webm",
+    "license": "U.S. public domain",
+    "license_url": null,
+    "prepared_video_sha256": "ef2727455be9ff841a52873f6b07d7b955191b206bd9e27efae7ed917e88c8b1",
+    "changes": "Single frame from the prepared evaluation video, proportionally resized and re-encoded."
+  }
+]

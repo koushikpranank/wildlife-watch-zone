@@ -189,6 +189,13 @@ replay results, failure examples, source footage, and measured CPU trade-offs.
 For changes, see the [contribution guide](CONTRIBUTING.md). Generated media,
 evidence, datasets, weights, and credentials are kept outside version control.
 
+## Research manuscript
+
+The [Wildlife Watch Zone manuscript source](docs/paper/README.md) describes the
+camera pipeline, virtual-fence rules, and CPU replay results in the supplied
+two-column IEEE Access format. It includes benchmark manifests and credited
+example frames.
+
 ## Review crossings and measure camera performance
 
 The [camera review workflow](docs/CAMERA_REVIEW_WORKFLOW.md) explains how to prepare
