@@ -5,8 +5,8 @@ import logging
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
-from shutil import copyfileobj
 from threading import Lock, Thread
+from time import monotonic
 from typing import Literal
 from uuid import uuid4
 
@@ -14,95 +14,22 @@ import cv2
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from src.boundary import Boundary
-from src.config import ROOT, load_config, resolve
-from src.live import FENCE_ALERTS, LiveSession
-from src.live_capture import VideoSource
-from src.live_profiles import apply_preset
+from src.camera_profiles import CameraProfileStore, rtsp_sources
+from src.config import ROOT, load_config, model_profiles, resolve
+from src.live import LiveSession
 from src.pipeline import process_image, process_video
-from src.reference import reference_image
+from src.reference import encode_reference_frame, reference_image
 from src.zone import WatchZone
 
-MAX_UPLOAD = 150 * 1024 * 1024
-PHOTO_TYPES = {".jpg", ".jpeg", ".png"}
-VIDEO_TYPES = {".mp4", ".mov", ".avi", ".webm"}
+from .dashboard_options import (
+    MAX_UPLOAD, PHOTO_TYPES, VIDEO_TYPES, Options, config_for, parse_options, source_for, store_upload,
+)
+
 LOGGER = logging.getLogger(__name__)
-
-
-class Options(BaseModel):
-    detail: bool = False
-    probe: bool = False
-    boundary: list[tuple[float, float]] = Field(default_factory=list, max_length=16)
-    watch_zone: tuple[float, float, float, float] | None = None
-    arming: Literal["strict", "adaptive"] = "strict"
-    max_seconds: int = Field(default=0, ge=0, le=900)
-    sample_fps: float = Field(default=5, ge=1, le=30)
-    source: Literal["webcam", "rtsp", "replay"] = "webcam"
-    index: int = Field(default=0, ge=0, le=99)
-    rtsp: str = Field(default="", max_length=2048)
-    profile: Literal["Low power", "Balanced"] = "Low power"
-    groups: list[Literal["human", "livestock", "wild_animal"]] = Field(
-        default_factory=lambda: ["livestock", "wild_animal"], max_length=3)
-
-
-def parse_options(payload):
-    try:
-        return Options.model_validate_json(payload)
-    except ValidationError as exc:
-        fields = ", ".join(sorted({str(error["loc"][0]) if error["loc"] else "options"
-                                   for error in exc.errors()}))
-        raise HTTPException(422, f"Check these settings: {fields}.") from exc
-
-
-def config_for(options, *, live=False):
-    cfg = load_config()
-    cfg["detector"]["device"] = "cpu"
-    if options.watch_zone:
-        zone = WatchZone(*options.watch_zone)
-        cfg["watch_zone"] = {key: getattr(zone, key) for key in ("left", "top", "right", "bottom")}
-    if options.boundary:
-        if not options.groups:
-            raise ValueError("Select at least one fence tracking group.")
-        boundary = Boundary(options.boundary)
-        cfg["live"].update(boundary_mode="polygon", boundary_points=boundary.points,
-                           boundary_arming=options.arming, boundary_groups=options.groups)
-        cfg["live"]["alert_statuses"] += list(FENCE_ALERTS)
-    else:
-        cfg["live"]["boundary_mode"] = "off"
-    if live:
-        apply_preset(cfg, options.profile)
-        if options.detail:
-            cfg["live"].update(crop_mode="adaptive", detail_scan="grid")
-        else:
-            cfg["live"]["crop_mode"] = "off"
-    else:
-        cfg["decision"]["sample_fps"] = options.sample_fps
-    return cfg
-
-
-def store_upload(upload, folder, types):
-    filename = Path((upload.filename or "").replace("\\", "/")).name if upload else ""
-    suffix = Path(filename).suffix.lower()
-    if suffix not in types:
-        raise ValueError("Choose a supported media file.")
-    if upload.size is not None and upload.size > MAX_UPLOAD:
-        raise ValueError("The media file exceeds 150 MiB.")
-    folder.mkdir(parents=True, exist_ok=True)
-    path = folder / ("input" + suffix)
-    with path.open("wb") as handle:
-        copyfileobj(upload.file, handle, length=1024 * 1024)
-    return path
-
-
-def source_for(options, upload, folder):
-    if options.source == "rtsp":
-        return VideoSource.rtsp(options.rtsp)
-    if options.source == "replay":
-        return VideoSource.replay(store_upload(upload, folder, VIDEO_TYPES))
-    return VideoSource.webcam(options.index)
 
 
 @dataclass
@@ -117,6 +44,7 @@ class Job:
 
 def create_app():
     lock = Lock()
+    profile_store = CameraProfileStore()
     jobs = {}
     session = None
     static = ROOT / "frontend" / "dist"
@@ -145,6 +73,32 @@ def create_app():
     def check_idle():
         if any(job.state == "analyzing" for job in jobs.values()) or (session is not None and session.running()):
             raise HTTPException(409, "Stop the feed or wait for the current analysis to finish.")
+
+    @api.get("/api/camera-profiles")
+    def camera_profiles():
+        cfg = load_config()
+        try:
+            return {"profiles": profile_store.list(cfg), "rtsp_sources": list(rtsp_sources(cfg))}
+        except (OSError, ValueError) as exc:
+            raise HTTPException(503, "The local profile store is unavailable.") from exc
+
+    @api.post("/api/camera-profiles")
+    def save_camera_profile(payload: dict):
+        cfg = load_config()
+        try:
+            options = Options.model_validate(payload.get("options"))
+            if options.boundary:
+                Boundary(options.boundary)
+            if options.watch_zone:
+                WatchZone(*options.watch_zone)
+            return {"profiles": profile_store.save(cfg, payload.get("name"), options.model_dump(mode="json")),
+                    "rtsp_sources": list(rtsp_sources(cfg))}
+        except ValidationError as exc:
+            raise HTTPException(422, "The profile settings are invalid.") from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        except OSError as exc:
+            raise HTTPException(503, "The local profile store is unavailable.") from exc
 
     def analyze(job, path, cfg, options, video):
         def progress(value):
@@ -187,7 +141,7 @@ def create_app():
         with lock:
             check_idle()
             try:
-                cfg = config_for(options)
+                cfg = config_for(options, cfg=load_config())
                 job = Job(uuid4().hex)
                 folder = resolve(cfg, cfg["logging"]["out_dir"]) / "dashboard" / job.id
                 cfg["logging"]["event_log"] = str(folder / "activity.csv")
@@ -234,6 +188,36 @@ def create_app():
                 previous = item
         return previous
 
+    @api.get("/api/jobs/{job_id}/sample-image")
+    def sample_image(job_id: str, at: float = Query(ge=0, le=86400)):
+        with lock:
+            job = jobs.get(job_id)
+            path = job.files.get("media") if job else None
+            fps = job.result.get("analyzed_fps") if job else None
+            count = job.result.get("frames_processed", 0) if job else 0
+            size = job.result.get("last_explanation", {}).get("image_size_px") if job else None
+        if not path or not fps or not count:
+            raise HTTPException(404, "Recording frames are unavailable.")
+        index = round(at * fps)
+        if index >= count:
+            raise HTTPException(404, "This time is outside the analyzed recording.")
+        capture = cv2.VideoCapture(path)
+        try:
+            if not capture.isOpened() or (index and not capture.set(cv2.CAP_PROP_POS_FRAMES, index)):
+                raise HTTPException(404, "The selected frame is unavailable.")
+            ok, frame = capture.read()
+            if not ok:
+                raise HTTPException(404, "The selected frame is unavailable.")
+            if size:
+                width, height = size
+                frame = frame[:height, :width]
+            ok, encoded = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 87])
+            if not ok:
+                raise HTTPException(500, "The selected frame could not be encoded.")
+        finally:
+            capture.release()
+        return Response(encoded.tobytes(), media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
     @api.post("/api/live/reference")
     def load_reference(payload: str = Form("{}"), media: UploadFile | None = File(None)):
         options = parse_options(payload)
@@ -242,8 +226,15 @@ def create_app():
             cfg = load_config()
             folder = resolve(cfg, cfg["logging"]["out_dir"]) / "dashboard" / "reference" / uuid4().hex
             try:
-                source = source_for(options, media, folder)
-                image = reference_image(source, cfg["live"]["timeout_ms"])
+                source = source_for(options, media, folder, cfg)
+                recent_frame = None
+                if (session is not None and not session.running() and source.kind == "webcam"
+                        and session.source.kind == "webcam" and session.source.target == source.target):
+                    _, latest, _, _ = session.reader.snapshot()
+                    if latest is not None and monotonic() - latest.received <= 30:
+                        recent_frame = latest.image
+                image = (encode_reference_frame(recent_frame) if recent_frame is not None
+                         else reference_image(source, cfg["live"]["timeout_ms"]))
             except (OSError, ValueError, cv2.error) as exc:
                 message = str(exc) if isinstance(exc, ValueError) else "Could not read the camera."
                 raise HTTPException(422, message) from exc
@@ -262,9 +253,9 @@ def create_app():
             check_idle()
             path = None
             try:
-                cfg = config_for(options, live=True)
+                cfg = config_for(options, live=True, cfg=load_config())
                 folder = resolve(cfg, cfg["logging"]["out_dir"]) / "dashboard" / "replay" / uuid4().hex
-                source = source_for(options, media, folder)
+                source = source_for(options, media, folder, cfg)
                 if source.kind == "replay":
                     path = Path(source.target)
                 worker = LiveSession(source, cfg, cleanup=path.unlink if path else None)
@@ -297,10 +288,22 @@ def create_app():
         snap.pop("last_review", None)
         snap["preview_url"] = (f"/api/live/preview?frame={worker.output.name}-{version}"
                                if version is not None else None)
-        snap["alerts"] = [{key: row[key] for key in
-                           ("event_id", "status", "reason", "timestamp_utc", "source_seconds", "track_id")}
-                          for row in snap["alerts"]]
+        alert_rows = []
+        for row in snap["alerts"]:
+            trace = row.get("explanation", {})
+            entry = trace.get("entry_evidence", {})
+            exit_proof = trace.get("exit_evidence", {})
+            alert_rows.append({key: row[key] for key in
+                               ("event_id", "status", "reason", "timestamp_utc", "source_seconds", "track_id")}
+                              | {"has_evidence": bool(row.get("evidence")),
+                                 "has_entry_evidence": bool(entry.get("image")),
+                                 "has_exit_evidence": bool(exit_proof.get("image"))})
+        snap["alerts"] = alert_rows
         return snap
+
+    @api.get("/api/live/model-profiles")
+    def live_models():
+        return {"profiles": list(model_profiles(load_config()))}
 
     @api.get("/api/live/preview")
     def live_preview():
@@ -312,12 +315,23 @@ def create_app():
         raise HTTPException(404, "There is no camera preview yet.")
 
     @api.get("/api/live/alerts/{event_id}/{kind}")
-    def event_file(event_id: str, kind: Literal["explanation", "image"]):
+    def event_file(event_id: str, kind: Literal["explanation", "image", "entry-image"]):
         worker = session
         if worker is None or not any(row["event_id"] == event_id for row in worker.snapshot()["alerts"]):
             raise HTTPException(404, "The alert is no longer in the recent list.")
-        extension = ".json" if kind == "explanation" else ".jpg"
-        path = worker.output / (event_id + extension)
+        if kind == "entry-image":
+            explanation_path = worker.output / (event_id + ".json")
+            try:
+                trace = json.loads(explanation_path.read_text(encoding="utf-8"))
+                filename = trace.get("entry_evidence", {}).get("image")
+            except (OSError, json.JSONDecodeError):
+                filename = None
+            if not isinstance(filename, str) or Path(filename).name != filename:
+                raise HTTPException(404, "This alert has no saved entry image.")
+            path = worker.output / filename
+        else:
+            extension = ".json" if kind == "explanation" else ".jpg"
+            path = worker.output / (event_id + extension)
         if not path.is_file():
             raise HTTPException(404, "This alert has no saved image.")
         return FileResponse(path, headers={"Cache-Control": "no-store"})
@@ -328,6 +342,13 @@ def create_app():
         if worker is None or not (path := worker.output / "alerts.csv").is_file():
             raise HTTPException(404, "No alerts have been recorded.")
         return FileResponse(path, filename="alerts.csv")
+
+    @api.get("/api/live/decisions.jsonl")
+    def live_decisions():
+        worker = session
+        if worker is None or not (path := worker.output / "decisions.jsonl").is_file():
+            raise HTTPException(404, "No decisions have been recorded in this session.")
+        return FileResponse(path, filename="decisions.jsonl")
 
     if (static / "index.html").is_file():
         api.mount("/", StaticFiles(directory=static, html=True), name="dashboard")

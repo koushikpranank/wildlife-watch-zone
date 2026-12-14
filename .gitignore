@@ -8,7 +8,6 @@ frontend/dist/
 .DS_Store
 .env
 .env.*
-.streamlit/secrets.toml
 *.pt
 *.onnx
 *.tflite

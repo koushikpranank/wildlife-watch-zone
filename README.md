@@ -5,8 +5,9 @@ webcam, an authorized RTSP feed, or a recording. Draw a virtual fence to track
 people and supported animals, then review local alerts and annotated evidence.
 The app also supports uploaded photos and offline video analysis.
 
-Start with the [project guide](docs/PROJECT_GUIDE.md) for the change history,
-architecture diagrams, technology stack, and verification results.
+Start with [How Wildlife Watch Zone works](docs/HOW_IT_WORKS.md) for a plain-English
+walkthrough, architecture and flow diagrams, and how each technology is used.
+The [project guide](docs/PROJECT_GUIDE.md) covers the change history and benchmark results.
 The [day, infrared, and CCTV guide](docs/NIGHT_AND_CCTV_VALIDATION.md) covers
 public test footage, drawing a fence, RTSP setup, and validation results.
 Use the [operations guide](docs/OPERATIONS.md) for CPU tuning, headless feeds,
@@ -14,6 +15,12 @@ and optional alert delivery.
 Use the [explainable surveillance guide](docs/EXPLAINABLE_SURVEILLANCE.md) to
 launch the React dashboard, inspect decision evidence, and reproduce the
 small-animal and infrared tests.
+The [fresh night and cattle validation](docs/FRESH_NIGHT_CATTLE_VALIDATION.md)
+compares the fine-tuned 832 candidate with the current CPU model.
+The [compressed infrared replay](docs/COMPRESSED_IR_REPLAY.md) records the
+recovered bear exit, cattle controls, and the CPU and memory comparison.
+The [footage collection and labeling guide](docs/DATA_COLLECTION_AND_LABELING.md)
+sets out the multi-site test data needed before a candidate can be promoted.
 
 ## How monitoring works
 
@@ -57,21 +64,15 @@ WATCH_ZONE_WEIGHTS=/absolute/path/to/yolov8n.onnx \
 
 Open [the local dashboard](http://127.0.0.1:8000).
 
-### Streamlit dashboard
-
-```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m streamlit run app/streamlit_app.py --server.address 127.0.0.1
-```
-
-Use PowerShell on Windows.
+### Windows PowerShell setup
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m streamlit run app/streamlit_app.py --server.address 127.0.0.1
+.\.venv\Scripts\python.exe -m pip install -r requirements-dashboard.txt
+npm ci --prefix frontend
+npm run build --prefix frontend
+$env:WATCH_ZONE_WEIGHTS = "C:\models\yolov8n.onnx"
+.\.venv\Scripts\python.exe -m uvicorn app.dashboard_api:app --host 127.0.0.1 --port 8000
 ```
 
 The first run downloads the pretrained `yolov8n.pt` file. With the weights already
@@ -79,34 +80,12 @@ available, the dashboard can analyze locally stored media offline.
 
 ### Live setup
 
-1. Open **Monitor**. Select **Webcam** and index `0`, or select **CCTV (RTSP)**
-   and enter the stream supplied by your camera or recorder. H.264 RTSP is the
-   first CCTV target. A webcam connected to your computer is available when the
-   Streamlit server runs on that computer and has permission to use it.
-   On macOS, check **System Settings → Privacy & Security → Camera** for the
-   app that launched Streamlit if the Monitor reports a camera error.
-2. Set the blue watch zone using the sidebar. Under **Detection and overlay**, optionally
-   mark a violet detail area that gets extra analysis. For the Idaho cattle
-   footage, use **Lower third** with overlapping tiles. The full frame remains
-   under analysis, including the area outside the violet outline.
-3. Choose **Low power** to analyze three frames per second and send a compact
-   preview. Use **Detection and overlay** to select boxes or markers, adjust
-   the analysis rate, or enable a higher preview refresh. Set alert types under
-   **Fence & alerts**.
-   Start or restart the feed to apply settings. **Replay recording** accepts an
-   upload or a local path.
-4. Review the feed, process CPU and RAM, evidence, and alert CSV. Alerts and
-   JPEG evidence are written locally under `outputs/watch-zone/live/<run>/`.
+1. In **Live monitor**, choose the host webcam, an authorized CCTV / RTSP URL, or a recording replay. The computer running the local API must be able to access the selected camera.
+2. Set the rectangular watch zone for presence alerts. Use the fence editor to draw a polygon when you need track-based crossing or exit alerts. Keep the animal visible on both sides of the fence.
+3. Select the CPU profile and optional detail scan, then start the feed. The preview shows detection boxes and track IDs; the track list summarizes people, livestock, and wildlife currently being followed.
+4. Select any point on the decision timeline to inspect its plain-language reason, boxes, confidence scores, track position, and applied rule. Confirmed alerts also save a JPEG and CSV entry. The complete frame-by-frame record is downloadable as JSON Lines under `outputs/watch-zone/live/<run>/`.
 
-If alert setup stops the feed from starting, the Monitor identifies the
-unsupported alert name or invalid cooldown field in `config.yaml`.
-Webcam startup shows the first captured frame while the detection model loads.
-The fence editor uses a still frame for drawing.
-
-The dashboard manages one live session on the host. The worker is independent of
-the dashboard refresh. Use **Stop** to release the feed. Keep the
-dashboard bound to localhost for personal use. Keep stream credentials in the
-dashboard's masked field or a local environment variable for the CLI.
+A watch-zone presence alert reports an animal in an area. A fence alert requires a tracked subject first observed inside and then crossing outside. If a track disappears without an observed crossing, the system does not claim an exit. The dashboard manages one live feed per server process; the worker continues independently of browser refreshes. Keep the server bound to localhost for personal use and keep RTSP credentials private.
 
 ### Run from a terminal
 
@@ -121,8 +100,7 @@ python scripts/run_live.py --replay recording.mp4 --profile "Low power"
 python scripts/run_live.py --rtsp-env WATCH_ZONE_RTSP_URL
 ```
 
-Set the default rectangle and thresholds in `config.yaml`, or use the dashboard
-sliders. The default watch zone covers the full frame. The activity CSV is
+Set default thresholds in `config.yaml`, or use the live controls in the React dashboard. The default watch zone covers the full frame. The activity CSV is
 `outputs/watch-zone/activity.csv`. The command-line tools also write their
 annotated media to `outputs/watch-zone/`.
 
@@ -145,7 +123,7 @@ Copy the export to the device. Then use a fresh Python environment:
 ```bash
 pip install -r requirements-low-power.txt
 export WATCH_ZONE_WEIGHTS=/absolute/path/to/yolov8n.onnx
-streamlit run app/streamlit_app.py --server.address 127.0.0.1
+uvicorn app.dashboard_api:app --host 127.0.0.1 --port 8000
 ```
 
 An optional checkpoint supplied through `WATCH_ZONE_NIGHT_WEIGHTS` enables
@@ -157,23 +135,9 @@ for review. Only the existing species-based path can issue a wildlife alert.
 
 ### Virtual fence alerts
 
-In **Monitor**, select **Draw fence** beside the camera preview. Load a frame
-from the selected source, click around the area, and select **Save fence**.
-Use **Fence & alerts** to choose the groups to track or use the blue watch zone
-as the fence. Drag corners to adjust them, use image edges to suggest an
-alignment, or enter `x,y` percentage pairs under **Fence options**. A fence
-alert saves the track ID, timestamp, polygon, and image locally.
+In **Live monitor** or recording review, load a reference frame in the fence editor and draw a polygon around the boundary. You can edit points, undo or clear the shape, or enter coordinates as image percentages. A fence is separate from the rectangular watch zone: the zone reports presence, while the fence tracker follows individual IDs and confirms movement across the boundary.
 
-Select **People** under **Track inside the fence** to alert when a person is
-confirmed inside or crosses out. Under **Fence options → Person position**,
-use **Body center** for a close-up webcam or **Feet** when the camera shows
-the ground boundary. Check that the green marker is inside the mint outline
-for two sampled frames. To test an exit, stay visible while crossing out.
-
-Keep enough ground visible on both sides. The worker confirms an animal inside
-and then outside the boundary on successive observations. A track disappearing
-from the video does not produce an exit. The marked detail area still controls
-where extra image analysis runs.
+Select people, livestock, or wildlife for tracking. Keep the subject's anchor point and both sides of the boundary visible. Review the track ID and timeline before relying on alerts; short, low-quality, or heavily occluded footage can break a track.
 
 [Boundary and model comparison](docs/BOUNDARY_MODEL_REPORT.md)
 
@@ -224,3 +188,9 @@ replay results, failure examples, source footage, and measured CPU trade-offs.
 
 For changes, see the [contribution guide](CONTRIBUTING.md). Generated media,
 evidence, datasets, weights, and credentials are kept outside version control.
+
+## Review crossings and measure camera performance
+
+The [camera review workflow](docs/CAMERA_REVIEW_WORKFLOW.md) explains how to prepare
+reference labels, review missed exits and unmatched alerts, compare tracking and
+scan modes, save a camera profile, and collect a Windows CPU and camera diagnostic.

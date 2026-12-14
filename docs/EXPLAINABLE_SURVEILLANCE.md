@@ -1,6 +1,19 @@
 # Explainable surveillance
 
-Wildlife Watch Zone shows which detections contributed to an alert, how the app confirmed the event, and what evidence it saved. The React dashboard runs locally on the camera host. The command-line tools, Streamlit monitor, and headless workers use the same detection and tracking code.
+Wildlife Watch Zone shows which detections contributed to an alert, how the app confirmed the event, and what evidence it saved. The React and TypeScript dashboard is served locally by FastAPI. Offline analysis and live monitoring share the same Python detection and tracking code.
+
+## Project flow in plain English
+
+1. **Choose input.** Use a webcam, an authorized CCTV stream, a photo, or a recording.
+2. **Mark the area.** The watch zone checks whether animals are present. Draw a separate fence when the goal is to alert on an animal crossing out.
+3. **Detect and follow.** The model draws animal boxes. Video tracking tries to keep the same ID as an animal moves. Optional detail scans inspect selected regions at higher resolution.
+4. **Apply the rule.** Presence rules check the watch zone. Fence rules check a tracked path and confirm a crossing across sampled frames.
+5. **Review the evidence.** The dashboard shows the event image, track ID, timestamp, model boxes, and the rule that produced the alert. Local CSV and JSON traces support later review.
+
+The app's setup checklist follows these steps. A drawn fence is optional for
+presence monitoring, but required for track-based fence crossing alerts. When
+the checklist says a source is ready, it means its settings are present; the
+feed still needs to be started to confirm the camera connection.
 
 ## Start the React dashboard
 
@@ -41,15 +54,62 @@ Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Use one server process. Thi
 
 ```mermaid
 flowchart LR
-    A["Photo decode"] --> D["Full-frame detector"]
-    B["Recording decode and sampled frames"] --> D
-    C["Live capture and newest-frame buffer"] --> D
-    D --> E["Optional overlapping crops or live night review"]
-    E --> F["Boxes mapped to source coordinates"]
-    F --> G["Zone vote and optional fence tracking"]
-    G --> H["Annotated media, alerts, and decision records"]
-    F --> I["Optional photo masking test"]
+    subgraph Inputs
+        A["Webcam or authorized CCTV"]
+        B["Uploaded photo or recording"]
+    end
+    A --> C["Live capture keeps newest frame"]
+    B --> D["Offline media worker"]
+    C --> E["Shared image-processing pipeline"]
+    D --> E
+    E --> F["Resize and check image quality"]
+    F --> G["Active COCO model draws boxes and scores"]
+    G --> H["Optional detailed crop or night review"]
+    H --> I["Map boxes and labels to the source frame"]
+    I --> J["Watch-zone presence check"]
+    I --> K["Track IDs and fence-crossing check"]
+    J --> L["Decision explanation"]
+    K --> L
+    L --> M["React and TypeScript dashboard"]
+    L --> N["Local alert, image, CSV, and JSON trace"]
 ```
+
+### Software architecture
+
+```mermaid
+flowchart TB
+    subgraph UI["Operator interface"]
+        R["React and Vite dashboard"]
+    end
+    subgraph Services["Local application services"]
+        API["FastAPI: feed controls, uploads, and job status"]
+        LIVE["LiveSession: capture, pacing, and reconnect"]
+        OFF["Offline worker: photo and recording jobs"]
+    end
+    subgraph Vision["Shared vision and decision code"]
+        DET["CPU detector and optional detail scanner"]
+        ZONE["Watch-zone rules and temporal confirmation"]
+        TRACK["AnimalTracker and virtual fence rules"]
+        TRACE["Explanation and evidence writer"]
+    end
+    R <--> API
+    API --> LIVE
+    API --> OFF
+    LIVE --> DET
+    OFF --> DET
+    DET --> ZONE
+    DET --> TRACK
+    ZONE --> TRACE
+    TRACK --> TRACE
+    TRACE --> R
+    TRACE --> STORE["Local output files"]
+```
+
+The React dashboard is the operator interface. FastAPI runs its live and
+uploaded-media jobs. The optional alert webhook is disabled by default; local
+evidence is the normal output. Every analyzed live sample is appended to the
+session's `decisions.jsonl`; the UI shows recent samples and provides a link to
+download the complete trace.
 
 The trace records the raw model label, score, source-pixel box, watch-zone position, and whether the box supported the zone rule. It shows how many recent samples voted for each group and whether that group appeared in the current sample. Fence events identify the track, anchor point, signed distance to the boundary, and the strict or adaptive rule that led to the event. The visibility record includes brightness, contrast, and a downsampled edge-detail measure. Low contrast and low brightness can both reset fence tracking. Edge detail also depends on scene texture.
 

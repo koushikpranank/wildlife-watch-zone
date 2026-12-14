@@ -16,7 +16,7 @@ def monitor(source, cfg, output, *, seconds=None, interval=1.0, stopping=None, a
     output.mkdir(parents=True, exist_ok=True)
     cfg["logging"]["out_dir"] = str(output)
     cv2.setNumThreads(1)
-    session = LiveSession(source, cfg)
+    session = LiveSession(source, cfg, render_preview=False)
     session.output.mkdir(parents=True, exist_ok=True)
     alerts = session.output / "alerts.csv"
     with alerts.open("w", newline="", encoding="utf-8") as log:
@@ -82,6 +82,8 @@ def monitor(source, cfg, output, *, seconds=None, interval=1.0, stopping=None, a
         "selected_frame_discard_pct": round(100 * discarded / (analyzed + discarded), 2)
         if analyzed + discarded else None,
         "read_interruptions": current["read_interruptions"],
+        "timing": current["timing"],
+        "trace_storage": current["trace_storage"],
         "external_alerts": current["external_alerts"],
         "playlist_exposure_seconds": session.reader.playlist_exposure(),
     }

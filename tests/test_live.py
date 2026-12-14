@@ -15,6 +15,7 @@ from src.config import load_config
 from src.live import EXIT, PERSON_EXIT, PERSON_IN_FENCE, LiveSession, validate_alert_rules
 from src.live_capture import LatestFrameCapture, VideoSource
 from src.live_detector import ZoneDetector, merge_detections
+from src.live_profiles import apply_preset
 from src.zone import WatchZone
 
 
@@ -30,8 +31,11 @@ class FakeCapture:
     def get(self, _prop):
         return self.fps
 
-    def read(self):
+    def read(self, destination=None):
         frame = next(self.frames, None)
+        if frame is not None and destination is not None and destination.shape == frame.shape:
+            np.copyto(destination, frame)
+            return True, destination
         return frame is not None, frame
 
     def release(self):
@@ -51,6 +55,22 @@ class FakeDetector:
 
 
 class LiveTests(unittest.TestCase):
+    def test_low_power_limits_file_decoders_and_keeps_the_live_decoder_budget(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "clip.mp4"
+            path.touch()
+            cfg = load_config()
+            cfg["logging"]["out_dir"] = folder
+            apply_preset(cfg, "Low power")
+            replay = LiveSession(VideoSource.replay(path), cfg)
+            playlist = LiveSession(VideoSource.playlist([path]), cfg)
+            camera = LiveSession(VideoSource.rtsp("rtsp://example.invalid/stream"), cfg)
+            self.assertEqual(replay.reader.opener.keywords["decoder_threads"], 1)
+            self.assertEqual(playlist.reader.opener.keywords["decoder_threads"], 1)
+            self.assertEqual(camera.reader.opener.keywords["decoder_threads"], 2)
+            apply_preset(cfg, "Balanced")
+            self.assertEqual(LiveSession(VideoSource.replay(path), cfg).reader.opener.keywords["decoder_threads"], 2)
+
     def test_person_can_be_confirmed_and_exit_with_feet_outside_the_fence(self):
         class PersonDetector(FakeDetector):
             def detect(self, frame, *, image_size=None):
@@ -85,6 +105,16 @@ class LiveTests(unittest.TestCase):
             self.assertEqual([(row["status"], row["track_id"]) for row in rows],
                              [(PERSON_IN_FENCE, "1"), (PERSON_EXIT, "1")])
             self.assertTrue(all(Path(row["evidence"]).is_file() for row in rows))
+            self.assertTrue(Path(rows[0]["entry_evidence"]).is_file())
+            self.assertTrue(Path(rows[1]["entry_evidence"]).is_file())
+            self.assertTrue(Path(rows[1]["exit_evidence"]).is_file())
+            entry_trace = json.loads((session.output / f"{rows[1]['event_id']}.json").read_text(encoding="utf-8"))
+            self.assertEqual(entry_trace["entry_evidence"]["track_id"], 1)
+            self.assertEqual(entry_trace["exit_evidence"]["track_id"], 1)
+            self.assertTrue((session.output / entry_trace["entry_evidence"]["image"]).is_file())
+            self.assertTrue((session.output / entry_trace["exit_evidence"]["image"]).is_file())
+            self.assertLess(entry_trace["entry_evidence"]["source_seconds"],
+                            entry_trace["exit_evidence"]["source_seconds"])
 
     def test_webcam_first_frame_is_available_during_model_startup(self):
         began, warmed = Event(), Event()
@@ -140,6 +170,12 @@ class LiveTests(unittest.TestCase):
             validate_alert_rules({"cooldown_seconds": 10, "alert_statuses": ["unknown event"]})
 
     def test_replay_saves_the_observed_exit_and_track_id(self):
+        self._check_replay_exit()
+
+    def test_headless_replay_keeps_exit_proof_without_rendering_previews(self):
+        self._check_replay_exit(render_preview=False)
+
+    def _check_replay_exit(self, **session_options):
         class TokenDetector(FakeDetector):
             def detect(self, frame, *, image_size=None):
                 x = int(frame[0, 0, 0])
@@ -161,17 +197,23 @@ class LiveTests(unittest.TestCase):
                 frame[0, 0] = x
                 frames.append(frame)
             session = LiveSession(VideoSource.replay(path), cfg, opener=lambda *_: FakeCapture(frames, fps=5),
-                                  detector_factory=TokenDetector)
+                                  detector_factory=TokenDetector, **session_options)
             session.start()
             session.thread.join(5)
             snapshot = session.snapshot()
             self.assertEqual(snapshot["state"], "ENDED")
-            self.assertTrue(snapshot["boundary_guide"])
+            if session_options.get("render_preview", True):
+                self.assertTrue(snapshot["boundary_guide"])
+                self.assertTrue(snapshot["last_result"]["jpeg"])
+            else:
+                self.assertIsNone(snapshot["boundary_guide"])
+                self.assertIsNone(snapshot["last_result"]["jpeg"])
             self.assertEqual(snapshot["alert_count"], 1)
             alert = snapshot["alerts"][0]
             self.assertEqual((alert["status"], alert["track_id"]), (EXIT, 1))
             self.assertEqual(float(alert["source_seconds"]), 1.0)
             self.assertTrue(Path(alert["evidence"]).is_file())
+            self.assertTrue((session.output / "track-00001-entry.jpg").is_file())
             explanation = json.loads((session.output / (alert["event_id"] + ".json")).read_text())
             self.assertEqual(explanation["event_id"], alert["event_id"])
             self.assertEqual(explanation["track_id"], 1)
@@ -234,6 +276,27 @@ class LiveTests(unittest.TestCase):
             reader.thread.join(1)
         self.assertFalse(reader.thread.is_alive())
 
+    def test_headless_replay_reuses_capture_buffers_without_mutating_selected_frames(self):
+        frame_values = [10, 30, 50, 70]
+        images = [np.full((8, 8, 3), value, dtype=np.uint8) for value in frame_values]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "recording.mp4"
+            path.touch()
+            reader = LatestFrameCapture(VideoSource.replay(path), timeout_ms=500,
+                                        reconnect_seconds=.1, reuse_replay_buffers=True,
+                                        opener=lambda *_: FakeCapture(images, fps=10))
+            reader.start()
+            try:
+                _, first, _, _ = reader.wait_after(0, 1)
+                _, last, count, _ = reader.wait_after(3, 1)
+                self.assertEqual(count, 4)
+                self.assertEqual(int(first.image[0, 0, 0]), frame_values[0])
+                self.assertEqual(int(last.image[0, 0, 0]), frame_values[-1])
+                self.assertIsNone(reader.snapshot()[1].image)
+            finally:
+                reader.stop()
+                reader.thread.join(1)
+
     def test_crop_remaps_boxes_and_merges_duplicates(self):
         cfg = load_config()
         cfg["live"].update(crop_mode="fixed", crop_size=32)
@@ -250,6 +313,16 @@ class LiveTests(unittest.TestCase):
         self.assertEqual(merge_detections([fake, {**fake, "confidence": 0.9}]), [
             {**fake, "confidence": 0.9},
         ])
+
+    def test_detail_crop_can_use_primary_detector_only(self):
+        cfg = load_config()
+        cfg["live"].update(crop_mode="fixed", crop_size=32)
+        full = FakeDetector(cfg, image_size=64)
+        crop = FakeDetector(cfg, image_size=64)
+        detector = ZoneDetector(full, WatchZone(left=.5, bottom=.6), cfg["live"], 5,
+                                crop_detector=crop)
+        detector.detect(np.full((100, 100, 3), 150, dtype=np.uint8))
+        self.assertEqual((full.calls, crop.calls), (1, 1))
 
     def test_detail_strip_keeps_the_full_frame_and_checks_alternate_tiles(self):
         cfg = load_config()

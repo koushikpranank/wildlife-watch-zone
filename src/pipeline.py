@@ -14,7 +14,7 @@ from .annotate import draw
 from .animal_tracks import AnimalTracker
 from .boundary import Boundary
 from .classes import HUMAN, LABELS, LIVESTOCK, WILD
-from .confirm import TemporalConfirmer
+from .confirm import TemporalConfirmer, detection_threshold
 from .config import load_config, resolve
 from .decision import WILDLIFE_STATUSES, decide
 from .detector import build_detector
@@ -79,8 +79,9 @@ def inspect_frame(frame, detector, zone, confirmer):
         {**detection, "in_zone": zone.contains(detection["box"], frame.shape)}
         for detection in detector.detect(frame)
     ]
-    inside = [d for d in detections if d["in_zone"]]
-    present = {d["cls"] for d in inside if d["confidence"] >= confirmer.tc}
+    inside = [d for d in detections if d["in_zone"] and not d.get("fence_only")]
+    present = {d["cls"] for d in inside
+               if d["confidence"] >= detection_threshold(d, confirmer.tc, confirmer.specialist_tc)}
     confirmed = confirmer.update(inside) & present
     if HUMAN in present:
         confirmed.add(HUMAN)

@@ -42,12 +42,17 @@ def score_session(reference, trace, alerts, *, max_delay=3.0):
     alarm_times = {row["source_seconds"] for row in alarms}
     alarm_ids = {}
     timelines = {track["id"]: track["keyframes"] for track in reference["tracks"]}
+    tracks = {track["id"]: track for track in reference["tracks"]}
+    observations = {identity: [] for identity in tracks}
     previous, matches, labeled, switches = {}, 0, 0, 0
     for sample in trace:
         time = sample["seconds"]
         visible = {identity: box for identity, timeline in timelines.items()
                    if (box := _box_at(timeline, time, reference.get("max_gap_seconds", 1.5))) is not None}
         assignment = _match_frame(visible, sample["tracks"])
+        for identity, box in visible.items():
+            has_box = any(overlap(box, row["box"]) >= 0.5 for row in sample.get("boxes", sample["tracks"]))
+            observations[identity].append((time, has_box, assignment.get(identity)))
         if time in alarm_times:
             alarm_ids[time] = {track_id: identity for identity, track_id in assignment.items()}
         for identity, track_id in assignment.items():
@@ -73,6 +78,40 @@ def score_session(reference, trace, alerts, *, max_delay=3.0):
                         "first_outside_s": event["first_outside_s"],
                         "delay_s": round(time - event["first_outside_s"], 3)})
     false = len(alarms) - len(used_events)
+    review = []
+    for i, event in enumerate(events):
+        if i in used_events:
+            continue
+        stop = event["first_outside_s"]
+        start = event.get("last_inside_s", stop)
+        nearby = [row for row in observations[event["id"]] if start - 1 <= row[0] <= stop + max_delay]
+        inside = [row for row in nearby if row[0] <= start]
+        outside = [row for row in nearby if row[0] >= stop]
+        before_ids = {row[2] for row in inside if row[2] is not None}
+        after_ids = {row[2] for row in outside if row[2] is not None}
+        if not inside or not outside:
+            cause = "insufficient_labeled_samples"
+        elif not any(row[1] for row in inside) or not any(row[1] for row in outside):
+            cause = "missing_detector_box"
+        elif not before_ids.intersection(after_ids):
+            cause = "track_lost_or_changed"
+        else:
+            cause = "fence_rule_or_alert_timing"
+        track = tracks[event["id"]]
+        review.append({**event, "outcome": "missed_exit", "likely_cause": cause,
+                       "animal": track.get("label", "unknown"),
+                       "conditions": [*reference.get("conditions", []), *track.get("conditions", []),
+                                      *event.get("conditions", [])], "nearby_samples": nearby})
+    for alarm in details:
+        if alarm["outcome"] != "unmatched_alarm":
+            continue
+        actor = tracks.get(alarm["reference_id"], {})
+        empty = any(start <= alarm["source_seconds"] < stop
+                    for start, stop in reference.get("empty_intervals_seconds", []))
+        cause = ("detection_in_verified_empty" if empty else
+                 "fence_rule_or_alert_timing" if actor else "unmatched_track_needs_review")
+        review.append({**alarm, "likely_cause": cause, "animal": actor.get("label", "unknown"),
+                       "conditions": [*reference.get("conditions", []), *actor.get("conditions", [])]})
     return {
         "seconds": reference["duration_s"],
         "hand_labeled_exits": len(events),
@@ -84,6 +123,7 @@ def score_session(reference, trace, alerts, *, max_delay=3.0):
         "box_matches": matches,
         "labeled_track_samples": labeled,
         "alarms": details,
+        "event_review": review,
     }
 
 

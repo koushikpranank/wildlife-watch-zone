@@ -41,8 +41,20 @@ live:
   detail_overlap: 0.25
   # detail_crop_sizes: [384, 512]  # wide pass and grid tile, respectively
   boundary_arming: strict    # adaptive also accepts a high-confidence near-boundary trajectory
+  # boundary_short_exit: false  # experimental: one strong observed outside position after arming
+  # boundary_possible_exit: false  # review trace only; no automatic alert
+  # boundary_anchor_alpha: 1.0  # 0.5 to 1.0; lower values smooth positions and can add delay
   boundary_early_confidence: 0.70
   boundary_approach_margin: 0.15
+  specialist_scan_stride: 2 # samples between idle specialist checks
+  specialist_livestock_guard_confidence: 0.40
+  specialist_min_confidence_by_label: {bear: 0.60, deer: 0.20, animal: 0.50}
+  specialist_confirm_frames_by_label: {bear: 2, deer: 2}
+  # Optional bear/deer supplement for a marked wildlife fence. detector.weights stays COCO.
+  # specialist_weights: models/bear-deer.onnx
+  # specialist_policy: fence
+  # specialist_size: 640
+  # ir_fence_weights: models/ir-animal.onnx  # optional 352 px detector for small monochrome feeds
   night_review_mode: auto     # off, auto (dark frames), infrared (also bright IR frames)
   # night_review_weights: models/MDV6-yolov10-c.pt
   # night_review_seconds: 2   # minimum time between possible-animal checks
@@ -60,6 +72,10 @@ live:
 logging:
   out_dir: "outputs/watch-zone"
   event_log: "outputs/watch-zone/activity.csv"
+  live_trace_limit_bytes: null  # optional per-run cap for decisions.jsonl; alert files are separate
+
+camera_profiles:
+  rtsp_sources: {}  # Example: {"Barn": "WATCH_ZONE_BARN_RTSP"}; set the URL in the server environment
 
 alert_hook:
   enabled: false
@@ -73,7 +89,7 @@ alert_hook:
 # COCO class -> our three classes. Replace after fine-tuning on your own dataset.
 class_map:
   human: ["person"]
-  livestock: ["cow", "sheep", "horse", "dog", "cat"]
+  livestock: ["cow", "sheep", "horse"]
   wild_animal: ["elephant", "bear", "zebra", "giraffe"]
 
 # Add installed custom weights and their actual output labels alongside COCO.

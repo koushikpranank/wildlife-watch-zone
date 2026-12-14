@@ -1,0 +1,209 @@
+{
+  "sessions": [
+    {
+      "id": "ir-peru-compressed",
+      "site": "Danilo V\u00e1squez camera, Peru",
+      "scope": "same original clip, compression ablation",
+      "source": "https://zenodo.org/records/19964656",
+      "credit": "Danilo V\u00e1squez",
+      "license": "CC BY-NC-ND 4.0",
+      "conditions": [
+        "IR",
+        "480px",
+        "H.264 CRF 38"
+      ],
+      "file": "ir-peru-compressed.mp4",
+      "duration_s": 20.24,
+      "frame_count": 506,
+      "sha256": "58da6756f58fd8121835329854e17039b36f976e82e3c680840afe528370ceab",
+      "boundary": [
+        [
+          0,
+          0.62
+        ],
+        [
+          1,
+          0.62
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "groups": [
+        "wild_animal"
+      ],
+      "tracks": [
+        {
+          "id": "andean-1",
+          "label": "Andean bear",
+          "keyframes": [
+            [
+              1.6,
+              null
+            ],
+            [
+              2.08,
+              [
+                0.07,
+                0.0,
+                0.49,
+                0.94
+              ]
+            ],
+            [
+              2.4,
+              [
+                0.11,
+                0.0,
+                0.41,
+                0.93
+              ]
+            ],
+            [
+              2.72,
+              [
+                0.11,
+                0.0,
+                0.37,
+                0.86
+              ]
+            ],
+            [
+              3.04,
+              [
+                0.11,
+                0.0,
+                0.41,
+                0.76
+              ]
+            ],
+            [
+              3.36,
+              [
+                0.12,
+                0.0,
+                0.39,
+                0.72
+              ]
+            ],
+            [
+              3.64,
+              [
+                0.13,
+                0.0,
+                0.39,
+                0.63
+              ]
+            ],
+            [
+              3.8,
+              [
+                0.14,
+                0.0,
+                0.39,
+                0.6
+              ]
+            ],
+            [
+              4,
+              [
+                0.15,
+                0.0,
+                0.42,
+                0.59
+              ]
+            ],
+            [
+              4.32,
+              [
+                0.17,
+                0.02,
+                0.44,
+                0.55
+              ]
+            ],
+            [
+              4.64,
+              [
+                0.19,
+                0.03,
+                0.44,
+                0.51
+              ]
+            ],
+            [
+              4.96,
+              [
+                0.22,
+                0.04,
+                0.46,
+                0.49
+              ]
+            ],
+            [
+              5.6,
+              null
+            ]
+          ]
+        }
+      ],
+      "events": [
+        {
+          "id": "andean-1",
+          "last_inside_s": 3.64,
+          "first_outside_s": 3.8
+        }
+      ],
+      "empty_intervals_seconds": [
+        [
+          6,
+          20.24
+        ]
+      ],
+      "max_gap_seconds": 1.5,
+      "note": "Danilo Vasquez.zip member Danilo Vasquez/Video 1.MP4. First portion contains a partly cropped bear. Only numeric results are shared."
+    },
+    {
+      "id": "day-cattle",
+      "site": "USDA pasture",
+      "file": "day-cattle.mp4",
+      "boundary": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          0.75
+        ],
+        [
+          0,
+          0.75
+        ]
+      ],
+      "groups": [
+        "wild_animal"
+      ],
+      "tracks": [],
+      "events": [],
+      "conditions": [
+        "livestock only",
+        "day RGB"
+      ],
+      "scope": "wildlife false-alert control",
+      "source": "https://commons.wikimedia.org/wiki/File:Animals_(20220522-FPAC-KLS-0005).webm",
+      "sha256": "ef2727455be9ff841a52873f6b07d7b955191b206bd9e27efae7ed917e88c8b1",
+      "duration_s": 8.0,
+      "frame_count": 200
+    }
+  ]
+}

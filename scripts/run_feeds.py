@@ -73,17 +73,26 @@ def run_feed(source, cfg, output, seconds, interval, stopping):
         raise SystemExit(1)
 
 
+def check_admission(feed_count, max_feeds):
+    if max_feeds is not None and feed_count > max_feeds:
+        raise ValueError(f"Requested {feed_count} feeds. This host is configured for at most {max_feeds}.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("config", type=Path, help="YAML feed list")
     parser.add_argument("--output", type=Path, default=Path("outputs/feeds"))
     parser.add_argument("--seconds", type=float, help="Optional run duration for each feed")
     parser.add_argument("--interval", type=float, default=1.0, help="Telemetry interval in seconds")
+    parser.add_argument("--max-feeds", type=int, help="Operator-measured maximum concurrent feeds on this host")
     args = parser.parse_args()
     if any(not isfinite(v) or v <= 0 for v in (args.seconds, args.interval) if v is not None):
         parser.error("Seconds and interval must be positive.")
+    if args.max_feeds is not None and args.max_feeds < 1:
+        parser.error("The maximum feed count must be positive.")
     try:
         feeds = load_feeds(args.config)
+        check_admission(len(feeds), args.max_feeds)
     except (OSError, ValueError, TypeError, KeyError, yaml.YAMLError) as exc:
         parser.error(str(exc))
     output = args.output.resolve() / uuid4().hex[:12]

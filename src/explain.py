@@ -8,6 +8,7 @@ import cv2
 import numpy as np
 
 from .classes import CLASSES, HUMAN
+from .confirm import detection_threshold
 from .live_detector import overlap
 
 
@@ -17,7 +18,8 @@ def decision_trace(detections, confirmed, status, reason, zone, confirmer, frame
     for detection in detections:
         x1, _, x2, y2 = detection["box"]
         group = detection["cls"]
-        accepted = (detection["in_zone"] and detection["confidence"] >= confirmer.tc
+        threshold = detection_threshold(detection, confirmer.tc, confirmer.specialist_tc)
+        accepted = (detection["in_zone"] and not detection.get("fence_only") and detection["confidence"] >= threshold
                     and group in CLASSES)
         boxes.append({
             "label": detection["raw_label"], "group": group,

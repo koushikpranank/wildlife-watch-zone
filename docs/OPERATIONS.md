@@ -93,6 +93,41 @@ make it the configured choice. The single-feed CLI also accepts
 `--model-profile ranch-deer`. This example requires your own trained model
 file. [Training guide](../README.md#fine-tune-on-your-own-footage)
 
+### Bear and deer coverage for a wildlife fence
+
+Keep **Detector model → COCO**. The optional fence supplement runs an
+installed bear/deer ONNX model alongside COCO. It checks every other analyzed
+frame while idle and follows a credible animal near the fence on consecutive
+samples. COCO overlaps with livestock and other conflicting detections can
+reject specialist boxes. The same observed entry and exit rules apply.
+Specialist boxes support fence tracking. Watch-zone presence alerts and
+detail crops use the primary detector.
+
+Add these settings to the existing `live:` section. Draw a fence and include
+**Wildlife** in the dashboard's tracking groups. For CLI use, configure
+the fence and add `ANIMAL EXIT` to `live.alert_statuses`.
+
+```yaml
+  specialist_weights: models/bear-deer.onnx
+  specialist_policy: fence
+  specialist_size: 640
+```
+
+The supplement loads only for a configured wildlife fence. The tested
+checkpoint is the expanded export in the [night model pilot](NIGHT_MODEL_PILOT.md).
+
+For a small monochrome night feed, optionally set `live.ir_fence_weights`
+to a dynamic ONNX MegaDetector Compact export. Replay checks the first
+frame of each source. If its longest side is at most 640 px and the sampled
+colors are nearly gray, the worker uses this 352 px detector as its only
+supplement. A small filter smooths compression noise. The fence alert
+identifies an **animal** and provides entry and exit images. COCO continues
+to run at the usual rate and supplies the livestock overlap check.
+
+Enable this option per camera after reviewing its night footage, including
+livestock. The compact detector predicts generic animals. Its boxes are
+eligible for fence tracking only. [Night and cattle replay report](COMPRESSED_IR_REPLAY.md)
+
 ## Concurrent headless feeds
 
 Set `WATCH_ZONE_WEIGHTS` to the ONNX file if you are using the headless installation.
@@ -132,6 +167,12 @@ normal speed while keeping the model loaded. Use a per-camera `--config` if
 you want boundary exits enabled during the test. Record 15–60 minutes on the
 target Windows x64 PC, Raspberry Pi 4/5, or compatible CCTV server.
 
+The Low power preset requests one FFmpeg decoder thread for local replay and
+two for RTSP. Headless runs skip dashboard previews and still save alert
+photos, decision traces, and CSV records.
+Headless file replay also reuses two capture buffers and gives the analyzer
+an independent copy of each selected frame.
+
 The report includes average process CPU (100% equals one logical core), sampled
 peak RSS, decoded frames left unanalyzed, and the number of frames rejected
 after selection. The unanalyzed percentage includes intentional sampling.
@@ -162,3 +203,32 @@ The hook sends metadata, including the local evidence path. JPEG bytes stay
 local. Delivery runs separately from capture and detection. A full queue
 drops external deliveries, and a failure leaves local evidence available.
 The benchmark and soak commands disable external delivery.
+
+### Engineering audit controls
+
+The stock COCO profile classifies cow, sheep and horse as livestock. Dog and
+cat remain detector labels outside the default livestock group. Custom model
+maps still define their own classes.
+
+The settings below are optional. Confirmed exits use the current rule by default.
+
+| Setting | Use |
+| --- | --- |
+| `live.boundary_short_exit` | Compare one strong, visible outside observation against the standard rule. Requires a previously armed same-ID track. |
+| `live.boundary_possible_exit` | Records a possible exit in the timeline if a track disappears near the fence on an outward path. This is a review hint and is excluded from confirmed alerts and exit scores. |
+| `live.boundary_anchor_alpha` | Use 1.0 for the original position, or a value from 0.5 to 1.0 to smooth the anchor. Smoothing can add delay. |
+| `logging.live_trace_limit_bytes` | Cap the JSON Lines timeline per live session. The dashboard reports when writes pause. Alert CSV and evidence images have separate storage. |
+| `camera_profiles.rtsp_sources` | Map a friendly stream name to a server environment variable. Saving a profile stores the friendly name, not the RTSP URL. |
+| `run_feeds.py --max-feeds` | Refuse to start a configuration above the operator's measured capacity. An omitted limit preserves existing CLI behavior. |
+
+Review output growth with `python scripts/review_storage.py outputs/watch-zone`.
+This command reports the bytes used by application run folders and does not
+delete files. The timeline cap helps bound one busy session. Retention for
+saved videos and event evidence needs a policy that protects operator exports
+and active downloads.
+
+Headless timing reports separate captured frames between selections, expired
+selections, long gaps within a capture generation, peak detection work, and
+additional inference passes. Capture intervals are measured from frame receipt.
+A dropped packet before the camera backend returns a frame is outside these
+counters.

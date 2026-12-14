@@ -39,7 +39,7 @@ def main():
             apply_preset(cfg, args.profile)
         if args.model_profile:
             apply_model_profile(cfg, args.model_profile)
-        session = LiveSession(source, cfg)
+        session = LiveSession(source, cfg, render_preview=False)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     session.start()
