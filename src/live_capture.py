@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import cycle
 from math import isfinite
 from pathlib import Path
@@ -87,11 +87,13 @@ def open_capture(source, timeout_ms, *, decoder_threads=None):
 
 
 class LatestFrameCapture:
-    def __init__(self, source, *, timeout_ms, reconnect_seconds, opener=open_capture):
+    def __init__(self, source, *, timeout_ms, reconnect_seconds, opener=open_capture, reuse_replay_buffers=False):
         self.source = source
         self.timeout_ms = timeout_ms
         self.reconnect_seconds = reconnect_seconds
         self.opener = opener
+        self.reuse_replay_buffers = reuse_replay_buffers
+        self.replay_image = None
         self.stop_flag = Event()
         self.condition = Condition()
         self.thread = Thread(target=self._run, name="watch-zone-capture", daemon=True)
@@ -118,6 +120,7 @@ class LatestFrameCapture:
     def release_frame(self):
         with self.condition:
             self.frame = None
+            self.replay_image = None
 
     def playlist_exposure(self):
         with self.condition:
@@ -129,21 +132,28 @@ class LatestFrameCapture:
             self.startup_error = startup_error
             if clear:
                 self.frame = None
+                self.replay_image = None
             if failed:
                 self.failures += 1
             self.condition.notify_all()
 
-    def wait_after(self, sequence, timeout):
+    def wait_after(self, sequence, timeout, *, sample_after=0):
         with self.condition:
             self.condition.wait_for(
                 lambda: self.stop_flag.is_set() or self.state in {"ENDED", "ERROR"}
                 or (self.frame is not None and self.frame.sequence > sequence),
                 timeout,
             )
-            return self.state, self.frame, self.sequence, self.failures
+            frame = self.frame
+            if (frame is not None and frame.sequence > sequence and self.replay_image is not None
+                    and monotonic() >= sample_after):
+                frame = replace(frame, image=self.replay_image.copy())
+            return self.state, frame, self.sequence, self.failures
 
     def _read(self, capture, source, clip_index):
         replay = source.kind == "replay"
+        reuse = replay and self.reuse_replay_buffers
+        staging = None
         fps = capture.get(cv2.CAP_PROP_FPS) if replay else 0
         if not isfinite(fps) or fps <= 0:
             fps = 25.0
@@ -153,7 +163,7 @@ class LatestFrameCapture:
         index = 0
         self.generation += 1
         while not self.stop_flag.is_set():
-            ok, image = capture.read()
+            ok, image = capture.read(staging) if reuse else capture.read()
             if not ok or image is None or image.size == 0:
                 if (source.kind == "webcam" and monotonic() - last_frame < retry_window
                         and not self.stop_flag.wait(0.04)):
@@ -164,9 +174,13 @@ class LatestFrameCapture:
             if replay and self.stop_flag.wait(max(0.0, start + source_seconds - monotonic())):
                 return
             with self.condition:
+                if reuse:
+                    # Alternate the decode destination and the latest image. A selected
+                    # sample gets its own copy before the producer can reuse either buffer.
+                    staging, self.replay_image = self.replay_image, image
                 self.sequence += 1
                 self.frame = CapturedFrame(self.sequence, self.generation, monotonic(), time(),
-                                           source_seconds, image, clip_index,
+                                           source_seconds, None if reuse else image, clip_index,
                                            source.label if clip_index is not None else None)
                 if clip_index is not None:
                     self.exposure[clip_index] = self.exposure.get(clip_index, 0.0) + 1 / fps

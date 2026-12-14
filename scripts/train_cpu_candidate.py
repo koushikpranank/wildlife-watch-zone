@@ -18,6 +18,9 @@ def main():
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--freeze", type=int, default=0)
     parser.add_argument("--workers", type=int, default=0, help="Training data-loader workers per device")
+    parser.add_argument("--lr0", type=float, default=0.001, help="Initial AdamW learning rate")
+    parser.add_argument("--close-mosaic", type=int, default=10,
+                        help="Disable mosaic during this many final epochs")
     args = parser.parse_args()
     if args.device == "cpu":
         torch.set_num_threads(4)
@@ -25,7 +28,8 @@ def main():
     model = YOLO(args.model)
     model.train(data=str(args.data.resolve()), device=args.device, epochs=args.epochs, imgsz=args.imgsz,
                 batch=args.batch, freeze=args.freeze, workers=args.workers, project=str(args.output.resolve()),
-                name="candidate", seed=42, optimizer="AdamW", lr0=0.001, cache=False, plots=False)
+                name="candidate", seed=42, optimizer="AdamW", lr0=args.lr0, close_mosaic=args.close_mosaic,
+                cache=False, plots=False)
     best = Path(model.trainer.best)
     if not best.is_file():
         raise FileNotFoundError(f"Training did not write {best}.")

@@ -35,6 +35,45 @@ alarms on the same 132.96 seconds. The added Andean bear alert occurred at 4.36 
 0.56 s after the labeled crossing. The roe deer was still missed. The short,
 reused sample does not establish a field false-alarm rate.
 
+### Latest adaptive specialist rerun
+
+On 11 December 2026, the current COCO pipeline and the COCO-plus-832-pixel
+fine-tuned specialist were rerun on the same five sessions, with adaptive
+boundary arming. Both caught **3/5 exits** and missed the roe deer and Andean
+bear exits. The combined system recorded **4 ID switches** versus **2** for
+COCO alone, with median alert delay of **0.16 s** versus **0.12 s**. Average
+CPU rose from **22.18% to 29.53% of one logical core**, peak worker memory from
+**162.4 MiB to 256.2 MiB**. No unmatched exit alarms occurred in this brief
+test, which is too short to establish a field false-alarm rate. This run does
+not support switching models. Its full output is in
+[`outputs/improvement-study-20261211/crossings/summary.json`](../outputs/improvement-study-20261211/crossings/summary.json).
+
+The new assignment and selective-scan code passes the unit suite, but it does
+not yet improve this held-out exit result. Collect longer sessions from
+additional sites and evaluate them on the intended Windows PC before making a
+model or deployment claim. See the [footage and labeling guide](DATA_COLLECTION_AND_LABELING.md).
+
+### Fence-scheduled bear and deer supplement
+
+On 13 December 2026, a paired replay with strict crossing rules compared
+COCO alone to COCO plus the expanded bear/deer detector at 640 px. The
+optional fence policy recovered the roe deer and infrared Andean bear,
+bringing confirmed exits from **3/5 to 5/5**. Both runs had zero unmatched
+exit alerts. Identity switches fell from three to one. Mean CPU was 22.18%
+versus 26.71% of one logical core, and sampled peak worker RAM was 334.4 MiB
+versus 459.5 MiB. This is a regression result on reused development footage.
+
+[Configuration](OPERATIONS.md#bear-and-deer-coverage-for-a-wildlife-fence)
+
+### Compressed infrared and memory follow-up
+
+On 14 December 2026, the optional compact infrared detector recovered
+the exit on the heavily compressed copy, bringing the seven-clip total
+from **5/6 to 6/6 exits** with zero false exit alerts. Peak sampled RAM
+fell from 459.5 to 439.2 MiB across the suite, and from 403.7 to 321.3 MiB
+on the compressed clip. COCO stayed active and the cattle control
+produced zero wildlife presence alerts. [Seven-clip report](COMPRESSED_IR_REPLAY.md)
+
 ## Scoring
 
 1. Set the polygon and label animals before comparing models. Record the last frame at or inside the boundary and the first clearly outside frame.

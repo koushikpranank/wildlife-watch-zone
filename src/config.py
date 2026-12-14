@@ -7,7 +7,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 COCO_PROFILE = {
     "weights": "yolov8n.pt",
-    "class_map": {"human": ["person"], "livestock": ["cow", "sheep", "horse", "dog", "cat"],
+    "class_map": {"human": ["person"], "livestock": ["cow", "sheep", "horse"],
                   "wild_animal": ["elephant", "bear", "zebra", "giraffe"]},
 }
 

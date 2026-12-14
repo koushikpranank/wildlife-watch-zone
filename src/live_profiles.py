@@ -2,9 +2,10 @@
 
 PRESETS = {
     "Balanced": {"sample_fps": 5, "preview_fps": 2, "preview_width": 960, "jpeg_quality": 80,
-                 "decoder_threads": 2},
+                 "decoder_threads": 2, "replay_decoder_threads": 2},
     "Low power": {"sample_fps": 3, "preview_fps": 2, "preview_width": 640, "jpeg_quality": 76,
-                  "decoder_threads": 2, "max_crop_fps": 1.5, "crop_size": 512},
+                  "decoder_threads": 2, "replay_decoder_threads": 1,
+                  "max_crop_fps": 1.5, "crop_size": 512},
 }
 
 

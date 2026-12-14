@@ -13,7 +13,7 @@ import psutil
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from benchmark_labels import check_targets  # noqa: E402
+from scripts.benchmark_labels import check_targets  # noqa: E402
 from src.boundary import Boundary  # noqa: E402
 from src.config import load_config  # noqa: E402
 from src.detector import build_detector  # noqa: E402
@@ -28,7 +28,7 @@ def replay(path, cfg, *, sample_observer=None, timeout=600):
     process = psutil.Process()
     idle_bytes = process.memory_info().rss
     peak_bytes = idle_bytes
-    session = LiveSession(VideoSource.replay(path), cfg, sample_observer=sample_observer)
+    session = LiveSession(VideoSource.replay(path), cfg, sample_observer=sample_observer, render_preview=False)
     session.start()
     start = monotonic()
     wall_start = cpu_start = None
@@ -68,14 +68,17 @@ def replay(path, cfg, *, sample_observer=None, timeout=600):
                     "frame_to_alert_ms": float(row["frame_to_alert_ms"]) if row["frame_to_alert_ms"] else "",
                     "track_id": int(row["track_id"]) if row["track_id"] else "",
                 })
+    specialist = snapshot["last_result"].get("explanation", {}).get("analysis", {}).get("specialist", {})
     return {
         "cpu_one_core_pct": round(100 * (cpu_end - cpu_start) / (wall_end - wall_start), 2),
         "idle_rss_mib": round(idle_bytes / 2**20, 1), "sampled_peak_rss_mib": round(peak_bytes / 2**20, 1),
         "wall_seconds": round(wall_end - wall_start, 2),
         "p95_ms": round(quantiles(latencies, n=100, method="inclusive")[94], 1) if len(latencies) > 1 else None,
         "captured": snapshot["captured"], "analyzed": snapshot["analyzed"],
+        "timing": snapshot["timing"],
         "detail_passes": snapshot["last_result"]["crop_passes"],
         "night_passes": snapshot["last_result"]["review_passes"], "night_review_seconds": review_hits,
+        **{name: specialist[name] for name in ("scans", "skipped_samples", "cow_rejections") if name in specialist},
         "alerts": alerts,
     }
 

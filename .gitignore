@@ -3,10 +3,11 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
+frontend/node_modules/
+frontend/dist/
 .DS_Store
 .env
 .env.*
-.streamlit/secrets.toml
 *.pt
 *.onnx
 *.tflite

@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 from threading import Event
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import numpy as np
 
@@ -15,12 +15,39 @@ from scripts.soak_test import alarm_rates
 from src.alert_hook import AlertHook
 from src.config import apply_model_profile, load_config
 from src.live_capture import LatestFrameCapture, VideoSource
-from src.live_detector import ZoneDetector, detail_windows
+from src.live_detector import CameraQuality, ZoneDetector, detail_windows, measure_quality
 from src.zone import WatchZone
 from test_live import FakeCapture
 
 
 class EngineeringModeTests(unittest.TestCase):
+    def test_track_crop_needs_a_region_and_respects_rate_limit(self):
+        detector = Mock()
+        detector.detect.return_value = []
+        settings = {"crop_mode": "track", "crop_size": 416, "max_crop_fps": 1}
+        scanner = ZoneDetector(detector, WatchZone(), settings, 3)
+        frame = np.random.default_rng(42).integers(0, 256, (120, 160, 3), dtype=np.uint8)
+        with patch("src.live_detector.monotonic", return_value=10):
+            scanner.detect(frame)
+            self.assertEqual(scanner.crop_count, 0)
+            scanner.request_track_uncertainty(None, (60, 50, 76, 69))
+            scanner.detect(frame)
+            scanner.detect(frame)
+        self.assertEqual(scanner.crop_count, 1)
+        self.assertEqual(scanner.analysis["detail"], "rate_limit")
+
+    def test_camera_change_warning_requires_persistent_shift(self):
+        rng = np.random.default_rng(0)
+        frame = rng.integers(0, 256, (64, 64, 3), dtype=np.uint8)
+        shifted = np.roll(frame, 9, axis=1)
+        zone, camera = WatchZone(), CameraQuality()
+        camera.update(frame, zone, measure_quality(frame, zone), 1)
+        for tick in (2, 3):
+            result = camera.update(shifted, zone, measure_quality(shifted, zone), tick)
+            self.assertNotIn("camera_position_changed", result.warnings)
+        result = camera.update(shifted, zone, measure_quality(shifted, zone), 4)
+        self.assertIn("camera_position_changed", result.warnings)
+
     def test_infrared_review_can_find_an_animal_in_bright_monochrome(self):
         frame = np.full((120, 160, 3), 120, dtype=np.uint8)
         animal = {"box": (30, 20, 80, 90), "raw_label": "animal", "cls": "unknown", "confidence": 0.9}
