@@ -1,23 +1,32 @@
-# Wildlife Watch Zone source-overlap review
+# Originality review of the attached Wildlife Watch Zone manuscript
 
-## Review result
+## Findings
 
-The revised paper was checked against the supplied FAMS-Net manuscript source and 11 Wildlife Watch Zone documentation files. The comparison normalized case, punctuation, URLs, and numeric reference markers. It then searched the manuscript's abstract, body, algorithm steps, and figure and table captions for exact sequences of eight or more tokens shared with those sources. The bibliography, title, headings, and table cells were excluded. The final comparison covered 3,383 normalized tokens in 52 manuscript blocks.
+One exact eight-token match appeared in Section II.A, **Camera-Trap Recognition and Site Transfer**, between the attached manuscript and the cited PNAS article by Norouzzadeh et al. The sentence already credited the study. I rewrote the description to say what the researchers measured and retained the citation. The comparison found no other passages at the chosen threshold. [Norouzzadeh et al., PNAS](https://www.pnas.org/doi/10.1073/pnas.1719367115)
 
-| Check | Result |
-| --- | --- |
-| Supplied FAMS-Net manuscript source | No sequence of eight or more tokens shared with the checked prose before or after revision |
-| Project documentation, initial wording | Six source-and-span matches across the checked files, with a longest sequence of 12 tokens |
-| Project documentation, revised wording | Zero source-and-span matches at the same threshold |
-| Four exact-phrase spot searches | No exact source match in the returned pages |
-| Figure 3 rights and credit | All four panels identify their original recording, contributor, and license or public-domain status. |
+| Corpus | Attached DOCX | Revised manuscript |
+| --- | ---: | ---: |
+| Supplied FAMS-Net manuscript source | 0 | 0 |
+| Eleven Wildlife Watch Zone documents | 0 | 0 |
+| Five public research or dataset excerpts | 1 | 0 |
 
-## Changes made
+The numbers count exact shared passages of eight or more normalized tokens. Three public web searches using short passages from the revised introduction, abstract, and future work returned no exact matches in the displayed results.
 
-The initial overlaps concerned the missed crossings, cattle control, worker memory, hardware, and timestamp descriptions. Those passages were revised from the replay evidence. The measured values, animal names, and source citations were retained. The paper distinguishes benchmark events, sparse box matching, and presence alerts. The original IEEE base article remains cited by its DOI. [Reddy et al., IEEE Access](https://doi.org/10.1109/ACCESS.2024.3406585)
+## Editorial changes
 
-## Review scope
+- The abstract and introduction open with the problem a camera operator faces when an animal disappears near the fence.
+- The methods explain how a camera frame becomes a recorded exit and define the scoring rules in the order the scorer applies them.
+- The results describe what changed in each replay. The discussion and conclusion use the observed misses, alerts, and CPU and memory figures to explain the trade-offs.
+- The two-column layout, placeholder author block, six figures, three tables, and 22 references were retained. The earlier removal of Index Terms was retained. All numeric values in the dataset, experimental setup, results, and limitations sections were verified against the attached version.
 
-This report records a local text comparison, a limited public-web spot check, and a source-credit review. It does not provide an iThenticate or Turnitin score, or cover publishers' private indexes, undetected paraphrase, translations, or all publications. The source corpus comprised the FAMS-Net `content.py` file, the root `README.md`, and the project guide, crossing study, compressed infrared replay, fresh night/cattle validation, night model pilot, marked detail report, explainable surveillance guide, model switch gate, data collection guide, and operations guide in `docs/`.
+The style pass used Wikipedia's discussion of repetitive phrasing, vague emphasis, and unsupported summaries as an editing reference. [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)
 
-Run `python -m paper.check_overlap SOURCE_FILE ...` from the paper source directory to repeat the local comparison. Image-level attribution is documented in [the image manifest](paper/data/image-credits.json) and beside the figure in both formats.
+## Scope
+
+The checker compares the abstract, body, algorithm text, and captions after removing case, punctuation, links, and numbered citations. It covered 52 text blocks in each version, with 3,383 normalized tokens in the attachment and 3,177 in the revision. The title, author lines, headings, table cells, and bibliography were excluded.
+
+The public comparison used available excerpts from PNAS, arXiv, LILA BC, and Zenodo. The project corpus included the README, project guide, crossing study, compressed infrared replay, fresh night and cattle validation, night model pilot, marked detail report, explainable surveillance guide, model switch gate, data collection guide, and operations guide. The result is a text-overlap check limited to this corpus and the displayed search results. It provides no Turnitin or iThenticate score and cannot detect all copied ideas or paraphrases.
+
+Public sources checked: [Camera-trap recognition](https://www.pnas.org/doi/10.1073/pnas.1719367115), [Recognition in Terra Incognita](https://arxiv.org/abs/1807.04975), [Microsoft COCO](https://arxiv.org/abs/1405.0312), [ENA24-detection](https://lila.science/datasets/ena24detection), and [MegaDetector weights](https://zenodo.org/records/15398270). The image credits remain beside Fig. 3 and in the [image manifest](paper/data/image-credits.json).
+
+The local comparison can be repeated with `python -m paper.check_overlap SOURCE_FILE ...` from the paper source directory.

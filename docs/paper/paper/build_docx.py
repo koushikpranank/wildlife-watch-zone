@@ -64,7 +64,7 @@ class PaperBuilder:
                 r.font.size = Pt(size)
                 r.italic = italic
 
-    def add_abstract(self, abstract, index_terms):
+    def add_abstract(self, abstract):
         p = self.doc.add_paragraph()
         r = p.add_run("ABSTRACT  ")
         r.bold = True
@@ -72,13 +72,6 @@ class PaperBuilder:
         r2 = p.add_run(abstract)
         r2.font.size = Pt(9)
         r2.bold = True  # IEEE Access abstracts are bold
-
-        p = self.doc.add_paragraph()
-        r = p.add_run("INDEX TERMS  ")
-        r.bold = True
-        r.font.size = Pt(9)
-        r2 = p.add_run(index_terms)
-        r2.font.size = Pt(9)
 
     def start_two_columns(self):
         new = self.doc.add_section(WD_SECTION.CONTINUOUS)
@@ -207,7 +200,7 @@ def main():
     output = args.output_dir / "Wildlife_Watch_Zone_IEEE_Access.docx"
     builder = PaperBuilder()
     builder.add_title_block(C.TITLE, C.AUTHORS, C.AFFIL)
-    builder.add_abstract(C.ABSTRACT, C.INDEX_TERMS)
+    builder.add_abstract(C.ABSTRACT)
     builder.start_two_columns()
     assemble(builder)
     builder.doc.save(output)

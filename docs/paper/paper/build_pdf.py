@@ -37,13 +37,10 @@ def make_styles():
         "authors", fontName="Times-Roman", fontSize=11, alignment=TA_CENTER,
         spaceAfter=4)
     styles["affil"] = ParagraphStyle(
-        "affil", fontName="Times-Italic", fontSize=8.5, alignment=TA_CENTER,
+        "affil", fontName="Times-Italic", fontSize=8.5, leading=10.5, alignment=TA_CENTER,
         spaceAfter=8)
     styles["abstract"] = ParagraphStyle(
         "abstract", fontName="Times-Bold", fontSize=8.5, leading=10.5,
-        alignment=TA_JUSTIFY, spaceAfter=6)
-    styles["idxterms"] = ParagraphStyle(
-        "idxterms", fontName="Times-Roman", fontSize=8.5, leading=10.5,
         alignment=TA_JUSTIFY, spaceAfter=6)
     styles["h1"] = ParagraphStyle(
         "h1", fontName="Times-Bold", fontSize=10.5, leading=13, textColor=NAVY,
@@ -80,7 +77,7 @@ def build_doc(output):
     fw = doc.width
     gap = 0.25 * inch
     col_w = (fw - gap) / 2
-    banner_h = 2.7 * inch
+    banner_h = (3.2 if C.AUTHORS or C.AFFIL else 2.7) * inch
 
     # Page 1: banner frame (full width) + two columns below.
     banner = Frame(doc.leftMargin, doc.bottomMargin + doc.height - banner_h,
@@ -124,12 +121,9 @@ class PaperBuilder:
         if C.AUTHORS:
             self.add(C.AUTHORS, "authors")
         if C.AFFIL:
-            self.add(C.AFFIL, "affil")
+            affiliation = "<br/>".join(escape(line) for line in C.AFFIL.splitlines())
+            self.story.append(Paragraph(affiliation, self.styles["affil"]))
         self.add("ABSTRACT  " + C.ABSTRACT, "abstract")
-        self.story.append(Paragraph(
-            "<b>INDEX TERMS</b>&nbsp;&nbsp;" + escape(C.INDEX_TERMS),
-            self.styles["idxterms"],
-        ))
         self.story.extend([NextPageTemplate("two"), FrameBreak()])
 
     def add(self, text, style):

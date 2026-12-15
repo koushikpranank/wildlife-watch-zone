@@ -4,6 +4,8 @@ The PDF and Word builders adapt the supplied IEEE Access–style Python template
 
 The manuscript describes source revision `4a691e37ccad94569d7eb9cec94cee9ce302955e`. The research compares three distinct outcomes: matched exits, wildlife presence alerts, and matched reference boxes. The comparison reports on short Mac replays. Long-run Windows and CCTV figures are open.
 
+Download the revised manuscript as a [PDF](manuscript/Wildlife_Watch_Zone_IEEE_Access.pdf) or an [editable Word document](manuscript/Wildlife_Watch_Zone_IEEE_Access.docx). The [originality report](ORIGINALITY_REVIEW.md) records the comparison and its scope.
+
 ## Build
 
 From this directory, use Python 3.10 or later.
