@@ -124,14 +124,18 @@ def _summarize(rows):
     def sum_key(key):
         return sum(row[key] for row in rows)
 
-    selected, wall = sum_key("selected_frames"), sum_key("replay_wall_seconds")
+    selected = sum_key("selected_frames")
+    timed = [row for row in rows if row["replay_wall_seconds"] > 0]
+    wall = sum(row["replay_wall_seconds"] for row in timed)
+    peak_cpu = max((row["peak_process_cpu_pct"] for row in timed if row["peak_process_cpu_pct"] is not None),
+                   default=None)
     summary = {key: sum_key(key) for key in
                ("decoded_frames", "selected_frames", "analyzed_frames", "dropped_frames", "skipped_by_sampling",
                 "aux_scans_used", "exit_alert_count", "camera_seconds")}
     summary.update(
         completed_trials=len(rows), camera_hours=round(summary["camera_seconds"] / 3600, 6),
-        mean_process_cpu_pct=round(100 * sum_key("process_cpu_seconds") / wall, 2) if wall else None,
-        peak_process_cpu_pct=round(max(row["peak_process_cpu_pct"] for row in rows), 2) if rows else None,
+        mean_process_cpu_pct=round(100 * sum(row["process_cpu_seconds"] for row in timed) / wall, 2) if wall else None,
+        peak_process_cpu_pct=round(peak_cpu, 2) if peak_cpu is not None else None,
         peak_rss_mb=max((round(row["peak_rss_mb"], 2) for row in rows if row["peak_rss_mb"] is not None), default=None),
         dropped_frame_rate_pct=round(100 * summary["dropped_frames"] / selected, 2) if selected else None,
     )

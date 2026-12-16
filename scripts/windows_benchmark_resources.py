@@ -5,7 +5,7 @@ from pathlib import Path
 import platform
 import sys
 from threading import Event, Lock, Thread
-from time import monotonic, process_time
+from time import perf_counter, process_time
 
 
 MB = 1_000_000
@@ -147,7 +147,8 @@ class ProcessSamples:
             self.peak_rss = max(self.peak_rss or 0, rss / MB)
         if self.limit is not None and (rss is None or rss / MB > self.limit):
             self.abort(rss / MB if rss is not None else None)
-        return monotonic(), cpu, process_time()
+        # Windows Python 3.11's monotonic clock can repeat across short intervals.
+        return perf_counter(), cpu, process_time()
 
     @staticmethod
     def _elapsed(left, right):
@@ -186,7 +187,7 @@ class ProcessSamples:
             seconds, cpu = self._elapsed(self.first, sample)
             self.first = None
             return {"replay_wall_seconds": seconds, "process_cpu_seconds": cpu,
-                    "peak_process_cpu_pct": max(self.peak_cpu, 100 * cpu / seconds)}
+                    "peak_process_cpu_pct": max(self.peak_cpu, 100 * cpu / seconds) if seconds > 0 else None}
 
     def finish(self):
         self.close()

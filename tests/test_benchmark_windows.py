@@ -141,6 +141,15 @@ class BenchmarkWindowsTests(unittest.TestCase):
             finally:
                 samples.close()
 
+    def test_coincident_cpu_samples_report_unavailable_peak(self):
+        with patch("scripts.windows_benchmark_resources._psutil", return_value=None):
+            samples = ProcessSamples(0.002, None, self.fail)
+        with patch.object(samples, "_counters", side_effect=[(10.0, None, 0.2), (10.0, None, 0.3)]):
+            samples.begin_replay()
+            timing = samples.finish_replay()
+        self.assertEqual(timing["replay_wall_seconds"], 0)
+        self.assertIsNone(timing["peak_process_cpu_pct"])
+
     def test_weighted_summary_uses_separate_latency_clocks_and_reports_failed_rows(self):
         common = {"camera_site_id": "site", "lighting_mode": "ir", "schedule": "selective_recheck",
                   "status": "ok", "camera_seconds": 4, "peak_rss_mb": 60, "peak_process_cpu_pct": 62,
@@ -152,6 +161,8 @@ class BenchmarkWindowsTests(unittest.TestCase):
         second = {**common, "clip_id": "b", "process_cpu_seconds": 3, "replay_wall_seconds": 12}
         totals = _summarize([first, second])
         self.assertEqual(totals["mean_process_cpu_pct"], 25)
+        untimed = {**first, "replay_wall_seconds": 0, "peak_process_cpu_pct": None}
+        self.assertEqual(_summarize([first, untimed])["mean_process_cpu_pct"], 25)
         self.assertEqual(totals["dropped_frame_rate_pct"], 25)
         self.assertEqual(totals["normal_speed_replay_latency_p95_ms"], 1)
         self.assertEqual(totals["simulated_live_capture_delay_p95_ms"], 2)
