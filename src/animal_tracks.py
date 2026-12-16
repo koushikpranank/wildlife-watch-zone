@@ -34,6 +34,7 @@ class Track:
     boundary_distance: float | None = None
     path: tuple[Observation | None, Observation | None] = (None, None)
     filtered_anchor: tuple[float, float] | None = None
+    external_id: tuple[str, int] | None = None
 
 
 def _minimum_cost_assignment(costs, row_count, real_columns):
@@ -93,7 +94,7 @@ class AnimalTracker:
     def __init__(self, boundary, *, groups, confidence, margin=0.015, confirmations=2, timeout=1.25,
                  arming="strict", early_confidence=0.70, approach_margin=0.15, person_anchor="center",
                  specialist_confidence_by_label=None, association="motion",
-                 short_exit_enabled=False, possible_exit_enabled=False, anchor_alpha=1.0):
+                 short_exit_enabled=False, possible_exit_enabled=False, anchor_alpha=1.0, assigner=None):
         self.boundary = boundary
         self.groups = frozenset(groups)
         self.confidence = confidence
@@ -109,11 +110,12 @@ class AnimalTracker:
         self.short_exit_enabled = short_exit_enabled
         self.possible_exit_enabled = possible_exit_enabled
         self.anchor_alpha = anchor_alpha
+        self.assigner = assigner
         self.next_id = 1
         self.reset()
 
     @classmethod
-    def from_settings(cls, boundary, settings, confidence, sample_fps):
+    def from_settings(cls, boundary, settings, confidence, sample_fps, *, assigner=None):
         return cls(boundary, groups=settings.get("boundary_groups", [LIVESTOCK]),
                    confidence=confidence, margin=settings.get("boundary_margin", 0.015),
                    arming=settings.get("boundary_arming", "strict"),
@@ -125,13 +127,15 @@ class AnimalTracker:
                    short_exit_enabled=settings.get("boundary_short_exit", False),
                    possible_exit_enabled=settings.get("boundary_possible_exit", False),
                    anchor_alpha=settings.get("boundary_anchor_alpha", 1.0),
-                   timeout=max(1.25, 2.5 / sample_fps))
+                   timeout=max(1.25, 2.5 / sample_fps), assigner=assigner)
 
     def reset(self):
         self.tracks = {}
         self.frame_size = None
         self.current_time = 0.0
         self.possible_exits = []
+        if self.assigner is not None:
+            self.assigner.reset()
 
     def _association(self, track, detection, now, shortest_side):
         if track.detection["cls"] != detection["cls"]:
@@ -303,6 +307,19 @@ class AnimalTracker:
             track.path = (None, None)
         return position, entered, exited, trace
 
+    def _match_tracks(self, candidates, now, shortest_side):
+        track_keys = list(self.tracks)
+        detection_indices = list(candidates)
+        costs = {}
+        for row, index in enumerate(detection_indices):
+            for column, key in enumerate(track_keys):
+                score = self._association(self.tracks[key], candidates[index], now, shortest_side)
+                if score is not None:
+                    costs[row, column] = score
+        assignment = _minimum_cost_assignment(costs, len(detection_indices), len(track_keys))
+        return {detection_indices[row]: self.tracks[track_keys[column]]
+                for row, column in assignment.items()}
+
     def update(self, detections, frame_shape, now):
         self.possible_exits = []
         self.current_time = now
@@ -314,17 +331,14 @@ class AnimalTracker:
         shortest_side = min(height, width)
         self.tracks = {key: track for key, track in self.tracks.items() if now - track.seen <= self.timeout}
         candidates = {index: det for index, det in enumerate(detections) if det["cls"] in self.groups}
-        track_keys = list(self.tracks)
-        detection_indices = list(candidates)
-        costs = {}
-        for row, index in enumerate(detection_indices):
-            for column, key in enumerate(track_keys):
-                score = self._association(self.tracks[key], candidates[index], now, shortest_side)
-                if score is not None:
-                    costs[row, column] = score
-        assignment = _minimum_cost_assignment(costs, len(detection_indices), len(track_keys))
-        assigned = {detection_indices[row]: self.tracks[track_keys[column]]
-                    for row, column in assignment.items()}
+        external = {}
+        if self.assigner is None:
+            assigned = self._match_tracks(candidates, now, shortest_side)
+        else:
+            external = self.assigner.assign(candidates)
+            active = {track.external_id: track for track in self.tracks.values()}
+            assigned = {index: active[key] for index, key in external.items() if key in active}
+            candidates = {index: candidates[index] for index in external}
         used = {track.id for track in assigned.values()}
         for key in self.tracks.keys() - used:
             track = self.tracks[key]
@@ -344,7 +358,7 @@ class AnimalTracker:
             if track is None:
                 if detection["confidence"] < detection_threshold(detection, self.confidence, self.specialist_tc):
                     continue
-                track = Track(self.next_id, detection, now)
+                track = Track(self.next_id, detection, now, external_id=external.get(index))
                 self.tracks[track.id] = track
                 self.next_id += 1
             anchor = self.person_anchor if detection["cls"] == HUMAN else "feet"

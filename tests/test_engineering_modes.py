@@ -150,6 +150,14 @@ class EngineeringModeTests(unittest.TestCase):
             rates = alarm_rates({"alert_csv": str(alert), "playlist_exposure_seconds": {0: 600, 1: 300}}, 1)
             self.assertEqual(rates["false_alarms_per_empty_camera_hour"], 6)
             self.assertEqual(rates["mixed_alarms_unscored"], 1)
+            self.assertIsNone(rates["negative_alerts_95pct_upper_per_camera_hour"])
+            rates = alarm_rates({"alert_csv": str(alert), "playlist_exposure_seconds": {0: 600}}, 0)
+            self.assertIsNone(rates["negative_alerts"])
+            self.assertIsNone(rates["negative_alerts_95pct_upper_per_camera_hour"])
+            alert.write_text("status,clip_index\nDEGRADED VIEW,0\n", encoding="utf-8")
+            rates = alarm_rates({"alert_csv": str(alert), "playlist_exposure_seconds": {0: 600}}, 1)
+            self.assertEqual(rates["negative_alerts"], 0)
+            self.assertAlmostEqual(rates["negative_alerts_95pct_upper_per_camera_hour"], 17.97439364)
 
     def test_feed_list_resolves_replays_relative_to_yaml(self):
         with tempfile.TemporaryDirectory() as directory:

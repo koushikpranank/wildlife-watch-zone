@@ -1,6 +1,7 @@
 """Verify alert assignment is one-to-one in time and animal identity."""
 
 import unittest
+from math import log
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -58,6 +59,29 @@ class CrossingMetricsTests(unittest.TestCase):
         row = score_session(self.reference, [observed(1.5, (2, LEFT), (3, RIGHT))], [alarm(1.5, 2)])
         self.assertEqual(row["labeled_track_samples"], 1)
         self.assertEqual(row["matched_exits"], 0)
+
+    def test_negative_bound_uses_only_verified_intervals_and_pools_raw_exposure(self):
+        ref = {**self.reference, "empty_intervals_seconds": [[4, 8], [12, 16]]}
+        row = score_session(ref, [], [alarm(8, 1)])
+        other = score_session({**ref, "empty_intervals_seconds": [[18, 20]]}, [], [])
+        summary = aggregate([row, other])
+        self.assertEqual(summary["negative_camera_seconds"], 10)
+        self.assertEqual(summary["false_alerts"], 1)
+        self.assertEqual(summary["negative_alerts"], 0)
+        self.assertAlmostEqual(summary["negative_alerts_95pct_upper_per_camera_hour"], -log(0.05) * 360)
+
+    def test_negative_only_replay_and_missing_exposure_are_distinct(self):
+        ref = {"duration_s": 20, "events": [], "tracks": []}
+        unknown = score_session(ref, [], [])
+        self.assertIsNone(unknown["negative_alerts"])
+        self.assertIsNone(unknown["negative_alerts_95pct_upper_per_camera_hour"])
+        negative = score_session({**ref, "is_negative_only": True}, [], [alarm(4, 2)])
+        self.assertEqual(negative["negative_camera_seconds"], 20)
+        self.assertEqual(negative["negative_alerts"], 1)
+        self.assertEqual(negative["negative_alerts_per_camera_hour"], 180)
+        self.assertIsNone(negative["negative_alerts_95pct_upper_per_camera_hour"])
+        with self.assertRaisesRegex(ValueError, "overlapping"):
+            score_session({**ref, "empty_intervals_seconds": [[0, 5], [4, 8]]}, [], [])
 
     def test_miss_review_distinguishes_detector_track_and_fence(self):
         self.reference["events"] = [{"id": "a", "last_inside_s": 1.0, "first_outside_s": 1.2}]

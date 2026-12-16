@@ -14,6 +14,7 @@ frontend/dist/
 *.engine
 *.cache
 outputs/
+/results/results_windows.json
 runs/
 datasets/
 mlflow.db
