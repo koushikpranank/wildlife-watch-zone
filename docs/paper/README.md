@@ -6,6 +6,15 @@ The manuscript describes source revision `4a691e37ccad94569d7eb9cec94cee9ce30295
 
 Download the revised manuscript as a [PDF](manuscript/Wildlife_Watch_Zone_IEEE_Access.pdf) or an [editable Word document](manuscript/Wildlife_Watch_Zone_IEEE_Access.docx). The [originality report](ORIGINALITY_REVIEW.md) records the comparison and its scope.
 
+## Formatted manuscript
+
+The [LaTeX source](../../paper/manuscript.tex) and its [compiled PDF](../../paper/manuscript.pdf) describe the site-disjoint protocol and report the operating-point and tracker checks as pilot results. Held-out and native Windows CCTV measurements are pending. [REPRODUCIBILITY.md](../../REPRODUCIBILITY.md) records the inputs and benchmark commands. To build the LaTeX version, run these commands from the repository root with Tectonic and this directory's Python dependencies.
+
+```sh
+(cd docs/paper && python -m paper.make_figures)
+(cd paper && tectonic manuscript.tex)
+```
+
 ## Build
 
 From this directory, use Python 3.10 or later.

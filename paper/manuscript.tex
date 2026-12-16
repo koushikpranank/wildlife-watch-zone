@@ -1,0 +1,423 @@
+% Build from the paper directory with: tectonic manuscript.tex
+% Figures are found in ./figures/ or in the repository paper exhibit directory.
+% To regenerate repository figures: (cd docs/paper && python -m paper.make_figures)
+\ifdefined\XeTeXrevision
+  \def\encodingdefault{OT1}
+  \fontencoding{OT1}\selectfont
+\fi
+\documentclass[10pt,letterpaper]{article}
+\usepackage[letterpaper,left=0.68in,right=0.68in,top=0.70in,bottom=0.68in,footskip=19pt]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ReportNavy}{HTML}{1F4E79}
+\definecolor{ReportGray}{HTML}{777777}
+\newcommand{\thead}[1]{\textcolor{white}{#1}}
+\newcommand{\drafttitle}{AI-Powered Wildlife Intrusion Detection and Intelligent Smart Fencing System}
+\newcommand{\draftauthors}{First Author, Second Author, and Third Author}
+\newcommand{\draftaffil}{Department of Computer Science and Engineering, [Your Institution], [City], [Country].}
+\newcommand{\draftcontact}{Corresponding author: First Author (e-mail: author@example.edu).}
+\hypersetup{pdftitle={\drafttitle},pdfauthor={\draftauthors}}
+\graphicspath{{figures/}{../docs/paper/paper/figures/}}
+\renewcommand{\rmdefault}{ptm}
+\DeclareMathSizes{9.3}{9}{7}{5}
+\DeclareMathSizes{7.8}{8}{6}{5}
+\setlength{\columnsep}{0.40in}
+\setlength{\parindent}{10pt}
+\setlength{\parskip}{2.5pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 3pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 3pt}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\renewcommand{\thetable}{\Roman{table}}
+\renewcommand{\tablename}{TABLE}
+\renewcommand{\figurename}{FIGURE}
+\renewcommand{\refname}{REFERENCES}
+\makeatletter
+\renewcommand{\@seccntformat}[1]{\csname the#1\endcsname.\enspace}
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{7pt}{3pt}%
+  {\normalfont\fontsize{10.5}{13}\selectfont\color{ReportNavy}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{4pt}{2pt}%
+  {\normalfont\fontsize{9.5}{12}\selectfont\color{ReportNavy}}}
+\long\def\@makecaption#1#2{%
+  \vskip 3pt\begingroup\centering\fontsize{7.8}{9.5}\selectfont
+  #1.\enspace#2\par\endgroup\vskip 4pt}
+\def\ps@report{\let\@oddhead\@empty\let\@evenhead\@empty
+  \def\@oddfoot{\hfil\normalfont\fontsize{7.5}{9}\selectfont
+    \color{ReportGray}Wildlife Watch Zone - Page \thepage\hfil}%
+  \let\@evenfoot\@oddfoot}
+\makeatother
+\renewenvironment{abstract}{\par\begingroup\fontsize{8.5}{10.5}\selectfont
+  \setlength{\parindent}{0pt}\noindent\textbf{ABSTRACT}\enspace\ignorespaces}
+  {\par\endgroup}
+\begin{document}
+\pagestyle{report}
+\raggedbottom
+\twocolumn[{%
+  \begin{center}
+    \begin{minipage}{0.88\textwidth}
+      \centering\fontsize{17}{20}\selectfont\drafttitle\par
+    \end{minipage}\par
+    \vspace{7pt}
+    {\fontsize{11}{13}\selectfont\draftauthors\par}
+    {\fontsize{8.5}{10.5}\selectfont\draftaffil\\\draftcontact\par}
+  \end{center}
+  \vspace{4pt}
+  \begin{abstract}
+Wildlife Watch Zone is a CPU-based camera monitoring system that tracks animals and records evidence when they cross a user-defined virtual fence. It pairs a COCO-pretrained YOLOv8n detector with optional auxiliary scans. We define a comparison of periodic and selective rescanning under a common compute limit, using confirmed exits, false alerts, alert delay, and resource use as outcomes. A daylight development replay used equal auxiliary scan counts. All three policies, including COCO alone, matched both labeled exits. Earlier Mac replays recovered distant and infrared exits with an optional detector. The comparison on independent sites, the held-out false-alert bound, and native Windows CCTV measurements remain open.
+  \end{abstract}
+  \vspace{22pt}
+}]
+\fontsize{9.3}{11.6}\selectfont
+
+\section{INTRODUCTION}
+
+At a farm boundary, a camera can capture livestock, wildlife, and people in the same view. An animal may be visible on one side of a boundary and disappear behind cover before it reaches the other. This is a difficult case for an alert system because the operator needs to know which animal crossed and what the camera saw. Reddy et al. studied wildlife intrusion in the context of crop protection and edge computing \cite{src1}. Wildlife Watch Zone addresses the monitoring part of that problem. It draws a virtual fence on a camera view and records evidence when an animal leaves the enclosed area.
+
+\textit{Research question.} Does selective rescanning recover more confirmed wildlife exits than periodic rescanning on unseen daylight and infrared cameras at the same auxiliary-scan allowance and CPU and memory ceilings, within prespecified false-alert and delay limits? COCO-only replay measures performance without auxiliary scans. The system treats an animal's movement out of a polygon as an exit. An animal can still be visible in the wider watch zone after the exit, so the system evaluates presence separately.
+
+The system records the track and the rule behind each alert so an operator can review the decision. We compare the default detector and its optional supplements on replayed recordings. The comparisons distinguish a matched exit from a presence alert and from a box that overlaps a manually labeled animal in one frame.
+
+\section{RELATED WORK}
+
+\subsection{Camera-Trap Recognition and Site Transfer}
+
+Norouzzadeh et al. used camera-trap photographs to infer which species appeared, how many animals were visible, and what they were doing \cite{src2}. Beery et al. compared recognition at familiar and unfamiliar camera locations \cite{src3}. Their study gives a reason to reserve whole sites for field evaluation. A frame from a familiar camera may still contain a background the model has seen before.
+
+MegaDetector reports animals, people, and vehicles in camera-trap imagery \cite{src4}. Its generic animal boxes can give the tracker a position in an infrared frame where the main detector struggles. Wildlife Watch Zone stores those boxes as animal detections and leaves the species unidentified.
+
+\subsection{CPU Detection and Boundary Events}
+
+The primary YOLOv8n detector uses MS COCO weights and runs on the CPU through ONNX Runtime \cite{src5,src6,src7}. The default categories cover people and several kinds of livestock and wildlife. Deer require additional weights and a suitable class map.
+
+Our replay score asks whether an alert follows the labeled crossing of the same animal. Studies of edge detection and camera-site transfer provide context for the choice of a small detector and the field test design \cite{src1,src3}. The evaluated software and scripts are available at the revision listed in \cite{src8}.
+
+\section{PROPOSED METHOD}
+
+Fig.~\ref{fig:architecture} follows a frame from the camera or recording to the dashboard. The host decodes the stream and keeps the latest frame for inference. The watch zone and virtual fence use the same detections and save their evidence in the session output. The dashboard also supports offline review of photos and recordings.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\columnwidth]{architecture.png}
+\caption{Capture, on-device inference, the two alert rules, and local evidence. Offline review shares the detector and produces annotated media.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Camera Input, Sampling, and Operator Interface}
+
+OpenCV captures frames from a local webcam or file. Its FFmpeg backend supports decoding authorized RTSP streams. A busy worker can skip stale frames and analyze the newest eligible one. Replays run at the speed of the original recording. Headless replay alternates between two reusable decode buffers and copies the chosen frame for analysis. At a 416-pixel detector setting, the Low power and Balanced profiles target three and five analyzed frames per second, respectively \cite{src8}.
+
+FastAPI and Uvicorn serve a dashboard built with React, TypeScript, and Vite. The operator loads an image from the camera and places vertices along the boundary. An optional image-edge guide helps with placement. The fence is a polygon and the separate watch zone is a rectangle. In the dashboard the operator can choose which groups to track, review numbered boxes, and open the evidence. Offline analysis saves annotated media and decision traces \cite{src8}.
+
+\subsection{Primary Detection and Optional Spatial or Night Checks}
+
+Before running the model, the CPU path resizes the frame without changing its aspect ratio, pads it to the model stride, and normalizes pixel values. It returns boxes in the coordinates of the source frame. The default map includes people, cows, sheep, horses, elephants, bears, zebras, and giraffes. The detector score floor is 0.45, and overlap suppression uses an IoU threshold of 0.45. The default score required for a decision is 0.60. A detection outside the class map is labeled unknown \cite{src8}.
+
+An operator can mark an area for a closer look. The system can scan a crop or overlapping tiles, using source pixels before the preview is scaled. The scheduler caps extra passes. Cropping gives a distant subject more space in the detector input, with results limited by the detail captured by the camera \cite{src8}.
+
+Night review displays possible animal detections for inspection. The fence supplement can pass qualifying boxes to the tracker. The expanded bear and deer detector uses a 640-pixel input. It checks every other analyzed frame when idle and can check successive frames if a credible subject appears near the fence. Overlap checks screen out conflicts with a sufficiently confident COCO livestock box or another conflicting detection. For small, nearly monochrome frames, an optional Compact MegaDetector pass uses bilateral filtering and a 352-pixel input. Each feed uses one auxiliary detector at a time. In the compressed bear replay, the auxiliary box carried the generic animal label and the reference annotation supplied the species \cite{src4,src8}.
+
+\subsection{Boundary Geometry, Tracking, and Alert Rules}
+
+The operator places the fence in normalized image coordinates. For an animal, the tracker uses the bottom center of its box as the anchor. A close-up person profile can use the box center. The anchor's signed distance to the polygon is positive inside and negative outside. The default edge band extends 0.015 times the shorter image dimension on either side of the line. Observations within this band contribute no crossing vote \cite{src8}.
+
+When a new detection arrives, the tracker looks for candidates in the same mapped group and within a feasible distance. A one-to-one assignment uses predicted anchor movement, box overlap, and a penalty when raw labels differ. A track can retain its ID through a short gap, but missing samples reset the consecutive counts. A detection below threshold or inside the edge band cannot count as an outside observation. Old tracks expire. A degraded view or a capture reset clears the tracking state \cite{src8}.
+
+Under the strict rule, two consecutive qualifying inside samples arm a track. An alert follows two consecutive qualifying outside samples for that track, after which the system clears the armed state. An optional adaptive rule checks confidence and movement for visible tracks near the fence. The replay comparisons use strict arming. People can also trigger entry or exit alerts with the configured anchor. For animal presence, the same group must qualify in the current sample and in at least two of the preceding four. A person who meets the watch-zone conditions can change the status immediately \cite{src8}.
+
+\subsection{Evidence, Local Operation, and Diagnostics}
+
+A live alert records its ID, source time, observed positions, detection scores, and the rule that fired. The worker stores available entry and exit JPEGs, writes a CSV of alerts, and records decisions in JSON Lines. The dashboard displays the reason beside the images. Browser notices require permission, and optional server delivery uses a separate queue. Local camera profiles can store source references. In headless mode, separate workers record timing and resource use for each feed \cite{src8}.
+
+\subsection{Operating-Point Policies}
+The simplest policy uses the primary COCO detector alone. The periodic policy schedules auxiliary scans at fixed deadlines. Selective rechecking can spend a scan opportunity earlier near the fence, under low track confidence, or in infrared mode. If no trigger uses the slot, the scheduled sweep uses it. The comparison logs executed scans and enforces the same rolling scan budget for the two auxiliary policies. The tracker comparison changes association while replaying the same cached detections~\cite{artifacts}.
+
+\subsection{Strict Fence Exit Procedure}
+\begin{enumerate}
+  \item Associate the detection with a current track and check confidence and signed fence distance.
+  \item Arm the track after two qualifying inside observations.
+  \item After two qualifying outside observations on the armed track, save evidence, issue the alert, and clear the armed state.
+\end{enumerate}
+
+\section{DATASET DESCRIPTION}
+
+The primary detector uses the original COCO weights \cite{src5,src6}. The first bear and deer experiment fine-tuned those weights on ENA24 boxes, with 406 training images and 129 validation images \cite{src9}. Training used AdamW for 14 epochs at 416 pixels with batches of 12. The first eight layers stayed frozen. A further eight epochs incorporated Andean bear images from the Wildlife Conservation Society and deer images from Open Images. The expanded split contains 601 training and 147 validation images \cite{src10,src11,src12}. The crossing recordings were used for development replays. Since the original ENA24 split lacked site identifiers, it used separate ranges of image IDs.
+
+The 832-pixel presence experiment used a second checkpoint. Fine-tuning lasted five epochs at 512 pixels and added 140 cattle frames with empty labels and 63 infrared frames from MammAlps training cameras. The test lasted 203.8 s, including 190.8 s from 21 cattle-only recordings. It also included an infrared red deer recording with fourteen labeled boxes and an infrared bear recording used for presence scoring \cite{src13,src14,src15}.
+
+The five crossing recordings contain five labeled exits in 132.96 s. A 480 x 270 compressed copy of the Peru clip tests the same crossing with poorer image quality. A separate cattle clip has no labeled exit. Counting the repeated crossing, Table~\ref{tab:pilot_dataset} lists seven clips and six exit instances over 161.20 s \cite{src16,src17,src18,src19,src20}. Fig.~\ref{fig:exposure} gives the duration of each clip. Fig.~\ref{fig:dataset_examples} shows the evaluation conditions, including a distant roe deer, overlapping zebras, and the infrared badger and cattle controls. Fig.~\ref{fig:boundary} illustrates the edge band.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{exposure.png}
+\caption{Full replay duration by clip. The compressed infrared copy repeats the Peru bear crossing.}
+\label{fig:exposure}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\columnwidth]{dataset_examples.png}
+\caption{Frames from the evaluation recordings. The full view preserves object scale and background. Frame times refer to the prepared benchmark clips.}
+\label{fig:dataset_examples}
+\par\smallskip
+\parbox{\columnwidth}{\footnotesize (a) \href{https://commons.wikimedia.org/wiki/File:Zebra_at_Nairobi_National_Park.webm}{Masum-al-Hasan Rocky}, \href{https://creativecommons.org/licenses/by-sa/4.0/}{CC BY-SA 4.0}. (b) \href{https://commons.wikimedia.org/wiki/File:Capreolus_capreolus-roe_deer-Bulgaria-female-4_VP8.webm}{Neli St Ivanova / Balkani Wildlife Society}, \href{https://creativecommons.org/licenses/by-sa/4.0/}{CC BY-SA 4.0}. (c) \href{https://commons.wikimedia.org/wiki/File:Badger_family_with_3_cubs_in_Bulgaria.webm}{Balkani Wildlife Society}, \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. (d) \href{https://commons.wikimedia.org/wiki/File:Animals_(20220522-FPAC-KLS-0005).webm}{Kirsten Strough / USDA}, U.S. public domain.}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{boundary.png}
+\caption{Example polygon signed-distance states for an animal's bottom-center anchor. Strict arming and exit use consecutive qualifying observations on the same track.}
+\label{fig:boundary}
+\end{figure}
+
+\subsection{Pilot Dataset Composition}
+
+\begin{table}[t]
+\centering
+\caption{Pilot replay exposure and reference exit counts.}
+\label{tab:pilot_dataset}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\rowcolor{ReportNavy}
+\thead{Recording} & \thead{Seconds} & \thead{Exits} \\
+\midrule
+Nairobi zebras & 8.44 & 2 \\
+Vitosha roe deer & 9.96 & 1 \\
+Peru Andean bear & 20.24 & 1 \\
+Bulgarian badger family & 30.12 & 0 \\
+Oregon black bear & 64.20 & 1 \\
+Compressed Peru copy & 20.24 & 1 \\
+Cattle control & 8.00 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{EXPERIMENTAL SETUP}
+
+The recordings ran at normal speed. The replay host was an Apple M4 Pro equipped with 24 GiB of RAM. ONNX Runtime ran the 416-pixel COCO detector on the CPU, with the Low power profile targeting three analyzed frames per second. The scorer checks file hashes and frame counts. The manifests list the input preparation, fence coordinates, labeled tracks and exits, and verified empty intervals \cite{src16,src17}. The seven-clip variants use the same COCO checkpoint and strict rule. The updated run changes the infrared path, auxiliary warm-up, and frame buffering together \cite{src20}.
+
+For each analyzed sample, the scorer interpolates reference boxes between visible keyframes when the gap allows it. It links detections to reference animals with a greedy one-to-one match at a minimum intersection over union (IoU) of 0.50. The scorer counts an identity switch when a reference animal receives a different track ID after an earlier match. To count as a matched exit, an alert must come from that animal's assigned track within three seconds after its first labeled outside frame. Each labeled exit can be matched once \cite{src8,src19}.
+
+An unmatched alert can come from a duplicate, the wrong track, or an alarm outside the matching window. An exit is missed if it receives no matching alert. We subtract the reference exit timestamp from the alert timestamp in the recording. We weight each clip's CPU measurement by playback duration and report the result relative to one logical core. For memory, we take the maximum observed resident set size (RSS) among all replay workers. The measurements cover the replay worker. Browser load and CCTV network transport are outside that scope \cite{src19,src20}.
+
+\subsection{Site-Disjoint Comparison Protocol}
+Assign each physical site to exactly one split before extracting frames. Training sites fit weights, tuning sites determine settings, and held-out sites evaluate the frozen pipeline. All cameras and recording dates from a site inherit its split. Keep original and derived recordings in the same split. Use complete sessions with stable animal IDs, visible boxes, exit times, and verified no-exit intervals. Count each original crossing once and report its compressed copy as a paired condition~\cite{artifacts}.
+
+Replay the same sessions with COCO only, periodic rescanning, and selective rechecking. Hold the primary weights, resolution, frame sampling, fence geometry, association rule, alert rules, and hardware limits fixed. Use the same auxiliary model and scan allowance for both auxiliary policies. Report actual scans and CPU separately because dropped samples can suppress scheduled calls and equal scan counts can incur different CPU costs. A tracker ablation uses shared cached detections. Its resource timings are outside the paced replay comparison.
+
+Report matched and missed exits, ID switches near the fence, CPU use as a percentage of one logical core, and peak RSS. For matched exits, report the median and 95th percentile of alert delay in source time. Separate sampling skips from post-selection drops and live capture latency from replay delay. Report daylight and infrared results by site and in aggregate.
+
+For verified negative exposure of $T>0$ camera-hours and zero exit alerts in that exposure, the one-sided 95\% Poisson upper bound is
+\begin{equation}
+  \lambda_{95}^{\mathrm{upper}} = \frac{-\ln(0.05)}{T} \approx \frac{2.996}{T}.
+  \label{eq:poisson_upper}
+\end{equation}
+Report the negative alert count and exposure alongside the bound. The rate of unmatched exits over all scored camera-hours uses a separate denominator.
+
+\section{RESULTS}
+\subsection{Unseen Hold-Out Operating-Point Comparison}
+\label{sec:holdout_results}
+Complete, independently held-out daylight and infrared sessions and native Windows CCTV measurements are pending. This subsection is reserved for the operating-point comparison by lighting and site, including the verified negative exposure required for (\ref{eq:poisson_upper}). The development measurements follow in the Pilot Study.
+
+\subsection{Pilot Study}
+\subsubsection*{Daylight scan-policy check}
+\begin{table}[!hb]
+\centering
+\caption{Daylight scan-policy pilot on the zebra development replay.}
+\label{tab:operating_points}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\rowcolor{ReportNavy}
+\thead{Schedule} & \thead{Scans} & \thead{Exit hits} & \thead{Recall (\%)} & \thead{False exits} \\
+\midrule
+coco\_only & 0 & 2/2 & 100.0 & 0 \\
+periodic\_aux & 3 & 2/2 & 100.0 & 0 \\
+selective\_recheck & 3 & 2/2 & 100.0 & 0 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:operating_points} reports the 8.44~s daylight zebra development replay, which contains two labeled exits. All schedules used the same Docker limit of two CPUs and 2~GiB of memory on Linux ARM64, a 416-pixel primary input, one ONNX intra-operation thread, and a 3~fps sampling target. Each schedule decoded 211 frames and analyzed all 26 selected frames. Both auxiliary policies used three scans. All three matched both exits with zero unmatched exit alerts~\cite{artifacts}.
+
+Measured mean CPU was 28.2\%, 29.6\%, and 30.67\% of one logical core, in schedule order. Each policy used 0.002344 scored camera-hours and recorded 0.00 unmatched exit alerts per scored camera-hour. This clip supplied no verified negative exposure for the Poisson bound~\cite{artifacts}.
+
+\subsubsection*{Daylight tracker ablation}
+Table~\ref{tab:tracker_ablation} compares the current association rule, an IoU-only rule, and ByteTrack using the same cached detections on the daylight zebra recording. Each matched two of two labeled exits and recorded zero ID switches within the fence buffer. The single recording leaves performance under occlusion and on unseen sites unresolved~\cite{artifacts}.
+
+\begin{table}[!hb]
+\centering
+\caption{Pilot tracker comparison on identical cached detections from the daylight zebra replay.}
+\label{tab:tracker_ablation}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\rowcolor{ReportNavy}
+\thead{Tracker} & \thead{ID switches} & \thead{Exit hits} & \thead{Recall (\%)} \\
+\midrule
+current & 0 & 2/2 & 100.0 \\
+iou\_only & 0 & 2/2 & 100.0 \\
+bytetrack & 0 & 2/2 & 100.0 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsubsection*{Mac crossing and presence replays}
+The earlier five-video Apple M4 Pro pilot covered 132.96~s and five labeled exits. A preliminary comparison of YOLOv8n and YOLO11n matched three exits with either detector~\cite{src19}. The subsequent paired pilot kept COCO as the primary detector and compared strict crossings with and without the fence supplement.
+
+On the five-recording replay, COCO alone matched both zebra exits and the Oregon black bear exit. It missed the distant roe deer and the infrared Andean bear. With the fence supplement, the tracker matched all five exits and switched IDs once, down from three switches in the baseline. Median source-time delay was 0.16 s for the three baseline matches and 0.40 s for the five supplemented matches. Mean CPU rose from 22.18\% to 26.71\% of one core, and peak sampled RSS rose from 334.4 to 459.5 MiB (Table~\ref{tab:pilot_results}) \cite{src19}.
+
+Both seven-clip runs caught the five original exits. Only the updated run caught the exit on the compressed copy, raising the count from five of six to six of six. Each run had one identity switch, no unmatched exit alerts, and no discards after frame selection. All eight labeled observations of the compressed clip matched. The scorer placed the exit at 3.80 s and the alert arrived at 4.68 s, a difference of 0.88 s in the recording. The auxiliary detector reported an animal without a species label. The cattle-only replay produced neither a wildlife presence alert nor an exit alert in either run \cite{src20}.
+
+Across the seven clips, worker CPU averaged 25.35\% of a core in the updated run and 25.72\% previously. The corresponding memory peaks were 439.2 and 459.5 MiB. For the compressed clip alone, peak RSS fell from 403.7 to 321.3 MiB and CPU use fell from 17.32\% to 16.76\% (Fig.~\ref{fig:pilot_memory}). The cattle clip used more CPU, rising from 30.39\% to 32.59\%, while peak RSS fell from 406.2 to 382.0 MiB. Both runs decoded 4,030 frames. The previous version analyzed 487 samples and the updated version analyzed 486 \cite{src20}.
+
+\begin{table}[!hb]
+\centering
+\caption{Strict pilot crossings on the Mac. Hits are matched/labeled exits. False is the unmatched alert count. CPU is relative to one core and peak RSS is in MiB.}
+\label{tab:pilot_results}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\rowcolor{ReportNavy}
+\thead{Run} & \thead{Hits} & \thead{Miss} & \thead{False} & \thead{CPU (\%)} & \thead{RSS} \\
+\midrule
+Five: COCO only & 3/5 & 2 & 0 & 22.18 & 334.4 \\
+Five: fence supplement & 5/5 & 0 & 0 & 26.71 & 459.5 \\
+Seven: previous & 5/6 & 1 & 0 & 25.72 & 459.5 \\
+Seven: updated & 6/6 & 0 & 0 & 25.35 & 439.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{memory.png}
+\caption{Peak worker RSS in the seven-clip replay set and in the compressed Peru clip. Values are sampled maxima across replay workers.}
+\label{fig:pilot_memory}
+\end{figure}
+
+The 832-pixel presence test raised alerts on the red deer and bear clips, but it matched only 3 of 14 labeled deer boxes in its adaptive setting. It used 22.26\% of one core and peaked at 250.3 MiB of RSS. COCO alone used 13.75\% and 183.7 MiB on the same recordings. The adaptive setting raised no false wildlife alerts across 21 cattle clips. With the alternate deer threshold of 0.10, box matches increased to 6 of 14 and false wildlife alerts occurred in two cattle clips \cite{src15}. In a separate test, a marked crop recovered 24 of 39 cattle boxes across three frames. The full-frame pass recovered 17 of 39. Table~\ref{tab:pilot_presence} keeps these frame-level and presence results separate from exit scoring \cite{src21}.
+
+\begin{table}[!hb]
+\centering
+\caption{Separate presence and sparse box-matching pilots. Cattle alerts count clips with a false wildlife presence alert.}
+\label{tab:pilot_presence}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\rowcolor{ReportNavy}
+\thead{Configuration} & \thead{Cattle alerts} & \thead{Matched boxes} \\
+\midrule
+COCO, night presence pilot & 0/21 & 0/14 deer \\
+832 px, deer floor 0.10 & 2/21 & 6/14 deer \\
+832 px adaptive, deer floor 0.20 & 0/21 & 3/14 deer \\
+COCO, full-frame cattle audit & --- & 17/39 cattle \\
+COCO, marked cattle crop & --- & 24/39 cattle \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Failure Analysis}
+For each missed exit or unmatched alert, review detector boxes, track assignments, and fence states around the crossing. A \textit{detection failure} lacks a matching box in usable visible samples or produces a spurious box. A \textit{tracking failure} loses or changes the animal ID across the boundary despite available detections. A \textit{fence-rule failure} involves a continuing track that does not arm or confirm in time, or that fires for an incorrect transition. Record insufficient evidence when visibility, labels, or analyzed frames cannot distinguish the causes.
+
+The strict COCO-only pilot missed the distant roe deer and the infrared Andean bear. The Peru recording contains early blur and partial occlusion, and deer are outside the default COCO class map. These conditions help identify cases to review. Attribution requires the trace because occlusion or sparse sampling can also leave too few observations to confirm an exit. The compressed-copy run recovered one crossing on previously used footage (Fig.~\ref{fig:compressed_timing})~\cite{src19,src20}.
+
+Unmatched exits may be duplicates, associations to the wrong animal, or alerts outside the matching window. The crossing pilots reported zero unmatched exits during short replays. The separate 832-pixel presence test recorded false wildlife alerts in two of 21 cattle clips at the lower deer cutoff. Those events are presence errors and enter a different denominator from the fence false-alert rate. The failure review should retain detector, association, and fence-state evidence for each case~\cite{src15,src19,src20}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{compressed_timeline.png}
+\caption{Observed times for the recovered compressed Peru track. The delay is measured in source time from the labeled first outside frame.}
+\label{fig:compressed_timing}
+\end{figure}
+
+\section{DISCUSSION}
+
+The daylight replay checks that all schedules handle the same labeled crossings. Equal scan counts control the number of auxiliary passes, while CPU and latency show their runtime cost~\cite{artifacts}.
+
+The expanded supplement increased CPU in the five-recording pilot. The seven-clip update changed filtering, model selection, warm-up, and buffer reuse together, so its CPU reduction cannot be attributed to one change. Supplemental detections feed the fence tracker while the presence vote uses COCO detections.
+
+Saved boxes, track IDs, and rule decisions let an operator distinguish a missed detection from a broken track or an unconfirmed exit.
+
+\section{LIMITATIONS}
+
+The development replays use clips seen during tuning, including a compressed copy of an existing crossing. Zero unmatched alerts in 161.20~s leave field false-alert rates uncertain.
+
+Sparse labels leave some intervals unscored. Frame skipping, overlap, or occlusion can interrupt tracking. Because the fence is defined in the image plane, sloped ground, camera movement, or hidden feet can shift the estimated anchor relative to the physical boundary.
+
+Resource measurements cover macOS and Linux replay. Native Windows performance, CCTV transport, and simultaneous feeds remain unmeasured. The earlier 15-minute Mac soak used another configuration and different recordings~\cite{src22}. The infrared detector reports a generic animal label, and species coverage depends on the class map.
+
+\section{FUTURE WORK}
+
+Reserve complete day and infrared sessions from unseen sites, including empty periods, livestock, distant animals, and overlapping crossings. Use stable animal IDs, visible boxes, and first exit times to score misses, false alerts per camera-hour, ID switches, and delay.
+
+On the intended Windows PC, use the frozen configuration with authorized CCTV and record the codec, sampling, drops, latency, CPU, and peak RSS. Change one detection or buffering component per comparison to isolate its effect.
+
+\section{CONCLUSION}
+
+Wildlife Watch Zone links virtual-fence alerts to track-level evidence. The development replays establish a baseline for schedule and tracker comparisons and show where distant or infrared subjects remain difficult. Unseen-site and native Windows evaluation remain open.
+
+\begin{thebibliography}{00}
+\fontsize{7.8}{9.6}\selectfont\raggedright
+\setlength{\itemsep}{1pt}
+\setlength{\parsep}{0pt}
+
+\bibitem{src1} K. V. Reddy et al., ``Edge AI in Sustainable Farming: Deep Learning-Driven IoT Framework to Safeguard Crops From Wildlife Threats,'' IEEE Access, vol. 12, pp. 77707-77723, 2024. \href{https://doi.org/10.1109/ACCESS.2024.3406585}{doi: 10.1109/ACCESS.2024.3406585}.
+
+\bibitem{src2} M. S. Norouzzadeh et al., ``Automatically identifying, counting, and describing wild animals in camera-trap images with deep learning,'' Proc. Natl. Acad. Sci. USA, vol. 115, no. 25, pp. E5716-E5725, 2018. \href{https://doi.org/10.1073/pnas.1719367115}{doi: 10.1073/pnas.1719367115}.
+
+\bibitem{src3} S. Beery, G. Van Horn, and P. Perona, ``Recognition in Terra Incognita,'' in Proc. ECCV, 2018, pp. 456-473. \href{https://openaccess.thecvf.com/content_ECCV_2018/papers/Beery_Recognition_in_Terra_ECCV_2018_paper.pdf}{CVF Open Access}.
+
+\bibitem{src4} Microsoft AI for Good Lab, ``PyTorch-Wildlife model weights,'' MegaDetector V6 Compact checkpoint, Zenodo. \href{https://doi.org/10.5281/zenodo.15398270}{doi: 10.5281/zenodo.15398270}.
+
+\bibitem{src5} T.-Y. Lin et al., ``Microsoft COCO: Common Objects in Context,'' in Proc. ECCV, 2014, pp. 740-755. \href{https://doi.org/10.1007/978-3-319-10602-1_48}{doi: 10.1007/978-3-319-10602-1\_48}.
+
+\bibitem{src6} Ultralytics, ``YOLOv8 model documentation.'' [Online]. Available: \href{https://docs.ultralytics.com/models/yolov8/}{docs.ultralytics.com/models/yolov8}.
+
+\bibitem{src7} Microsoft, ``Get started with ONNX Runtime in Python.'' [Online]. Available: \href{https://onnxruntime.ai/docs/get-started/with-python}{ONNX Runtime documentation}.
+
+\bibitem{src8} Wildlife Watch Zone, source code and evaluator, revision 4a691e37, Dec. 2026. [Online]. Available: \href{https://github.com/koushikpranank/wildlife-watch-zone/tree/4a691e37ccad94569d7eb9cec94cee9ce302955e}{GitHub source revision}.
+
+\bibitem{artifacts} Wildlife Watch Zone, ``IEEE artifact reproducibility,'' repository record.
+Available with this manuscript in \path{REPRODUCIBILITY.md} and the generated table inputs.
+
+\bibitem{src9} LILA BC, ``ENA24-detection,'' Eastern North America camera-trap bounding-box annotations. [Online]. Available: \href{https://lila.science/datasets/ena24detection}{LILA BC ENA24-detection}.
+
+\bibitem{src10} Wildlife Conservation Society and LILA BC, ``WCS Camera Traps.'' [Online]. Available: \href{https://lila.science/datasets/wcscameratraps}{LILA BC WCS Camera Traps}.
+
+\bibitem{src11} Google, ``Open Images V7,'' object bounding-box annotations. [Online]. Available: \href{https://storage.googleapis.com/openimages/web/download_v7.html}{Open Images V7}.
+
+\bibitem{src12} Wildlife Watch Zone, ``Night and distant-animal model pilot.'' [Online]. Available: \href{https://github.com/koushikpranank/wildlife-watch-zone/blob/4a691e37ccad94569d7eb9cec94cee9ce302955e/docs/NIGHT_MODEL_PILOT.md}{Night model pilot}.
+
+\bibitem{src13} EPFL ECEO and Mathis Group, ``Prompting-MammAlps,'' dataset and metadata. [Online]. Available: \href{https://huggingface.co/datasets/amathislab/Prompting-MammAlps}{MammAlps dataset card}.
+
+\bibitem{src14} H. Liu, ``CattleBehaviours6,'' ver. 1, Zenodo, 2026. \href{https://doi.org/10.5281/zenodo.23064957}{doi: 10.5281/zenodo.23064957}.
+
+\bibitem{src15} Wildlife Watch Zone, ``Fresh night and cattle validation.'' [Online]. Available: \href{https://github.com/koushikpranank/wildlife-watch-zone/blob/4a691e37ccad94569d7eb9cec94cee9ce302955e/docs/FRESH_NIGHT_CATTLE_VALIDATION.md}{832-pixel presence pilot}.
+
+\bibitem{src16} Wildlife Watch Zone, ``Crossing study reference manifest,'' original five recordings and labels. [Online]. Available: \href{https://github.com/koushikpranank/wildlife-watch-zone/blob/4a691e37ccad94569d7eb9cec94cee9ce302955e/docs/examples/crossing-study/references.json}{Five-recording manifest}.
+
+\bibitem{src17} Wildlife Watch Zone, ``Crossing study control manifest,'' compressed Peru and cattle controls. [Online]. Available: \href{https://github.com/koushikpranank/wildlife-watch-zone/blob/4a691e37ccad94569d7eb9cec94cee9ce302955e/docs/examples/crossing-study/controls.json}{Control manifest}.
+
+\bibitem{src18} H. Plenge et al., ``Camera trap evidence of the cathemeral behavior of Andean bears,'' Zenodo, 2026. \href{https://doi.org/10.5281/zenodo.19964656}{doi: 10.5281/zenodo.19964656}.
+
+\bibitem{src19} Wildlife Watch Zone, ``Full-recording crossing benchmark.'' [Online]. Available: \href{https://github.com/koushikpranank/wildlife-watch-zone/blob/4a691e37ccad94569d7eb9cec94cee9ce302955e/docs/CROSSING_STUDY.md}{Crossing study}.
+
+\bibitem{src20} Wildlife Watch Zone, ``Compressed infrared and cattle replay.'' [Online]. Available: \href{https://github.com/koushikpranank/wildlife-watch-zone/blob/4a691e37ccad94569d7eb9cec94cee9ce302955e/docs/COMPRESSED_IR_REPLAY.md}{Seven-clip comparison}.
+
+\bibitem{src21} Wildlife Watch Zone, ``Marked detail detection benchmark.'' [Online]. Available: \href{https://github.com/koushikpranank/wildlife-watch-zone/blob/4a691e37ccad94569d7eb9cec94cee9ce302955e/docs/MARKED_DETAIL_REPORT.md}{Marked detail report}.
+
+\bibitem{src22} Wildlife Watch Zone, ``Model switch gate: Interim validation.'' [Online]. Available: \href{https://github.com/koushikpranank/wildlife-watch-zone/blob/4a691e37ccad94569d7eb9cec94cee9ce302955e/docs/MODEL_SWITCH_GATE.md}{Interim soak and validation}.
+
+\end{thebibliography}
+
+\end{document}
