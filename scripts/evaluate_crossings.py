@@ -15,13 +15,16 @@ import psutil
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from scripts.compare_live_profiles import replay  # noqa: E402
+from scripts.crossing_experiment import LEGACY_TRACKERS, TRACKER_MODES, run_experiment, session_metadata  # noqa: E402
 from scripts.crossing_metrics import aggregate, score_session  # noqa: E402
+from scripts.replay_reporting import score_negative  # noqa: E402
 from src.boundary import Boundary  # noqa: E402
 from src.classes import WILD  # noqa: E402
 from src.config import load_config  # noqa: E402
 from src.decision import WILDLIFE_STATUSES  # noqa: E402
 from src.live import EXIT  # noqa: E402
 from src.live_profiles import PRESETS, apply_preset  # noqa: E402
+from src.scan_budget import SCHEDULES  # noqa: E402
 from src.specialist import SPECIALIST_POLICIES  # noqa: E402
 
 
@@ -37,11 +40,17 @@ def _digest(path):
 def summarize_runtime(sessions):
     runs = [session["runtime"] for session in sessions]
     wall = sum(run["wall_seconds"] for run in runs)
+    discarded = sum(run["discarded_after_selection"] for run in runs)
+    analyzed = sum(run["analyzed"] for run in runs)
+    selected = discarded + analyzed
     return {
-        "cpu_one_core_pct": round(sum(run["cpu_one_core_pct"] * run["wall_seconds"] for run in runs) / wall, 2),
+        "cpu_one_core_pct": round(sum(run["cpu_one_core_pct"] * run["wall_seconds"] for run in runs) / wall, 2)
+        if wall else None,
         "sampled_peak_rss_mib": max(run["sampled_peak_rss_mib"] for run in runs),
-        "analyzed_frames": sum(run["analyzed"] for run in runs),
+        "analyzed_frames": analyzed,
         "captured_frames": sum(run["captured"] for run in runs),
+        "discarded_after_selection": discarded,
+        "selected_frame_discard_pct": round(100 * discarded / selected, 2) if selected else None,
         "wildlife_zone_alerts": sum(session["metrics"].get("wildlife_zone_alerts", 0) for session in sessions),
         "zone_alerts_during_verified_empty": sum(
             session["metrics"].get("zone_alerts_during_verified_empty", 0) for session in sessions),
@@ -70,11 +79,7 @@ def _check(reference, file):
         if (event["id"] not in ids
                 or not 0 <= event["last_inside_s"] < event["first_outside_s"] <= reference["duration_s"]):
             raise ValueError(f"Invalid exit reference in {reference['id']}.")
-    previous = 0.0
-    for start, stop in reference.get("empty_intervals_seconds", []):
-        if not previous <= start < stop <= reference["duration_s"]:
-            raise ValueError(f"Invalid or overlapping empty intervals in {reference['id']}.")
-        previous = stop
+    score_negative(reference, ())
     if reference.get("sha256") and _digest(file) != reference["sha256"]:
         raise ValueError(f"Video checksum differs from the hand-labeled file for {reference['id']}.")
 
@@ -132,11 +137,11 @@ def run_session(media, reference, weights, other, profile, max_delay, boundary_a
         metrics["wildlife_zone_alerts"] = len(zone_events)
         metrics["zone_alerts_during_verified_empty"] = sum(
             any(start <= alert["source_seconds"] < stop for start, stop in empty) for alert in zone_events)
-    _write(other / "result.json", {"session": reference["id"], "site": reference["site"], "metrics": metrics,
+    _write(other / "result.json", {**session_metadata(reference), "metrics": metrics,
                                   "runtime": runtime})
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("media", type=Path, help="Directory containing the exact files labeled in the manifest")
@@ -158,18 +163,29 @@ def main():
     parser.add_argument("--zone-alerts", action="store_true", help="Also record watch-zone wildlife alerts.")
     parser.add_argument("--crop-mode", choices=("off", "track"), default="off",
                         help="Compare a light full-frame scan with optional track-directed detail.")
-    parser.add_argument("--tracker", choices=("motion", "iou"), default="motion",
-                        help="Compare predictive matching with IoU-only matching using the same fence rules.")
+    parser.add_argument("--tracker", action="append", choices=(*TRACKER_MODES, *LEGACY_TRACKERS),
+                        help="Replay cached detections with current, iou_only or bytetrack. Repeat to compare. "
+                             "ByteTrack requires supervision==0.25.1. Use motion or iou for legacy replay.")
+    parser.add_argument("--schedule", choices=SCHEDULES,
+                        help="Use the deterministic cached evaluation with the selected auxiliary policy.")
+    parser.add_argument("--max-aux-scans-per-hour", type=int,
+                        help="Nonnegative rolling-hour cap for optional scans on a single camera replay.")
+    parser.add_argument("--primary-cache", type=Path,
+                        help="Shared cache directory for primary and scheduled detections.")
     parser.add_argument("--short-observed-exits", action="store_true",
                         help="Compare the opt-in single strong outside observation rule.")
     parser.add_argument("--worker", nargs=2, metavar=("SESSION", "WEIGHTS"), help=argparse.SUPPRESS)
     parser.add_argument("--worker-variant", choices=("baseline", "specialist", "combined"),
                         default="baseline", help=argparse.SUPPRESS)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    trackers = args.tracker or ["motion"]
+    experiment = (args.schedule is not None or args.max_aux_scans_per_hour is not None
+                  or args.primary_cache is not None or len(trackers) > 1 or trackers[0] in TRACKER_MODES)
+    args.tracker = trackers[0]
     size = args.specialist_size
     if size is not None and (not 32 <= size <= 960 or size % 32):
         parser.error("Use a specialist size from 32 to 960 divisible by 32.")
-    if args.ir_fence_weights and (not args.night_specialist or args.specialist_policy != "fence"
+    if args.ir_fence_weights and (not args.night_specialist or (not experiment and args.specialist_policy != "fence")
                                   or args.ir_fence_weights.suffix.lower() != ".onnx"
                                   or not args.ir_fence_weights.is_file()):
         parser.error("Infrared fence weights require an existing ONNX file and a specialist with fence policy.")
@@ -186,6 +202,8 @@ def main():
         parser.error("Select valid sessions and use a positive maximum alert delay.")
     args.output.mkdir(parents=True, exist_ok=True)
     if args.worker:
+        if experiment:
+            parser.error("Cached experiments run from the main CLI, without --worker.")
         name, weights = args.worker
         reference = next(reference for reference in selected if reference["id"] == name)
         run_session(args.media / reference["file"], reference, Path(weights),
@@ -207,6 +225,28 @@ def main():
     if args.night_specialist and (len(variants) != 1 or not args.night_specialist.is_file()
                                   or args.night_specialist.suffix.lower() != ".onnx"):
         parser.error("Supply exactly one baseline and an existing bear/deer specialist ONNX file.")
+    if experiment:
+        args.tracker = list(dict.fromkeys(LEGACY_TRACKERS.get(tracker, tracker) for tracker in trackers))
+        args.schedule = args.schedule or "coco_only"
+        cap = args.max_aux_scans_per_hour
+        if cap is not None and cap < 0:
+            parser.error("--max-aux-scans-per-hour must be zero or greater.")
+        if args.schedule != "coco_only" and cap is None:
+            parser.error("Specify --max-aux-scans-per-hour for an auxiliary schedule.")
+        if args.schedule != "coco_only" and cap and not args.night_specialist:
+            parser.error("Supply --night-specialist for an auxiliary schedule with a positive scan budget.")
+        if args.variant or args.crop_mode != "off" or args.zone_alerts:
+            parser.error("Cached crossing experiments score fence exits; omit --variant, --zone-alerts and legacy crops.")
+        if args.specialist_policy not in {"full", "fence"}:
+            parser.error("Cached crossing experiments use the same fence specialist for both auxiliary schedules.")
+        if len(variants) != 1 or Path(next(iter(variants.values()))).suffix.lower() != ".onnx":
+            parser.error("Cached crossing experiments require one YOLOv8n COCO ONNX model.")
+        args.max_aux_scans_per_hour = cap or 0
+        try:
+            run_experiment(args, selected, next(iter(variants.items())), _check)
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+        return
     modes = {name: "baseline" for name in variants}
     if args.night_specialist:
         name, baseline = next(iter(variants.items()))

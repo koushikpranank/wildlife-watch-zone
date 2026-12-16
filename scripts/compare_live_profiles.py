@@ -75,6 +75,7 @@ def replay(path, cfg, *, sample_observer=None, timeout=600):
         "wall_seconds": round(wall_end - wall_start, 2),
         "p95_ms": round(quantiles(latencies, n=100, method="inclusive")[94], 1) if len(latencies) > 1 else None,
         "captured": snapshot["captured"], "analyzed": snapshot["analyzed"],
+        "discarded_after_selection": snapshot["discarded_after_selection"],
         "timing": snapshot["timing"],
         "detail_passes": snapshot["last_result"]["crop_passes"],
         "night_passes": snapshot["last_result"]["review_passes"], "night_review_seconds": review_hits,

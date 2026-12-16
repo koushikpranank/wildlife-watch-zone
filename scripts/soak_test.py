@@ -10,6 +10,7 @@ from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from scripts.replay_reporting import negative_report  # noqa: E402
 from src.config import apply_model_profile, load_config  # noqa: E402
 from src.headless import monitor  # noqa: E402
 from src.live import EXTERNAL_ALERT_TYPES  # noqa: E402
@@ -36,6 +37,7 @@ def alarm_rates(summary, empty_count):
         "false_alarms_in_empty_footage": false_alarms,
         "false_alarms_per_empty_camera_hour": round(3600 * false_alarms / empty_seconds, 2) if empty_seconds else None,
         "mixed_alarms_unscored": mixed_alarms,
+        **negative_report(empty_seconds, false_alarms),
     }
 
 
@@ -64,6 +66,8 @@ def main():
     output = args.output.resolve() / uuid4().hex[:12]
     summary = monitor(source, cfg, output, seconds=args.minutes * 60, interval=args.interval, after_capture=True)
     summary.update(alarm_rates(summary, len(args.empty)))
+    summary["evaluation_scope"] = "looped_soak"
+    summary["negative_alert_scope"] = "all_external_alert_types"
     summary["requested_minutes"] = args.minutes
     (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(f"Soak report: {output / 'summary.json'}")

@@ -1,5 +1,8 @@
 # Full-recording crossing benchmark
 
+The results below are public development pilots. The independent,
+site-disjoint study and native Windows CCTV measurements are pending.
+
 ## Setup
 
 YOLOv8n and YOLO11n used the same live tracker, 416 px input, CPU ONNX Runtime, and the **Low power** profile at 3 analyzed frames per second. Detail cropping and generic night review were disabled. All five recordings were decoded at normal playback speed on an Apple M4 Pro with 24 GB of RAM. The worker sampled the decoded frames at the configured rate.
@@ -48,10 +51,9 @@ test, which is too short to establish a field false-alarm rate. This run does
 not support switching models. Its full output is in
 [`outputs/improvement-study-20261211/crossings/summary.json`](../outputs/improvement-study-20261211/crossings/summary.json).
 
-The new assignment and selective-scan code passes the unit suite, but it does
-not yet improve this held-out exit result. Collect longer sessions from
-additional sites and evaluate them on the intended Windows PC before making a
-model or deployment claim. See the [footage and labeling guide](DATA_COLLECTION_AND_LABELING.md).
+Collect longer sessions from unseen sites and evaluate them on the intended
+Windows PC before making a model or deployment claim. See the
+[footage and labeling guide](DATA_COLLECTION_AND_LABELING.md).
 
 ### Fence-scheduled bear and deer supplement
 
@@ -80,6 +82,12 @@ produced zero wildlife presence alerts. [Seven-clip report](COMPRESSED_IR_REPLAY
 2. Match one prediction to one manually labeled animal at a minimum box overlap (IoU) of 0.50. A later match with a different track ID counts as an identity switch. Hidden gaps are excluded from box matching. The badger clip is scored for alarms only.
 3. Match each alarm to one exit by the same animal within 3 seconds of the first outside frame. Count unmatched alarms against the replay duration to calculate false alarms per camera-hour.
 4. Measure alert delay from the first labeled outside frame to the alarm frame. The logs separately record receipt-to-alert processing time. These replay measurements exclude camera exposure and network transit.
+5. Count exit alerts within verified negative intervals separately. The
+   negative denominator is the sum of those intervals or the duration of a
+   verified negative-only full clip. With zero alerts in \(T>0\) verified
+   negative camera-hours, the one-sided 95% Poisson upper bound is
+   \(-\ln(0.05)/T \approx 2.996/T\). A run with no verified negative
+   exposure reports the bound as unavailable.
 
 ## Reproduce on the target device
 
@@ -97,3 +105,13 @@ Use `--boundary-arming adaptive` for a separate comparison of high-confidence
 late crossings on the same manifest.
 
 The prepared inputs are full-length H.264 recordings at 25 fps, CRF 22, with their width capped at 1280 px and audio removed. The table links to the originals. Re-encoding can change checksums, even with the same visible settings. For a newly prepared set, verify timing and frame counts against the labels and use a separate manifest with the new hashes. Report that run separately from the checked-in results. For field validation, use longer recordings from unseen cameras on the intended hardware, with both sides of each boundary visible.
+
+## Planned schedule comparison
+
+Freeze COCO weights, the auxiliary model, polygons, sampling, tracker, alert
+rules, and hardware limits before testing. Compare `coco_only`,
+`periodic_aux`, and `selective_recheck` on the same complete sessions.
+Use equal scan allowances for the two auxiliary schedules. Check executed scan
+counts because a discard can prevent a scheduled scan. Count each original
+crossing once and report compressed derivatives as paired conditions. See the
+[commands and field definitions](../REPRODUCIBILITY.md#planned-site-disjoint-comparison).

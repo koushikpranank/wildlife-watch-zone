@@ -21,6 +21,20 @@ jobs:
       - run: python -m compileall -q src app scripts tests
       - run: python tests/test_offline.py
       - run: python -m unittest discover -s tests
+  benchmark-cli:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -S -m unittest discover -s tests -p test_benchmark_windows.py
   dashboard:
     runs-on: ubuntu-latest
     timeout-minutes: 10

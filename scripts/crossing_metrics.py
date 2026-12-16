@@ -1,8 +1,13 @@
 """Match hand-labeled trajectories and score identity-aware crossing alerts."""
 
 from bisect import bisect_right
+from collections import Counter
 from statistics import median
 
+import cv2
+
+from scripts.replay_reporting import combine_negative_reports, delay_percentiles, score_negative
+from src.boundary import Boundary
 from src.live_detector import overlap
 
 
@@ -34,17 +39,30 @@ def _match_frame(references, predictions):
     return matched
 
 
-def score_session(reference, trace, alerts, *, max_delay=3.0):
+def matched_exit_delays_ms(alarms):
+    return [(alarm["source_seconds"] - alarm["first_outside_s"]) * 1000
+            for alarm in alarms if alarm.get("outcome") == "matched"]
+
+
+def latency_metrics(alarms):
+    return delay_percentiles(matched_exit_delays_ms(alarms))
+
+
+def score_session(reference, trace, alerts, *, max_delay=3.0, fence_buffer=None):
     """Score one full session. Ignore track samples between distant/hidden keyframes."""
     events = sorted(reference["events"], key=lambda row: row["first_outside_s"])
     alarms = sorted((row for row in alerts if row["status"] == "ANIMAL EXIT"),
                     key=lambda row: row["source_seconds"])
+    negative = score_negative(reference, alarms)
     alarm_times = {row["source_seconds"] for row in alarms}
     alarm_ids = {}
     timelines = {track["id"]: track["keyframes"] for track in reference["tracks"]}
     tracks = {track["id"]: track for track in reference["tracks"]}
     observations = {identity: [] for identity in tracks}
     previous, matches, labeled, switches = {}, 0, 0, 0
+    fence_switches = []
+    boundary = Boundary(reference["boundary"]) if fence_buffer is not None else None
+    contours = {}
     for sample in trace:
         time = sample["seconds"]
         visible = {identity: box for identity, timeline in timelines.items()
@@ -58,6 +76,20 @@ def score_session(reference, trace, alerts, *, max_delay=3.0):
         for identity, track_id in assignment.items():
             if identity in previous and previous[identity] != track_id:
                 switches += 1
+                if boundary is not None:
+                    width, height = sample["frame_size"]
+                    shape = width, height
+                    if shape not in contours:
+                        contours[shape] = boundary.contour(width, height)
+                    box = visible[identity]
+                    anchor = ((box[0] + box[2]) * width / 2, box[3] * height)
+                    distance = cv2.pointPolygonTest(contours[shape], anchor, True)
+                    if abs(distance) <= fence_buffer * min(shape):
+                        fence_switches.append({
+                            "seconds": time, "reference_id": identity,
+                            "previous_track_id": previous[identity], "track_id": track_id,
+                            "signed_distance_px": distance,
+                        })
             previous[identity] = track_id
         matches += len(assignment)
         labeled += len(visible)
@@ -118,12 +150,17 @@ def score_session(reference, trace, alerts, *, max_delay=3.0):
         "matched_exits": len(used_events),
         "missed_exits": [event for i, event in enumerate(events) if i not in used_events],
         "unmatched_alarms": false,
+        "false_alerts": false,
         "false_alarms_per_camera_hour": round(3600 * false / reference["duration_s"], 2),
         "identity_switches": switches,
+        **({"fence_id_switches": len(fence_switches), "fence_switch_events": fence_switches}
+           if boundary is not None else {}),
         "box_matches": matches,
         "labeled_track_samples": labeled,
         "alarms": details,
         "event_review": review,
+        **negative,
+        **latency_metrics(details),
     }
 
 
@@ -138,9 +175,16 @@ def aggregate(sessions):
         "matched_exits": matched, "missed_exits": exits - matched,
         "exit_recall": round(matched / exits, 4) if exits else None,
         "unmatched_alarms": unmatched, "false_alarms_per_camera_hour": round(3600 * unmatched / seconds, 2),
+        "false_alerts": unmatched,
         "identity_switches": sum(row["identity_switches"] for row in sessions),
+        **({"fence_id_switches": sum(row["fence_id_switches"] for row in sessions)}
+           if sessions and all("fence_id_switches" in row for row in sessions) else {}),
         "matched_track_samples": sum(row["box_matches"] for row in sessions),
         "labeled_track_samples": sum(row["labeled_track_samples"] for row in sessions),
         "median_delay_s": median(delays) if delays else None,
         "delay_range_s": [delays[0], delays[-1]] if delays else None,
+        "event_review_counts": dict(Counter(item["likely_cause"] for row in sessions
+                                            for item in row.get("event_review", ()))),
+        **combine_negative_reports(sessions),
+        **latency_metrics(alarm for row in sessions for alarm in row["alarms"]),
     }

@@ -41,10 +41,10 @@ def conflicts_with_livestock(target, livestock_box):
 class SpecialistSupplement:
     """Keep the primary model active and optionally save high-resolution passes."""
 
-    def __init__(self, cfg, *, image_size, specialist_path, specialist_size=None, policy="full"):
+    def __init__(self, cfg, *, image_size, specialist_path, specialist_size=None, policy="full", build_primary=True):
         if policy not in SPECIALIST_POLICIES:
             raise ValueError("Unknown bear/deer specialist policy.")
-        self.primary = build_detector(cfg, image_size=image_size)
+        self.primary = build_detector(cfg, image_size=image_size) if build_primary else None
         specialist_cfg = deepcopy(cfg)
         specialist_cfg["detector"]["weights"] = str(specialist_path.resolve())
         specialist_cfg["class_map"] = {WILD: ["bear", "deer"]}
@@ -53,7 +53,7 @@ class SpecialistSupplement:
             specialist_cfg["detector"]["confidence"] = min(
                 specialist_cfg["detector"]["confidence"], min(self.thresholds.values()))
         if policy in {"adaptive", "fence"}:
-            specialist_cfg["detector"]["threads"] = 1
+            specialist_cfg["detector"]["threads"] = cfg.get("live", {}).get("specialist_threads", 1)
         self.size = specialist_size or image_size
         self.standard_size = self.size
         self.standard_cfg = specialist_cfg
@@ -98,10 +98,10 @@ class SpecialistSupplement:
         self.pending_track_box = None
         self.fence_source_is_ir = None
 
-    def _select_fence_detector(self, frame):
+    def _select_fence_detector(self, frame, infrared=None):
         if self.ir_cfg is None or self.fence_source_is_ir is not None:
             return
-        self.fence_source_is_ir = low_resolution_infrared(frame)
+        self.fence_source_is_ir = low_resolution_infrared(frame) if infrared is None else infrared
         if self.ir_selected == self.fence_source_is_ir:
             return
         self.specialist = None
@@ -244,11 +244,6 @@ class SpecialistSupplement:
         self.last_scan = self.sample
         if reason == "motion":
             self.last_motion_sample = None
-        protected = [box for box in primary if box["cls"] != UNKNOWN and box["confidence"] >= self.threshold]
-        livestock = [box["box"] for box in primary if box["cls"] == LIVESTOCK
-                     and box["confidence"] >= self.livestock_guard] if self.policy != "full" else ()
-        non_target = [box["box"] for box in primary if box["cls"] == UNKNOWN] if self.policy != "full" else ()
-        added, rejected = [], []
         if self.next_region is not None:
             proposals = crop_detections(self.specialist, frame, self._crop_window(frame, self.next_region))
             proposals = [{**item, "pass": "night_specialist", "specialist_region": item.get("pass_region")}
@@ -256,9 +251,35 @@ class SpecialistSupplement:
             self.pending_track_box = None
             self.roi_scans = getattr(self, "roi_scans", 0) + 1
         else:
-            field = cv2.bilateralFilter(frame, 5, 15, 8) if self.fence_source_is_ir else frame
-            proposals = self.specialist.detect(field, image_size=image_size)
+            proposals = self._full_frame(frame, image_size)
             self.full_frame_scans = getattr(self, "full_frame_scans", 0) + 1
+
+        added, rejected, protected = self._filter_proposals(primary, proposals)
+        self.cow_rejections += len(rejected)
+        if self.policy == "fence" and self._near_fence(frame, added):
+            # Two extra opportunities to confirm a visible crossing after a missed sample.
+            self.hold_until = self.sample + 2
+        elif self.policy == "adaptive" and any(item["confidence"] >= 0.55 for item in added):
+            self.hold_until = self.sample + 4
+        self._record(reason, motion, rejected)
+        return self._merge(primary, added, protected)
+
+    def recheck(self, frame, primary, *, infrared=False):
+        """Run one externally scheduled auxiliary pass over a cached primary sample."""
+        self._select_fence_detector(frame, infrared)
+        added, _, protected = self._filter_proposals(primary, self._full_frame(frame))
+        return self._merge(primary, added, protected)
+
+    def _full_frame(self, frame, image_size=None):
+        field = cv2.bilateralFilter(frame, 5, 15, 8) if self.fence_source_is_ir else frame
+        return self.specialist.detect(field, image_size=image_size)
+
+    def _filter_proposals(self, primary, proposals):
+        protected = [box for box in primary if box["cls"] != UNKNOWN and box["confidence"] >= self.threshold]
+        livestock = [box["box"] for box in primary if box["cls"] == LIVESTOCK
+                     and box["confidence"] >= self.livestock_guard] if self.policy != "full" else ()
+        non_target = [box["box"] for box in primary if box["cls"] == UNKNOWN] if self.policy != "full" else ()
+        added, rejected = [], []
         for proposal in proposals:
             if self.fence_source_is_ir and proposal["raw_label"] != "animal":
                 continue
@@ -271,13 +292,9 @@ class SpecialistSupplement:
             elif not any(box["raw_label"] != proposal["raw_label"] and
                          overlap(box["box"], proposal["box"]) >= 0.5 for box in protected):
                 added.append({**proposal, "pass": "night_specialist"})
-        self.cow_rejections += len(rejected)
-        if self.policy == "fence" and self._near_fence(frame, added):
-            # Two extra opportunities to confirm a visible crossing after a missed sample.
-            self.hold_until = self.sample + 2
-        elif self.policy == "adaptive" and any(item["confidence"] >= 0.55 for item in added):
-            self.hold_until = self.sample + 4
-        self._record(reason, motion, rejected)
+        return added, rejected, protected
+
+    def _merge(self, primary, added, protected):
         if self.policy == "fence":
             added = [{**item, "fence_only": True} for item in added
                      if not any(box["raw_label"] == item["raw_label"] and overlap(box["box"], item["box"]) >= 0.5

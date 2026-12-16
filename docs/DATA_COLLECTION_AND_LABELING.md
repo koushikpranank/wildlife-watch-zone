@@ -54,6 +54,12 @@ the checked-in JSON layout. A new session should include the same core fields:
 
 Add source, permission/license, source hash, frame count, video dimensions, and
 the preparation command to the manifest as shown in the existing study.
+Set an explicit `camera_site_id` and `lighting_mode` (`day` or `ir`) for
+each session. In mixed recordings, record manually verified empty intervals
+as `empty_intervals_seconds` with sorted, nonoverlapping `[start, stop)`
+bounds. In split manifests, use `is_negative_only: true` for a session
+reviewed end to end with no target crossing, such as an empty or livestock-only
+control. An empty list of annotated exits alone does not verify negative exposure.
 
 ## Keep test sites unseen
 
@@ -66,22 +72,26 @@ livestock-only sessions in every split so false alarms can be measured.
 
 ## Compare the pipeline fairly
 
-Run the current COCO model and candidate on the exact same full sessions,
-boundary polygons, sampling rate, hardware, and alert rules. Report:
+Compare COCO only, periodic auxiliary scans, and selective rechecking on the
+same full sessions, boundary polygons, sampling rate, hardware limits, and
+alert rules. Use the same auxiliary model and scan allowance for both
+auxiliary policies and report actual executed scans. Report the following:
 
 - Missed exits and exit recall.
-- False alerts per camera-hour, including the amount of empty footage.
+- Unmatched exit alerts per scored camera-hour. Report alerts and verified
+  negative camera-hours separately. At zero negative alerts and positive
+  exposure, report the one-sided 95% Poisson upper bound.
 - Identity switches and labeled box matches, separated by day, IR, distant,
   overlapping, and occluded cases.
-- Delay from the first clearly outside time to the alert.
+- Median and 95th-percentile delay from the first clearly outside time to the
+  matching alert. Track live transport and frame processing latency separately.
 - Analyzed and dropped frames, average CPU per logical core, and peak worker
   memory during short runs and 15–60 minute soaks.
 
-Use the trace to classify each miss: no detector box, detector box with a lost
-or changed track ID, or a fence rule that did not confirm the exit. Compare
-full-frame detection with detail crops and adaptive specialist crops on the
-same inputs; retain extra passes only if their held-out exit gains justify
-their CPU, memory, and delay cost.
+Use the trace to classify each miss as detection, tracking, or fence-rule
+failure. Mark insufficient evidence when a gap in visibility, labels, or
+analyzed frames prevents attribution. Retain extra passes only if their
+held-out exit gains justify their CPU, memory, and delay cost.
 
 ## Current data and open requirements
 
